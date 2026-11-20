@@ -28,6 +28,7 @@ INSTALLED_APPS = [
 from django.db import models
 from npdt.models import NepaliDateField
 
+
 class Person(models.Model):
     name = models.CharField(max_length=100)
     birth_date_bs = NepaliDateField()
@@ -48,14 +49,15 @@ python manage.py migrate
 from django import forms
 from npdt.widgets import NepaliDatePickerWidget
 
+
 class PersonForm(forms.ModelForm):
     class Meta:
         model = Person
-        fields = ['name', 'birth_date_bs']
+        fields = ["name", "birth_date_bs"]
         widgets = {
-            'birth_date_bs': NepaliDatePickerWidget(
-                mode='BS',      # or 'AD'
-                language='np',  # or 'en'
+            "birth_date_bs": NepaliDatePickerWidget(
+                mode="BS",  # or 'AD'
+                language="np",  # or 'en'
             )
         }
 ```
@@ -77,9 +79,10 @@ class PersonForm(forms.ModelForm):
 from django.contrib import admin
 from .models import Person
 
+
 @admin.register(Person)
 class PersonAdmin(admin.ModelAdmin):
-    list_display = ['name', 'birth_date_bs']
+    list_display = ["name", "birth_date_bs"]
     # Date picker automatically applied!
 ```
 
@@ -89,7 +92,7 @@ For explicit admin theme matching:
 from npdt.widgets import NepaliDatePickerWidget
 
 widgets = {
-    'birth_date_bs': NepaliDatePickerWidget(admin_theme=True),
+    "birth_date_bs": NepaliDatePickerWidget(admin_theme=True),
 }
 ```
 
@@ -99,15 +102,15 @@ widgets = {
 
 ```python
 NepaliDatePickerWidget(
-    mode='BS',                    # 'BS' or 'AD'
-    language='en',                # 'en' or 'np'
-    theme='auto',                 # 'auto', 'light', 'dark', or 'admin'
-    admin_theme=False,            # Shortcut for theme='admin'
-    include_time=False,           # Include time picker
-    show_today_button=True,       # Show today button
-    show_clear_button=True,       # Show clear button
-    min_date='2080-01-01',       # Minimum date
-    max_date='2085-12-30',       # Maximum date
+    mode="BS",  # 'BS' or 'AD'
+    language="en",  # 'en' or 'np'
+    theme="auto",  # 'auto', 'light', 'dark', or 'admin'
+    admin_theme=False,  # Shortcut for theme='admin'
+    include_time=False,  # Include time picker
+    show_today_button=True,  # Show today button
+    show_clear_button=True,  # Show clear button
+    min_date="2080-01-01",  # Minimum date
+    max_date="2085-12-30",  # Maximum date
 )
 ```
 
@@ -149,15 +152,16 @@ NepaliDatePickerWidget(
 ```python
 from npdt.forms import NepaliDateField
 
+
 class LeaveForm(forms.Form):
     start_date = NepaliDateField(
-        mode='BS',
+        mode="BS",
         widget_kwargs={
-            'disable_past_dates': True,
-            'disable_holidays': True,
-            'disable_weekends': True,
-            'show_tithi': True,
-        }
+            "disable_past_dates": True,
+            "disable_holidays": True,
+            "disable_weekends": True,
+            "show_tithi": True,
+        },
     )
 ```
 

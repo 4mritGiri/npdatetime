@@ -14,16 +14,16 @@ from pathlib import Path
 
 def main():
     print("📦 Building Django package assets...")
-    
+
     # Define paths
     script_dir = Path(__file__).parent
     js_source = script_dir.parent / "javascript"
     django_static = script_dir / "npdt" / "static" / "npdt"
-    
+
     # Create directories if they don't exist
     (django_static / "js").mkdir(parents=True, exist_ok=True)
     (django_static / "css").mkdir(parents=True, exist_ok=True)
-    
+
     # Copy JavaScript files
     print("   Copying JavaScript files...")
     js_file = js_source / "picker.js"
@@ -32,7 +32,7 @@ def main():
         print(f"   ✓ {js_file.name} → picker.min.js")
     else:
         print(f"   ⚠ Warning: {js_file} not found")
-    
+
     # Copy CSS files
     print("   Copying CSS files...")
     css_file = js_source / "picker.css"
@@ -41,7 +41,7 @@ def main():
         print(f"   ✓ {css_file.name} → picker.css")
     else:
         print(f"   ⚠ Warning: {css_file} not found")
-    
+
     # Copy WASM package
     print("   Copying WASM bindings...")
     pkg_dir = js_source / "pkg"
@@ -53,7 +53,7 @@ def main():
         print("   ✓ WASM bindings copied")
     else:
         print("   ⚠ Warning: WASM pkg directory not found. Run 'wasm-pack build' first.")
-    
+
     print("\n✅ Assets built successfully!")
     print("\n📝 Summary:")
     print("   - picker.js → picker.min.js")

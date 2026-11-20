@@ -67,10 +67,11 @@ INSTALLED_APPS = [
 from django.db import models
 from npdt import NepaliDateField
 
+
 class Person(models.Model):
     name = models.CharField(max_length=100)
     birth_date_bs = NepaliDateField()
-    
+
     def __str__(self):
         return f"{self.name} - {self.birth_date_bs}"
 ```
@@ -81,13 +82,10 @@ class Person(models.Model):
 from django import forms
 from npdt import NepaliDateField, NepaliDatePickerWidget
 
+
 class PersonForm(forms.Form):
     name = forms.CharField(max_length=100)
-    birth_date = NepaliDateField(
-        mode='BS',
-        language='np',
-        label='जन्म मिति'
-    )
+    birth_date = NepaliDateField(mode="BS", language="np", label="जन्म मिति")
 ```
 
 ### 4. Use Template Tags
@@ -114,9 +112,10 @@ Stores Nepali dates in `YYYY-MM-DD` format.
 ```python
 from npdt.models import NepaliDateField
 
+
 class Event(models.Model):
     event_name = models.CharField(max_length=200)
-    event_date_bs = NepaliDateField(mode='BS', language='np')  # Configurable!
+    event_date_bs = NepaliDateField(mode="BS", language="np")  # Configurable!
 ```
 
 #### NepaliDateTimeField
@@ -129,6 +128,7 @@ the stored instant.
 
 ```python
 from npdt.models import NepaliDateTimeField
+
 
 class Meeting(models.Model):
     title = models.CharField(max_length=200)
@@ -152,10 +152,11 @@ legacy value does not record its timezone.
 ```python
 from npdt.forms import NepaliDateField
 
+
 class PersonForm(forms.Form):
     birth_date = NepaliDateField(
-        mode='BS',           # 'BS' or 'AD'
-        language='en',       # 'en' or 'np'
+        mode="BS",  # 'BS' or 'AD'
+        language="en",  # 'en' or 'np'
     )
 ```
 
@@ -164,16 +165,17 @@ class PersonForm(forms.Form):
 ```python
 from npdt.widgets import NepaliDatePickerWidget
 
+
 class EventForm(forms.Form):
     event_date = forms.CharField(
         widget=NepaliDatePickerWidget(
-            mode='BS',
-            language='np',
-            theme='dark',
+            mode="BS",
+            language="np",
+            theme="dark",
             show_today_button=True,
             show_clear_button=True,
-            min_date='2080-01-01',
-            max_date='2085-12-30',
+            min_date="2080-01-01",
+            max_date="2085-12-30",
         )
     )
 ```
@@ -183,11 +185,12 @@ class EventForm(forms.Form):
 ```python
 from npdt.widgets import NepaliDatePickerWidget
 
+
 class LeaveForm(forms.Form):
     # Future dates only, no weekends or holidays
     leave_date = forms.CharField(
         widget=NepaliDatePickerWidget(
-            mode='BS',
+            mode="BS",
             disable_past_dates=True,
             disable_weekends=True,
             disable_holidays=True,
@@ -202,15 +205,16 @@ class LeaveForm(forms.Form):
 ```python
 from npdt.forms import NepaliDateField
 
+
 class LeaveForm(forms.Form):
     start_date = NepaliDateField(
-        mode='BS',
+        mode="BS",
         widget_kwargs={
-            'disable_past_dates': True,
-            'disable_holidays': True,
-            'disable_weekends': True,
-            'show_tithi': True,
-        }
+            "disable_past_dates": True,
+            "disable_holidays": True,
+            "disable_weekends": True,
+            "show_tithi": True,
+        },
     )
 ```
 
@@ -219,15 +223,13 @@ class LeaveForm(forms.Form):
 ```python
 from npdt.forms import NepaliDateRangeField
 
+
 class ReportForm(forms.Form):
-    report_period = NepaliDateRangeField(
-        mode='BS',
-        language='np'
-    )
-    
+    report_period = NepaliDateRangeField(mode="BS", language="np")
+
     def clean_report_period(self):
-        period = self.cleaned_data['report_period']
-        start_date, end_date = period.split(' to ')
+        period = self.cleaned_data["report_period"]
+        start_date, end_date = period.split(" to ")
         # Process date range
         return period
 ```
@@ -358,12 +360,14 @@ Subclass `HolidayProvider` to define your organization's holidays:
 ```python
 from npdt.holidays import HolidayProvider, HolidayDate
 
+
 class MyCompanyHolidays(HolidayProvider):
     def get_holidays(self, year, month=None):
         return [
-            HolidayDate('2082-01-01', 'Company Foundation Day', name_np='कम्पनी स्थापना दिवस'),
-            HolidayDate('2082-06-15', 'Annual Retreat', type='optional'),
+            HolidayDate("2082-01-01", "Company Foundation Day", name_np="कम्पनी स्थापना दिवस"),
+            HolidayDate("2082-06-15", "Annual Retreat", type="optional"),
         ]
+
 
 widget = NepaliDatePickerWidget(
     holiday_provider=MyCompanyHolidays(),
@@ -398,8 +402,8 @@ Quick one-off configuration without writing a full class:
 from npdt.holidays import StaticHolidayProvider
 
 provider = StaticHolidayProvider(
-    ['2082-01-01', '2082-09-03'],
-    name='Bank Holiday',
+    ["2082-01-01", "2082-09-03"],
+    name="Bank Holiday",
 )
 
 widget = NepaliDatePickerWidget(
@@ -416,10 +420,11 @@ The date picker automatically integrates with Django admin. Use `admin_theme=Tru
 from django.contrib import admin
 from npdt.widgets import NepaliDatePickerWidget
 
+
 @admin.register(Person)
 class PersonAdmin(admin.ModelAdmin):
-    list_display = ['name', 'birth_date_bs']
-    fields = ['name', 'birth_date_bs']
+    list_display = ["name", "birth_date_bs"]
+    fields = ["name", "birth_date_bs"]
 ```
 
 For explicit admin theme on individual widgets:
@@ -428,9 +433,9 @@ For explicit admin theme on individual widgets:
 class PersonForm(forms.ModelForm):
     class Meta:
         model = Person
-        fields = ['name', 'birth_date_bs']
+        fields = ["name", "birth_date_bs"]
         widgets = {
-            'birth_date_bs': NepaliDatePickerWidget(
+            "birth_date_bs": NepaliDatePickerWidget(
                 admin_theme=True,
                 disable_holidays=True,
             ),
@@ -445,15 +450,16 @@ class PersonForm(forms.ModelForm):
 from django.db import models
 from npdt.models import NepaliDateField, NepaliDateTimeField
 
+
 class Employee(models.Model):
     name = models.CharField(max_length=100)
     join_date_bs = NepaliDateField(help_text="Joining date in BS")
     birth_date_bs = NepaliDateField(blank=True, null=True)
     last_login_bs = NepaliDateTimeField(blank=True, null=True)
-    
+
     class Meta:
-        ordering = ['-join_date_bs']
-    
+        ordering = ["-join_date_bs"]
+
     def __str__(self):
         return f"{self.name} (Joined: {self.join_date_bs})"
 ```
@@ -465,20 +471,14 @@ from django import forms
 from npdt.widgets import NepaliDatePickerWidget
 from .models import Employee
 
+
 class EmployeeForm(forms.ModelForm):
     class Meta:
         model = Employee
-        fields = ['name', 'join_date_bs', 'birth_date_bs']
+        fields = ["name", "join_date_bs", "birth_date_bs"]
         widgets = {
-            'join_date_bs': NepaliDatePickerWidget(
-                mode='BS',
-                language='np',
-                theme='light'
-            ),
-            'birth_date_bs': NepaliDatePickerWidget(
-                mode='BS',
-                language='np'
-            ),
+            "join_date_bs": NepaliDatePickerWidget(mode="BS", language="np", theme="light"),
+            "birth_date_bs": NepaliDatePickerWidget(mode="BS", language="np"),
         }
 ```
 
@@ -488,16 +488,17 @@ class EmployeeForm(forms.ModelForm):
 from django import forms
 from npdt.widgets import NepaliDatePickerWidget
 
+
 class FacilityForm(forms.ModelForm):
     class Meta:
         model = CustomerFacility
-        fields = ['reference', 'initiated_date', 'approval_date']
+        fields = ["reference", "initiated_date", "approval_date"]
         widgets = {
-            'initiated_date': NepaliDatePickerWidget(
-                mode='AD',
+            "initiated_date": NepaliDatePickerWidget(
+                mode="AD",
                 disable_holidays=True,
             ),
-            'approval_date': NepaliDatePickerWidget(
+            "approval_date": NepaliDatePickerWidget(
                 disable_holidays=True,
             ),
         }
@@ -511,19 +512,19 @@ When storing AD dates in the database but displaying BS in the picker:
 from django import forms
 from npdt.widgets import NepaliDatePickerWidget
 
+
 class MyForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         # Convert AD dates to BS for initial display
-        for date_field in ('initiated_date', 'approval_date'):
+        for date_field in ("initiated_date", "approval_date"):
             if date_field in self.fields and self.initial.get(date_field):
                 try:
                     from npdatetime import NepaliDate
+
                     ad_val = self.initial[date_field]
-                    if hasattr(ad_val, 'year'):
-                        np_date = NepaliDate.from_gregorian(
-                            ad_val.year, ad_val.month, ad_val.day
-                        )
+                    if hasattr(ad_val, "year"):
+                        np_date = NepaliDate.from_gregorian(ad_val.year, ad_val.month, ad_val.day)
                         self.initial[date_field] = str(np_date)
                 except Exception:
                     pass
@@ -533,20 +534,21 @@ class MyForm(forms.ModelForm):
         value = self.cleaned_data.get(field_name)
         if not value:
             return value
-        if hasattr(value, 'year') and not isinstance(value, str):
+        if hasattr(value, "year") and not isinstance(value, str):
             return value
         try:
             from npdatetime import NepaliDate
             import datetime
-            parts = [int(p) for p in str(value).split('-')]
+
+            parts = [int(p) for p in str(value).split("-")]
             np_date = NepaliDate(parts[0], parts[1], parts[2])
             gy, gm, gd = np_date.to_gregorian()
             return datetime.date(gy, gm, gd)
         except Exception:
-            raise forms.ValidationError(f'Invalid BS date format for {field_name}.')
+            raise forms.ValidationError(f"Invalid BS date format for {field_name}.")
 
     def clean_initiated_date(self):
-        return self._clean_bs_date('initiated_date')
+        return self._clean_bs_date("initiated_date")
 ```
 
 ### Template Example

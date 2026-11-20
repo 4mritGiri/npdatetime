@@ -267,16 +267,17 @@ pub fn calculate_bs_date_astronomical(year: i32, month: u8) -> u8 {
 from skyfield.api import load
 from datetime import datetime
 
+
 def calculate_bs_month_length(year, month):
     ts = load.timescale()
-    planets = load('de421.bsp')  # JPL ephemeris
-    
-    earth = planets['earth']
-    sun = planets['sun']
-    
+    planets = load("de421.bsp")  # JPL ephemeris
+
+    earth = planets["earth"]
+    sun = planets["sun"]
+
     # Find when sun enters zodiac sign
     # ... complex calculations ...
-    
+
     return days_in_month
 ```
 

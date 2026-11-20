@@ -6,7 +6,7 @@ dates, specific weekdays, and custom validation callbacks.
 """
 
 import json
-from datetime import datetime
+from datetime import UTC, datetime
 from datetime import timezone as datetime_timezone
 
 try:
@@ -312,7 +312,7 @@ class NepaliDatePickerWidget(Input):
         if not self.include_time or not isinstance(value, datetime):
             return super().format_value(value)
         if timezone.is_naive(value):
-            value = timezone.make_aware(value, datetime_timezone.utc)
+            value = timezone.make_aware(value, UTC)
         local_value = value.astimezone(ZoneInfo(self.timezone_name))
         if self.mode == "BS":
             try:

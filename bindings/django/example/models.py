@@ -1,7 +1,6 @@
 """Example models using Nepali date fields with dynamic widget options"""
 
 from django.db import models
-
 from npdt.holidays import HolidayProvider, NepalPublicHolidays
 from npdt.models import NepaliDateField, NepaliDateTimeField
 

@@ -18,6 +18,7 @@ This directory contains example code demonstrating how to use `django-npdt` in y
 from django.db import models
 from npdt.models import NepaliDateField
 
+
 class Person(models.Model):
     name = models.CharField(max_length=100)
     birth_date_bs = NepaliDateField()
@@ -29,16 +30,12 @@ class Person(models.Model):
 from django import forms
 from npdt.widgets import NepaliDatePickerWidget
 
+
 class PersonForm(forms.ModelForm):
     class Meta:
         model = Person
-        fields = ['name', 'birth_date_bs']
-        widgets = {
-            'birth_date_bs': NepaliDatePickerWidget(
-                mode='BS',
-                language='np'
-            )
-        }
+        fields = ["name", "birth_date_bs"]
+        widgets = {"birth_date_bs": NepaliDatePickerWidget(mode="BS", language="np")}
 ```
 
 ### 3. Use in Templates

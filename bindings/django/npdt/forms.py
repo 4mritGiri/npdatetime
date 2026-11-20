@@ -1,7 +1,7 @@
 """Custom form fields for Nepali dates"""
 
 import re
-from datetime import datetime
+from datetime import UTC, datetime
 from datetime import timezone as datetime_timezone
 
 from django import forms
@@ -172,7 +172,7 @@ class NepaliDateTimeField(forms.Field):
         candidates = []
         for fold in (0, 1):
             candidate = parsed.replace(tzinfo=self.display_timezone, fold=fold)
-            utc_value = candidate.astimezone(datetime_timezone.utc)
+            utc_value = candidate.astimezone(UTC)
             if utc_value.astimezone(self.display_timezone).replace(tzinfo=None) == parsed:
                 candidates.append(utc_value)
         candidates = list(dict.fromkeys(candidates))
@@ -189,7 +189,7 @@ class NepaliDateTimeField(forms.Field):
         if isinstance(value, datetime):
             if timezone.is_naive(value):
                 return self._parse_local(value.strftime("%Y-%m-%d %H:%M:%S"))
-            return value.astimezone(datetime_timezone.utc)
+            return value.astimezone(UTC)
         return self._parse_local(value)
 
     def prepare_value(self, value):
@@ -197,7 +197,7 @@ class NepaliDateTimeField(forms.Field):
         if not isinstance(value, datetime):
             return value
         if timezone.is_naive(value):
-            value = timezone.make_aware(value, datetime_timezone.utc)
+            value = timezone.make_aware(value, UTC)
         local_value = value.astimezone(self.display_timezone)
         if self.mode == "BS" and NPDATETIME_AVAILABLE:
             nepali_date = NepaliDate.from_gregorian(local_value.year, local_value.month, local_value.day)

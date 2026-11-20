@@ -160,9 +160,7 @@ class NepaliDateRangeWidgetTest(TestCase):
 
     def test_decompress_range(self):
         widget = NepaliDateRangeWidget()
-        self.assertEqual(
-            widget.decompress("2082-01-01 to 2082-01-15"), ["2082-01-01", "2082-01-15"]
-        )
+        self.assertEqual(widget.decompress("2082-01-01 to 2082-01-15"), ["2082-01-01", "2082-01-15"])
 
     def test_decompress_single(self):
         widget = NepaliDateRangeWidget()
@@ -198,9 +196,7 @@ class HolidayProviderTest(TestCase):
         self.assertIsNone(result)
 
     def test_static_provider(self):
-        provider = StaticHolidayProvider(
-            ["2082-01-01", "2082-06-20"], name="Test Holiday"
-        )
+        provider = StaticHolidayProvider(["2082-01-01", "2082-06-20"], name="Test Holiday")
         holidays = provider.get_holidays(2082)
         self.assertEqual(len(holidays), 2)
         self.assertEqual(holidays[0].name, "Test Holiday")
