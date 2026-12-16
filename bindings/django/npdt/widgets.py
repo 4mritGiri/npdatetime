@@ -6,19 +6,17 @@ dates, specific weekdays, and custom validation callbacks.
 """
 
 import json
-from datetime import UTC, datetime
+from datetime import datetime
 from datetime import timezone as datetime_timezone
-
-try:
-    from zoneinfo import ZoneInfo
-except ImportError:
-    from backports.zoneinfo import ZoneInfo
+from zoneinfo import ZoneInfo
 
 from django import forms
 from django.forms.widgets import Input
 from django.utils import timezone
 
 from .holidays import HolidayProvider, NepalPublicHolidays
+
+UTC = datetime_timezone.utc  # datetime.UTC needs Python 3.11+
 
 
 def _normalize_disabled_days(value):

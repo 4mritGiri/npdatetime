@@ -583,7 +583,7 @@ class MyForm(forms.ModelForm):
 
 ## Requirements
 
-- Python >= 3.8
+- Python >= 3.9
 - Django >= 3.2
 - npdatetime >= 0.1.0
 

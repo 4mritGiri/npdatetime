@@ -1,5 +1,6 @@
 use pyo3::prelude::*;
 use pyo3::exceptions::PyValueError;
+use pyo3::types::PyDict;
 
 /// Nepali (Bikram Sambat) date representation
 #[pyclass]
@@ -216,7 +217,7 @@ impl NepaliDate {
     /// 
     /// Returns:
     ///     dict: { "name": str, "paksha": str, "index": int, "start_time": str, "end_time": str }
-    fn tithi_details(&self, py: Python) -> PyResult<PyObject> {
+    fn tithi_details<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyDict>> {
         let (y, m, d) = self.inner.to_gregorian()
             .map_err(|e| PyValueError::new_err(e.to_string()))?;
 
@@ -246,14 +247,14 @@ impl NepaliDate {
             format!("{:04}-{:02}-{:02} {:02}:{:02}:{:02}", y, m, d, h, min, sec)
         }
 
-        let dict = pyo3::types::PyDict::new_bound(py);
+        let dict = PyDict::new(py);
         dict.set_item("name", format!("{} {}", tithi.paksha, tithi.name()))?;
         dict.set_item("paksha", format!("{}", tithi.paksha))?;
         dict.set_item("index", tithi.index)?;
         dict.set_item("start_time", format_time(sy, sm, sd, shour))?;
         dict.set_item("end_time", format_time(ey, em, ed, ehour))?;
 
-        Ok(dict.into())
+        Ok(dict)
     }
 }
 
@@ -322,7 +323,7 @@ impl BsDate {
     }
 
     /// Get detailed Tithi information including start and end times in Nepal Standard Time (NPT)
-    fn tithi_details(&self, py: Python) -> PyResult<PyObject> {
+    fn tithi_details<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyDict>> {
         let (y, m, d) = self.inner.to_gregorian()
             .map_err(|e| PyValueError::new_err(e.to_string()))?;
 
@@ -352,14 +353,14 @@ impl BsDate {
             format!("{:04}-{:02}-{:02} {:02}:{:02}:{:02}", y, m, d, h, min, sec)
         }
 
-        let dict = pyo3::types::PyDict::new_bound(py);
+        let dict = PyDict::new(py);
         dict.set_item("name", format!("{} {}", tithi.paksha, tithi.name()))?;
         dict.set_item("paksha", format!("{}", tithi.paksha))?;
         dict.set_item("index", tithi.index)?;
         dict.set_item("start_time", format_time(sy, sm, sd, shour))?;
         dict.set_item("end_time", format_time(ey, em, ed, ehour))?;
 
-        Ok(dict.into())
+        Ok(dict)
     }
 
     fn __str__(&self) -> String {
@@ -373,7 +374,7 @@ impl BsDate {
 
 /// NPDateTime - Fast Nepali (Bikram Sambat) datetime library
 #[pymodule]
-fn npdatetime(_py: Python, m: &Bound<'_, PyModule>) -> PyResult<()> {
+fn npdatetime(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_class::<NepaliDate>()?;
     m.add_class::<BsDate>()?;
     m.add("__version__", env!("CARGO_PKG_VERSION"))?;

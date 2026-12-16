@@ -1,17 +1,13 @@
 """Custom form fields for Nepali dates"""
 
 import re
-from datetime import UTC, datetime
+from datetime import datetime
 from datetime import timezone as datetime_timezone
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from django import forms
 from django.core.exceptions import ValidationError
 from django.utils import timezone
-
-try:
-    from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
-except ImportError:
-    from backports.zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 try:
     from npdatetime import NepaliDate
@@ -21,6 +17,8 @@ except ImportError:
     NPDATETIME_AVAILABLE = False
 
 from .widgets import NepaliDatePickerWidget, NepaliDateRangeWidget
+
+UTC = datetime_timezone.utc  # datetime.UTC needs Python 3.11+
 
 
 class NepaliDateField(forms.CharField):

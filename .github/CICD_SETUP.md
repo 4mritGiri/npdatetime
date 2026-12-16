@@ -100,7 +100,7 @@ git push origin v0.1.0
 
 **Jobs:**
 - Test Python package (3.8-3.12, all platforms)
-- Test Django package (Django 3.2-5.0, Python 3.8-3.12)
+- Test Django package (Django 3.2–6.1, Python 3.9–3.15)
 - Import tests for all components
 
 ## 📝 Version Update Checklist
