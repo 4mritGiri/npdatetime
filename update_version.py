@@ -5,6 +5,7 @@ Script to update version across all packages in the npdatetime project.
 Usage:
     python update_version.py <version>
     python update_version.py 0.2.0
+    python update_version.py 0.2.11p0
 """
 
 import io
@@ -12,9 +13,27 @@ import re
 import sys
 from pathlib import Path
 
+VERSION_PATTERN = re.compile(
+    r"^(?P<base>\d+\.\d+\.\d+)(?:p(?P<post>\d+)|-(?P<suffix>[a-zA-Z0-9.]+))?$"
+)
+
 # Force UTF-8 encoding for stdout to avoid issues on Windows CI
 if sys.stdout.encoding != "utf-8":
     sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8")
+
+
+def format_versions(version: str) -> tuple[str, str]:
+    """Return compatible (SemVer, PEP 440) versions for a release version."""
+    match = VERSION_PATTERN.fullmatch(version)
+    if not match:
+        raise ValueError(f"Invalid version format: {version}")
+
+    post = match.group("post")
+    if post is not None:
+        base = match.group("base")
+        return f"{base}-p{post}", f"{base}.post{post}"
+
+    return version, version
 
 
 def update_file(file_path: Path, pattern: str, replacement: str, description: str):
@@ -37,25 +56,26 @@ def update_file(file_path: Path, pattern: str, replacement: str, description: st
 
 def update_version(version: str):
     """Update version across all package files."""
+    semver_version, python_version = format_versions(version)
     print(f"📦 Updating version to {version} across all packages...\n")
 
     root = Path(__file__).parent
 
     updates = [
         # Rust crate
-        (root / "Cargo.toml", r'^version = ".*"', f'version = "{version}"', "Cargo.toml"),
+        (root / "Cargo.toml", r'^version = ".*"', f'version = "{semver_version}"', "Cargo.toml"),
         # Python bindings
-        (root / "bindings/python/Cargo.toml", r'^version = ".*"', f'version = "{version}"', "Python Cargo.toml"),
-        (root / "bindings/python/pyproject.toml", r'version = ".*"', f'version = "{version}"', "Python pyproject.toml"),
+        (root / "bindings/python/Cargo.toml", r'^version = ".*"', f'version = "{semver_version}"', "Python Cargo.toml"),
+        (root / "bindings/python/pyproject.toml", r'version = ".*"', f'version = "{python_version}"', "Python pyproject.toml"),
         # JavaScript/WASM
-        (root / "bindings/javascript/Cargo.toml", r'^version = ".*"', f'version = "{version}"', "JavaScript/WASM Cargo.toml"),
-        (root / "bindings/javascript/package.json", r'"version": ".*"', f'"version": "{version}"', "JavaScript package.json"),
+        (root / "bindings/javascript/Cargo.toml", r'^version = ".*"', f'version = "{semver_version}"', "JavaScript/WASM Cargo.toml"),
+        (root / "bindings/javascript/package.json", r'"version": ".*"', f'"version": "{semver_version}"', "JavaScript package.json"),
         # Django package
-        (root / "bindings/django/setup.py", r"version='.*'", f"version='{version}'", "Django setup.py"),
-        (root / "bindings/django/pyproject.toml", r'version = ".*"', f'version = "{version}"', "Django pyproject.toml"),
-        (root / "bindings/django/npdt/__init__.py", r"__version__ = '.*'", f"__version__ = '{version}'", "Django __init__.py"),
+        (root / "bindings/django/setup.py", r"version='.*'", f"version='{python_version}'", "Django setup.py"),
+        (root / "bindings/django/pyproject.toml", r'version = ".*"', f'version = "{python_version}"', "Django pyproject.toml"),
+        (root / "bindings/django/npdt/__init__.py", r"__version__ = '.*'", f"__version__ = '{python_version}'", "Django __init__.py"),
         # PHP extension
-        (root / "bindings/php/Cargo.toml", r'^version = ".*"', f'version = "{version}"', "PHP Cargo.toml"),
+        (root / "bindings/php/Cargo.toml", r'^version = ".*"', f'version = "{semver_version}"', "PHP Cargo.toml"),
     ]
 
     success_count = 0
@@ -81,10 +101,12 @@ if __name__ == "__main__":
 
     version = sys.argv[1]
 
-    # Validate version format (basic semver check)
-    if not re.match(r"^\d+\.\d+\.\d+(-[a-zA-Z0-9.]+)?$", version):
+    try:
+        update_version(version)
+    except ValueError:
         print(f"Error: Invalid version format: {version}")
-        print("Expected format: X.Y.Z or X.Y.Z-suffix (e.g., 1.0.0 or 1.0.0-beta.1)")
+        print(
+            "Expected format: X.Y.Z, X.Y.Z-suffix, or X.Y.ZpN "
+            "(e.g., 1.0.0, 1.0.0-beta.1, or 1.0.0p0)"
+        )
         sys.exit(1)
-
-    update_version(version)
