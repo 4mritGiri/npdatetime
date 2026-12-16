@@ -17,7 +17,7 @@ jobs:
       strategy:
          matrix:
             os: [ubuntu-24.04, macos-latest, windows-latest]
-            python-version: ["3.8", "3.9", "3.10", "3.11", "3.12", "3.13", "3.14"]
+            python-version: ["3.9", "3.10", "3.11", "3.12", "3.13", "3.14", "3.15"]
       steps:
          - uses: actions/checkout@v4
 
@@ -43,7 +43,6 @@ jobs:
            run: |
               cd bindings/python
               pytest test_npdatetime.py -v
-           continue-on-error: true
 
    # Test Django package
    test-django:
@@ -51,52 +50,32 @@ jobs:
       runs-on: ubuntu-24.04
       strategy:
          fail-fast: false
+         # Only combinations Django itself supports (see each release's Python classifiers)
          matrix:
-            python-version: ["3.8", "3.9", "3.10", "3.11", "3.12", "3.13", "3.14"]
-            django-version: ["3.2", "4.2", "5.0", "5.1", "5.2", "6.0", "6.0.2"]
-            exclude:
-               # Django 5.x requires Python 3.10+
-               - python-version: "3.8"
-                 django-version: "5.0"
-               - python-version: "3.8"
-                 django-version: "5.1"
-               - python-version: "3.8"
-                 django-version: "5.2"
-               - python-version: "3.9"
-                 django-version: "5.0"
-               - python-version: "3.9"
-                 django-version: "5.1"
-               - python-version: "3.9"
-                 django-version: "5.2"
-               # Django 6.x requires Python 3.12+
-               - python-version: "3.8"
-                 django-version: "6.0"
-               - python-version: "3.8"
-                 django-version: "6.0.2"
-               - python-version: "3.9"
-                 django-version: "6.0"
-               - python-version: "3.9"
-                 django-version: "6.0.2"
-               - python-version: "3.10"
-                 django-version: "6.0"
-               - python-version: "3.10"
-                 django-version: "6.0.2"
-               - python-version: "3.11"
-                 django-version: "6.0"
-               - python-version: "3.11"
-                 django-version: "6.0.2"
-               # Django 3.2 doesn't support Python 3.11+
-               - python-version: "3.11"
-                 django-version: "3.2"
-               - python-version: "3.12"
-                 django-version: "3.2"
-               - python-version: "3.13"
-                 django-version: "3.2"
-               - python-version: "3.14"
-                 django-version: "3.2"
-               # Django 4.2 doesn't support Python 3.14 (experimental/prerelease)
-               - python-version: "3.14"
-                 django-version: "4.2"
+            include:
+               # Django 3.2: Python 3.9–3.10
+               - { python-version: "3.9", django-version: "3.2" }
+               - { python-version: "3.10", django-version: "3.2" }
+               # Django 4.2: Python 3.9–3.12
+               - { python-version: "3.9", django-version: "4.2" }
+               - { python-version: "3.10", django-version: "4.2" }
+               - { python-version: "3.11", django-version: "4.2" }
+               - { python-version: "3.12", django-version: "4.2" }
+               # Django 5.2: Python 3.10–3.14
+               - { python-version: "3.10", django-version: "5.2" }
+               - { python-version: "3.11", django-version: "5.2" }
+               - { python-version: "3.12", django-version: "5.2" }
+               - { python-version: "3.13", django-version: "5.2" }
+               - { python-version: "3.14", django-version: "5.2" }
+               # Django 6.0: Python 3.12–3.14
+               - { python-version: "3.12", django-version: "6.0" }
+               - { python-version: "3.13", django-version: "6.0" }
+               - { python-version: "3.14", django-version: "6.0" }
+               # Django 6.1: Python 3.12–3.15
+               - { python-version: "3.12", django-version: "6.1" }
+               - { python-version: "3.13", django-version: "6.1" }
+               - { python-version: "3.14", django-version: "6.1" }
+               - { python-version: "3.15", django-version: "6.1" }
       steps:
          - uses: actions/checkout@v4
 
@@ -126,7 +105,7 @@ jobs:
          - name: Install Django and package
            shell: bash
            run: |
-              pip install Django==${{ matrix.django-version }}
+              pip install "Django~=${{ matrix.django-version }}.0"
               # Build and install core npdatetime from local source
               cd bindings/python
               maturin build --out dist
@@ -143,3 +122,8 @@ jobs:
               python -c "from npdt import NepaliDateField; print('✓ Model fields imported')"
               python -c "from npdt.widgets import NepaliDatePickerWidget; print('✓ Widgets imported')"
               python -c "from npdt.templatetags import nepali_date; print('✓ Template tags imported')"
+
+         - name: Run Django test suite
+           run: |
+              cd bindings/django
+              python -m django test npdt --settings=test_settings --no-input

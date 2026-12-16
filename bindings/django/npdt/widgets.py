@@ -8,17 +8,15 @@ dates, specific weekdays, and custom validation callbacks.
 import json
 from datetime import datetime
 from datetime import timezone as datetime_timezone
-
-try:
-    from zoneinfo import ZoneInfo
-except ImportError:
-    from backports.zoneinfo import ZoneInfo
+from zoneinfo import ZoneInfo
 
 from django import forms
 from django.forms.widgets import Input
 from django.utils import timezone
 
 from .holidays import HolidayProvider, NepalPublicHolidays
+
+UTC = datetime_timezone.utc  # datetime.UTC needs Python 3.11+
 
 
 def _normalize_disabled_days(value):
@@ -312,7 +310,7 @@ class NepaliDatePickerWidget(Input):
         if not self.include_time or not isinstance(value, datetime):
             return super().format_value(value)
         if timezone.is_naive(value):
-            value = timezone.make_aware(value, datetime_timezone.utc)
+            value = timezone.make_aware(value, UTC)
         local_value = value.astimezone(ZoneInfo(self.timezone_name))
         if self.mode == "BS":
             try:

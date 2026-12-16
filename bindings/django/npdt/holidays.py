@@ -142,7 +142,7 @@ class NepalPublicHolidays(HolidayProvider):
                 # Use npdatetime library directly for astronomical Tithi details
                 details = curr_bs.tithi_details()
                 tithi_num = details["index"]
-                is_shukla = (details["paksha"] == "Shukla")
+                is_shukla = details["paksha"] == "Shukla"
                 shukla_day = tithi_num if is_shukla else 0
                 krishna_day = (tithi_num - 15) if not is_shukla else 0
 

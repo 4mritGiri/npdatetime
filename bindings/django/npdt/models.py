@@ -2,9 +2,8 @@
 
 import re
 
-from django.core import validators
-from django.core import checks
 from django.conf import settings
+from django.core import checks, validators
 from django.core.exceptions import ValidationError
 from django.db import models
 
@@ -165,9 +164,7 @@ class NepaliDateField(models.CharField):
         # If a widget was explicitly passed in kwargs, inspect it
         if "widget" in kwargs:
             widget = kwargs["widget"]
-            if isinstance(widget, type) and not issubclass(
-                widget, NepaliDatePickerWidget
-            ):
+            if isinstance(widget, type) and not issubclass(widget, NepaliDatePickerWidget):
                 kwargs["widget"] = NepaliDatePickerWidget(**widget_kw)
             elif not isinstance(widget, NepaliDatePickerWidget):
                 kwargs["widget"] = NepaliDatePickerWidget(**widget_kw)
@@ -250,9 +247,7 @@ class NepaliDateTimeField(models.DateTimeField):
 
         if "widget" in kwargs:
             widget = kwargs["widget"]
-            if isinstance(widget, type) and not issubclass(
-                widget, NepaliDatePickerWidget
-            ):
+            if isinstance(widget, type) and not issubclass(widget, NepaliDatePickerWidget):
                 kwargs["widget"] = NepaliDatePickerWidget(**widget_kw)
             elif not isinstance(widget, NepaliDatePickerWidget):
                 kwargs["widget"] = NepaliDatePickerWidget(**widget_kw)

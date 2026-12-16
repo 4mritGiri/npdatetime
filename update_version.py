@@ -7,14 +7,14 @@ Usage:
     python update_version.py 0.2.0
 """
 
-import sys
-import re
-from pathlib import Path
 import io
+import re
+import sys
+from pathlib import Path
 
 # Force UTF-8 encoding for stdout to avoid issues on Windows CI
-if sys.stdout.encoding != 'utf-8':
-    sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding='utf-8')
+if sys.stdout.encoding != "utf-8":
+    sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8")
 
 
 def update_file(file_path: Path, pattern: str, replacement: str, description: str):
@@ -22,10 +22,10 @@ def update_file(file_path: Path, pattern: str, replacement: str, description: st
     if not file_path.exists():
         print(f"   ⚠ Warning: {file_path} not found, skipping")
         return False
-    
+
     content = file_path.read_text()
     new_content = re.sub(pattern, replacement, content, flags=re.MULTILINE)
-    
+
     if content != new_content:
         file_path.write_text(new_content)
         print(f"   ✓ Updated {description}")
@@ -38,80 +38,31 @@ def update_file(file_path: Path, pattern: str, replacement: str, description: st
 def update_version(version: str):
     """Update version across all package files."""
     print(f"📦 Updating version to {version} across all packages...\n")
-    
+
     root = Path(__file__).parent
-    
+
     updates = [
         # Rust crate
-        (
-            root / "Cargo.toml",
-            r'^version = ".*"',
-            f'version = "{version}"',
-            "Cargo.toml"
-        ),
-        
+        (root / "Cargo.toml", r'^version = ".*"', f'version = "{version}"', "Cargo.toml"),
         # Python bindings
-        (
-            root / "bindings/python/Cargo.toml",
-            r'^version = ".*"',
-            f'version = "{version}"',
-            "Python Cargo.toml"
-        ),
-        (
-            root / "bindings/python/pyproject.toml",
-            r'version = ".*"',
-            f'version = "{version}"',
-            "Python pyproject.toml"
-        ),
-        
+        (root / "bindings/python/Cargo.toml", r'^version = ".*"', f'version = "{version}"', "Python Cargo.toml"),
+        (root / "bindings/python/pyproject.toml", r'version = ".*"', f'version = "{version}"', "Python pyproject.toml"),
         # JavaScript/WASM
-        (
-            root / "bindings/javascript/Cargo.toml",
-            r'^version = ".*"',
-            f'version = "{version}"',
-            "JavaScript/WASM Cargo.toml"
-        ),
-        (
-            root / "bindings/javascript/package.json",
-            r'"version": ".*"',
-            f'"version": "{version}"',
-            "JavaScript package.json"
-        ),
-        
+        (root / "bindings/javascript/Cargo.toml", r'^version = ".*"', f'version = "{version}"', "JavaScript/WASM Cargo.toml"),
+        (root / "bindings/javascript/package.json", r'"version": ".*"', f'"version": "{version}"', "JavaScript package.json"),
         # Django package
-        (
-            root / "bindings/django/setup.py",
-            r"version='.*'",
-            f"version='{version}'",
-            "Django setup.py"
-        ),
-        (
-            root / "bindings/django/pyproject.toml",
-            r'version = ".*"',
-            f'version = "{version}"',
-            "Django pyproject.toml"
-        ),
-        (
-            root / "bindings/django/npdt/__init__.py",
-            r"__version__ = '.*'",
-            f"__version__ = '{version}'",
-            "Django __init__.py"
-        ),
-        
+        (root / "bindings/django/setup.py", r"version='.*'", f"version='{version}'", "Django setup.py"),
+        (root / "bindings/django/pyproject.toml", r'version = ".*"', f'version = "{version}"', "Django pyproject.toml"),
+        (root / "bindings/django/npdt/__init__.py", r"__version__ = '.*'", f"__version__ = '{version}'", "Django __init__.py"),
         # PHP extension
-        (
-            root / "bindings/php/Cargo.toml",
-            r'^version = ".*"',
-            f'version = "{version}"',
-            "PHP Cargo.toml"
-        ),
+        (root / "bindings/php/Cargo.toml", r'^version = ".*"', f'version = "{version}"', "PHP Cargo.toml"),
     ]
-    
+
     success_count = 0
     for file_path, pattern, replacement, desc in updates:
         if update_file(file_path, pattern, replacement, desc):
             success_count += 1
-    
+
     print(f"\n✅ Version updated to {version} in {success_count} file(s)!")
     print("\nNext steps:")
     print("1. Update CHANGELOG.md files")
@@ -127,13 +78,13 @@ if __name__ == "__main__":
         print("Usage: python update_version.py <version>")
         print("Example: python update_version.py 0.2.0")
         sys.exit(1)
-    
+
     version = sys.argv[1]
-    
+
     # Validate version format (basic semver check)
-    if not re.match(r'^\d+\.\d+\.\d+(-[a-zA-Z0-9.]+)?$', version):
+    if not re.match(r"^\d+\.\d+\.\d+(-[a-zA-Z0-9.]+)?$", version):
         print(f"Error: Invalid version format: {version}")
         print("Expected format: X.Y.Z or X.Y.Z-suffix (e.g., 1.0.0 or 1.0.0-beta.1)")
         sys.exit(1)
-    
+
     update_version(version)

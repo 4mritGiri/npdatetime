@@ -7,6 +7,9 @@
   configured IANA timezone and renders the same instant in that timezone.
 - Date-time pickers receive the server-local date and time, so their defaults and
   date restrictions are independent of the browser timezone.
+- Supports Django 6.1 and Python 3.15. Supported range is now Python 3.9–3.15
+  (3.8 is end-of-life and dropped, along with the `backports.zoneinfo` dependency).
+- Fixed `ImportError` on Python 3.9/3.10: `datetime.UTC` only exists on 3.11+.
 
 All notable changes to django-npdt will be documented in this file.
 
