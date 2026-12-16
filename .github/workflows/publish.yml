@@ -152,7 +152,8 @@ jobs:
          - name: Setup Node.js
            uses: actions/setup-node@v4
            with:
-              node-version: "20"
+              # Node 24 ships npm >= 11.5.1, required for npm Trusted Publishing (OIDC)
+              node-version: "24"
               registry-url: "https://registry.npmjs.org"
 
          - name: Build WASM package
@@ -162,9 +163,19 @@ jobs:
               npm pkg --prefix pkg set name=@4mritgiri/npdatetime
  
          - name: Publish to NPM
+           # Auth: npm Trusted Publishing via OIDC (id-token: write above). Configure it once at
+           # npmjs.com -> @4mritgiri/npdatetime -> Settings -> Trusted Publisher
+           # (repo 4mritGiri/npdatetime, workflow publish.yml). NPM_TOKEN stays as a fallback.
+           # A 404 on PUT for a scoped package means npm rejected the auth, not that the package is missing.
            run: |
               cd bindings/javascript
-              npm publish --access public || echo "Publish failed, might already exist or auth issue"
+              PKG=$(node -p "require('./package.json').name")
+              VER=$(node -p "require('./package.json').version")
+              if npm view "$PKG@$VER" version >/dev/null 2>&1; then
+                echo "$PKG@$VER is already on npm, skipping publish"
+                exit 0
+              fi
+              npm publish --access public
            env:
               NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
 
