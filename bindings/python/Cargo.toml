@@ -1,6 +1,6 @@
 [package]
 name = "npdatetime-python"
-version = "0.2.11-p0"
+version = "0.2.11-post0"
 edition = "2021"
 
 [lib]
