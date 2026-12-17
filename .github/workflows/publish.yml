@@ -175,7 +175,15 @@ jobs:
                 echo "$PKG@$VER is already on npm, skipping publish"
                 exit 0
               fi
-              npm publish --access public
+              # npm refuses SemVer prereleases without an explicit dist-tag.
+              # X.Y.Z-pN is our post-release (fix) shorthand -> latest; -beta/-rc/... -> next.
+              case "$VER" in
+                *-p[0-9]*) TAG=latest ;;
+                *-*)       TAG=next ;;
+                *)         TAG=latest ;;
+              esac
+              echo "Publishing $PKG@$VER with dist-tag '$TAG'"
+              npm publish --access public --tag "$TAG"
            env:
               NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
 

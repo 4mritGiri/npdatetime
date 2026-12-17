@@ -22,8 +22,14 @@ if sys.stdout.encoding != "utf-8":
     sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8")
 
 
-def format_versions(version: str) -> tuple[str, str]:
-    """Return compatible (SemVer, PEP 440) versions for a release version."""
+def format_versions(version: str) -> tuple[str, str, str]:
+    """Return (SemVer, PEP 440, maturin Cargo) versions for a release version.
+
+    ``X.Y.ZpN`` is a post-release. SemVer has no post-release concept, so
+    crates.io/npm get ``X.Y.Z-pN`` while PyPI gets ``X.Y.Z.postN``. Crates
+    built by maturin must carry a Cargo version maturin can convert to
+    PEP 440, so they get ``X.Y.Z-postN`` (maturin rejects ``-pN``).
+    """
     match = VERSION_PATTERN.fullmatch(version)
     if not match:
         raise ValueError(f"Invalid version format: {version}")
@@ -31,9 +37,9 @@ def format_versions(version: str) -> tuple[str, str]:
     post = match.group("post")
     if post is not None:
         base = match.group("base")
-        return f"{base}-p{post}", f"{base}.post{post}"
+        return f"{base}-p{post}", f"{base}.post{post}", f"{base}-post{post}"
 
-    return version, version
+    return version, version, version
 
 
 def update_file(file_path: Path, pattern: str, replacement: str, description: str):
@@ -56,7 +62,7 @@ def update_file(file_path: Path, pattern: str, replacement: str, description: st
 
 def update_version(version: str):
     """Update version across all package files."""
-    semver_version, python_version = format_versions(version)
+    semver_version, python_version, maturin_version = format_versions(version)
     print(f"📦 Updating version to {version} across all packages...\n")
 
     root = Path(__file__).parent
@@ -65,15 +71,15 @@ def update_version(version: str):
         # Rust crate
         (root / "Cargo.toml", r'^version = ".*"', f'version = "{semver_version}"', "Cargo.toml"),
         # Python bindings
-        (root / "bindings/python/Cargo.toml", r'^version = ".*"', f'version = "{semver_version}"', "Python Cargo.toml"),
+        (root / "bindings/python/Cargo.toml", r'^version = ".*"', f'version = "{maturin_version}"', "Python Cargo.toml"),
         (root / "bindings/python/pyproject.toml", r'version = ".*"', f'version = "{python_version}"', "Python pyproject.toml"),
         # JavaScript/WASM
         (root / "bindings/javascript/Cargo.toml", r'^version = ".*"', f'version = "{semver_version}"', "JavaScript/WASM Cargo.toml"),
         (root / "bindings/javascript/package.json", r'"version": ".*"', f'"version": "{semver_version}"', "JavaScript package.json"),
         # Django package
-        (root / "bindings/django/setup.py", r"version='.*'", f"version='{python_version}'", "Django setup.py"),
+        (root / "bindings/django/setup.py", r"""^(\s*)version=["'].*["']""", rf'\g<1>version="{python_version}"', "Django setup.py"),
         (root / "bindings/django/pyproject.toml", r'version = ".*"', f'version = "{python_version}"', "Django pyproject.toml"),
-        (root / "bindings/django/npdt/__init__.py", r"__version__ = '.*'", f"__version__ = '{python_version}'", "Django __init__.py"),
+        (root / "bindings/django/npdt/__init__.py", r"""^__version__ = ["'].*["']""", f'__version__ = "{python_version}"', "Django __init__.py"),
         # PHP extension
         (root / "bindings/php/Cargo.toml", r'^version = ".*"', f'version = "{semver_version}"', "PHP Cargo.toml"),
     ]
