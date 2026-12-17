@@ -12,7 +12,7 @@ Supports dynamic configuration for enterprise use cases:
 - Django admin theme integration
 """
 
-__version__ = "0.2.4"
+__version__ = "0.2.12"
 __author__ = "Amrit Giri"
 __email__ = "amritgiri.dev@gmail.com"
 

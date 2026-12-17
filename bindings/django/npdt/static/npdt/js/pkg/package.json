@@ -1,6 +1,6 @@
 {
   "name": "@4mritgiri/npdatetime",
-  "version": "0.2.11-p0",
+  "version": "0.2.12",
   "files": [
     "npdatetime_wasm_bg.wasm",
     "npdatetime_wasm.js",
