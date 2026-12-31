@@ -1,7 +1,6 @@
 """Template tags and filters for Nepali date manipulation"""
 
 import datetime
-import json
 
 from django import template
 
@@ -217,8 +216,8 @@ def nepali_date_picker(
     field_name,
     value="",
     mode="BS",
-    language="en",
-    theme="auto",
+    language=None,
+    theme=None,
     disable_past_dates=False,
     disable_weekends=False,
     disable_holidays=False,
@@ -231,44 +230,30 @@ def nepali_date_picker(
     """
     Include a Nepali date picker inline in templates.
 
-    Supports all dynamic options available in NepaliDatePickerWidget.
+    Takes every option of NepaliDatePickerWidget. The page must load the
+    picker's own CSS and JavaScript, for example with ``{{ form.media }}``.
 
     Example::
 
         {% nepali_date_picker "my_date" disable_past_dates=True admin_theme=True %}
         {% nepali_date_picker "my_date" disable_weekends=True disable_holidays=True %}
     """
-    options = {
-        "mode": mode,
-        "language": language,
-        "theme": theme,
-        "disablePastDates": disable_past_dates,
-        "disableWeekends": disable_weekends,
-        "disableHolidays": disable_holidays,
-    }
+    from npdt.widgets import NepaliDatePickerWidget
 
-    if admin_theme:
-        options["theme"] = "admin"
-
-    if disabled_dates:
-        options["disabledDates"] = [d.strip() for d in disabled_dates.split(",") if d.strip()]
-
-    if disabled_days:
-        options["disabledDays"] = [int(d.strip()) for d in disabled_days.split(",") if d.strip()]
-
-    if show_tithi:
-        options["showTithi"] = True
-
-    options.update(kwargs)
-
-    return {
-        "field_name": field_name,
-        "value": value,
-        "mode": mode,
-        "language": language,
-        "theme": options["theme"],
-        "options_json": json.dumps(options),
-    }
+    widget = NepaliDatePickerWidget(
+        mode=mode,
+        language=language,
+        theme=theme,
+        disable_past_dates=disable_past_dates,
+        disable_weekends=disable_weekends,
+        disable_holidays=disable_holidays,
+        disabled_dates=[d.strip() for d in disabled_dates.split(",") if d.strip()],
+        disabled_days=disabled_days,
+        show_tithi=show_tithi,
+        admin_theme=admin_theme,
+        **kwargs,
+    )
+    return {"picker": widget.render(field_name, value, attrs={"id": f"id_{field_name}"})}
 
 
 # Helper function

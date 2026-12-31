@@ -1,8 +1,14 @@
 """Tests for npdt widgets, forms, models, and holiday providers."""
 
+import datetime
 import json
+import re
+from html import unescape
 
-from django.test import TestCase, override_settings
+from django.core.exceptions import ImproperlyConfigured, ValidationError
+from django.template import Context, Template
+from django.test import SimpleTestCase, TestCase, override_settings
+from npdatetime import NepaliDate
 
 from npdt.forms import NepaliDateField, NepaliDateRangeField, NepaliDateTimeField
 from npdt.holidays import (
@@ -279,7 +285,7 @@ class ValidateDateTest(TestCase):
     def test_valid_date_passes(self):
         widget = NepaliDatePickerWidget(disable_weekends=True)
         # Should not raise — a weekday is fine
-        widget.validate_date("2082-01-14")  # Tuesday in BS
+        widget.validate_date("2082-01-16")  # Tuesday, 29 April 2025
 
     def test_disabled_date_rejected(self):
         widget = NepaliDatePickerWidget(disabled_dates=["2082-01-15"])
@@ -355,3 +361,154 @@ class ValidateDateTest(TestCase):
         # Should not raise for empty
         widget.validate_date("")
         widget.validate_date(None)
+
+
+def picker_config(html):
+    """The options in the first data-npdate-config of a rendered widget."""
+    return json.loads(unescape(re.search(r'data-npdate-config="([^"]*)"', html)[1]))
+
+
+class PickerDefaultsTest(SimpleTestCase):
+    """What a widget with no options sends to picker.js."""
+
+    def test_value_is_ad_and_bs_is_shown_first(self):
+        html = NepaliDatePickerWidget().render("due", "")
+        self.assertIn('data-mode="AD"', html)
+        self.assertIn('data-language="np"', html)
+        self.assertEqual(picker_config(html)["displayCalendar"], "BS")
+
+    def test_given_mode_is_shown_first(self):
+        self.assertEqual(picker_config(NepaliDatePickerWidget(mode="AD").render("due", ""))["displayCalendar"], "AD")
+
+    def test_only_differences_from_the_defaults_are_sent(self):
+        config = picker_config(NepaliDatePickerWidget(density="compact", weekly_off=[6]).render("due", ""))
+        self.assertEqual(config["density"], "compact")
+        self.assertEqual(config["weeklyOff"], [6])
+        for name in ("calendars", "digits", "format", "closedPeriods"):
+            self.assertNotIn(name, config)
+
+    def test_script_is_a_module(self):
+        self.assertIn('<script type="module" src="/static/npdt/js/picker.min.js">', str(NepaliDatePickerWidget().media))
+
+    def test_date_objects_name_their_calendar(self):
+        widget = NepaliDatePickerWidget(mode="BS", min_date=datetime.date(2026, 4, 14), max_date=NepaliDate(2083, 12, 30))
+        config = picker_config(widget.render("due", ""))
+        self.assertEqual((config["minDate"], config["maxDate"]), ("AD:2026-04-14", "BS:2083-12-30"))
+
+    def test_bad_option_value(self):
+        with self.assertRaises(ValueError):
+            NepaliDatePickerWidget(calendars="both-of-them")
+
+    @override_settings(
+        NPDT_DEFAULTS={"language": "en", "calendars": "bs", "weekly_off": [6]},
+        NPDT_THEME={"brand_color": "#8a1f3c", "corners": "square"},
+    )
+    def test_project_settings(self):
+        config = picker_config(NepaliDatePickerWidget().render("due", ""))
+        self.assertEqual((config["language"], config["calendars"], config["weeklyOff"]), ("en", "bs", [6]))
+        self.assertEqual(config["themeOptions"], {"brandColor": "#8a1f3c", "corners": "square"})
+        self.assertEqual(NepaliDatePickerWidget(language="np").language, "np")
+
+    def test_unknown_project_setting(self):
+        with override_settings(NPDT_DEFAULTS={"langauge": "en"}), self.assertRaises(ImproperlyConfigured):
+            NepaliDatePickerWidget()
+        with override_settings(NPDT_THEME={"brand": "#fff"}), self.assertRaises(ImproperlyConfigured):
+            NepaliDatePickerWidget().render("due", "")
+
+
+class LimitsInEitherCalendarTest(SimpleTestCase):
+    """Limits are days, so they hold whichever calendar they are written in."""
+
+    def refused(self, widget, value, code):
+        with self.assertRaises(ValidationError) as ctx:
+            widget.validate_date(value)
+        self.assertEqual(ctx.exception.code, code)
+
+    def test_bs_limit_on_an_ad_field(self):
+        widget = NepaliDatePickerWidget(mode="AD", min_date="2083-01-01")  # 14 April 2026
+        self.refused(widget, "2026-04-13", "min_date")
+        widget.validate_date("2026-04-14")
+
+    def test_ad_holiday_list_on_a_bs_field(self):
+        day = datetime.date.today()
+        bs = NepaliDate.from_gregorian(day.year, day.month, day.day).format("%Y-%m-%d")
+        self.refused(NepaliDatePickerWidget(mode="BS", disabled_dates=[day.isoformat()]), bs, "disabled_date")
+
+    def test_weekly_off_is_the_same_in_both_calendars(self):
+        for mode, saturday, sunday in (("BS", "2083-01-05", "2083-01-06"), ("AD", "2026-04-18", "2026-04-19")):
+            both = NepaliDatePickerWidget(mode=mode, disable_weekends=True)
+            self.refused(both, saturday, "disabled_weekend")
+            self.refused(both, sunday, "disabled_weekend")
+            one = NepaliDatePickerWidget(mode=mode, disable_weekends=True, weekly_off=[6])
+            self.refused(one, saturday, "disabled_weekend")
+            one.validate_date(sunday)
+
+    def test_closed_period_and_future(self):
+        widget = NepaliDatePickerWidget(mode="BS", closed_periods=[(None, "2082-12-30", "Books are closed")])
+        self.refused(widget, "2082-12-30", "closed_period")
+        widget.validate_date("2083-01-01")
+        self.refused(NepaliDatePickerWidget(mode="BS", disable_future_dates=True), "2099-01-01", "future_date")
+
+    def test_dates_that_do_not_exist(self):
+        self.refused(NepaliDatePickerWidget(mode="BS"), "2083-08-30", "invalid_date")
+        self.refused(NepaliDatePickerWidget(mode="BS"), "? 2083-08-30", "invalid_format")
+
+
+class FixedHolidaysTest(SimpleTestCase):
+    def test_dates(self):
+        names = {h.name: h.date for h in NepalPublicHolidays().get_holidays(2083)}
+        self.assertEqual(names["New Year"], "2083-01-01")
+        self.assertEqual(names["Constitution Day"], "2083-06-03")
+        self.assertEqual(names["Maghe Sankranti"], "2083-10-01")
+
+    def test_labour_day_is_1_may_every_year(self):
+        for year in range(2080, 2090):
+            (labour_day,) = [h for h in NepalPublicHolidays().get_holidays(year) if h.name == "Labour Day"]
+            self.assertEqual(NepaliDate(*map(int, labour_day.date.split("-"))).to_gregorian()[1:], (5, 1))
+
+
+class RangePickerTest(SimpleTestCase):
+    def test_one_picker_drives_two_inputs(self):
+        html = NepaliDateRangeWidget(mode="BS").render("period", "2083-01-01 to 2083-01-31")
+        self.assertIn('name="period_0"', html)
+        self.assertIn('name="period_1"', html)
+        self.assertEqual(html.count("data-npdate-config"), 1)
+        self.assertEqual(html.count("data-npdate-end"), 1)
+        self.assertEqual(picker_config(html)["kind"], "range")
+        self.assertEqual(picker_config(NepaliDateRangeWidget(kind="period").render("p", ""))["kind"], "period")
+
+    def test_half_a_range_is_an_error(self):
+        field = NepaliDateRangeField(mode="BS", required=False)
+        value = field.widget.value_from_datadict({"p_0": "2083-01-01", "p_1": ""}, {}, "p")
+        with self.assertRaises(ValidationError):
+            field.clean(value)
+        self.assertEqual(field.widget.value_from_datadict({"p_0": "", "p_1": ""}, {}, "p"), "")
+
+    def test_limits_apply_to_both_ends(self):
+        field = NepaliDateRangeField(mode="BS", widget_kwargs={"max_date": "2083-01-31"})
+        self.assertEqual(field.clean("2083-01-01 to 2083-01-31"), "2083-01-01 to 2083-01-31")
+        for value in ("2083-01-01 to 2083-02-01", "2083-08-30 to 2083-09-01"):
+            with self.assertRaises(ValidationError):
+                field.clean(value)
+
+
+class FieldCalendarTest(SimpleTestCase):
+    def test_model_field_without_a_mode_keeps_ad_values(self):
+        field = NepaliDateModelField()
+        self.assertEqual(field.mode, "AD")
+        self.assertEqual(field.deconstruct()[3], {"mode": "AD"})
+        self.assertEqual(field.formfield().widget.mode, "AD")
+        self.assertEqual(field.formfield().widget.display_calendar, "BS")
+
+    def test_form_field_follows_the_calendar_of_its_widget(self):
+        self.assertEqual(NepaliDateField(widget=NepaliDatePickerWidget(mode="BS")).clean("2083-09-16"), "2083-09-16")
+
+
+class TemplateTagTest(SimpleTestCase):
+    def test_options_cannot_break_out_of_the_page(self):
+        html = Template(
+            "{% load nepali_date %}{% nepali_date_picker 'due' value='2083-09-16' disable_weekends=True note=bad %}"
+        ).render(Context({"bad": "</script><script>alert(1)</script>"}))
+        self.assertNotIn("<script", html)
+        self.assertIn('id="id_due"', html)
+        self.assertTrue(picker_config(html)["disableWeekends"])

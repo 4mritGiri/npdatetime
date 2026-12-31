@@ -5,14 +5,20 @@ dynamic configuration options for disabling dates, holidays, past
 dates, specific weekdays, and custom validation callbacks.
 """
 
+import datetime as dt
 import json
+import re
 from datetime import datetime
 from datetime import timezone as datetime_timezone
 from zoneinfo import ZoneInfo
 
 from django import forms
+from django.conf import settings
+from django.core.exceptions import ImproperlyConfigured, ValidationError
 from django.forms.widgets import Input
+from django.templatetags.static import static
 from django.utils import timezone
+from django.utils.html import format_html
 
 from .holidays import HolidayProvider, NepalPublicHolidays
 
@@ -60,6 +66,136 @@ def _normalize_disabled_days(value):
     return []
 
 
+class ModuleScript(str):
+    """A media path loaded with type="module", which the picker needs (Django 4.1+)."""
+
+    def __html__(self):
+        return format_html('<script type="module" src="{}"></script>', static(str(self)))
+
+
+# Widget option: (option of picker.js, default). Any of them, and language,
+# format, theme, show_today_button, show_clear_button and show_holidays, can be
+# set for the whole project in settings.NPDT_DEFAULTS.
+PICKER_OPTIONS = {
+    "kind": ("kind", "date"),
+    "calendars": ("calendars", "both"),
+    "display_calendar": ("displayCalendar", None),
+    "input_shows": ("inputShows", "one"),
+    "day_box_shows": ("dayBoxShows", "one"),
+    "show_calendar_switch": ("showCalendarSwitch", False),
+    "digits": ("digits", "auto"),
+    "show_fiscal_quarter": ("showFiscalQuarter", True),
+    "show_hint": ("showHint", True),
+    "week_start": ("weekStart", 0),
+    "weekly_off": ("weeklyOff", [0, 6]),
+    "show_neighbour_days": ("showNeighbourDays", True),
+    "close_on_select": ("closeOnSelect", True),
+    "density": ("density", "comfortable"),
+    "disable_future_dates": ("disableFutureDates", False),
+    "closed_periods": ("closedPeriods", []),
+    "warn_non_working": ("warnNonWorking", False),
+    "known_date": ("knownDate", False),
+    "tenor_days": ("tenorDays", []),
+    "base_field": ("baseField", None),
+}
+PICKER_CHOICES = {
+    "kind": ("date", "range", "period"),
+    "calendars": ("both", "bs", "ad"),
+    "display_calendar": (None, "BS", "AD"),
+    "input_shows": ("one", "both"),
+    "day_box_shows": ("one", "both"),
+    "digits": ("auto", "latin"),
+    "week_start": tuple(range(7)),
+    "density": ("comfortable", "compact"),
+}
+SHARED_DEFAULTS = {
+    "language": "np",
+    "format": None,
+    "theme": "auto",
+    "show_today_button": True,
+    "show_clear_button": True,
+    "show_holidays": True,
+}
+THEME_OPTIONS = {
+    "brand_color": "brandColor",
+    "holiday_color": "holidayColor",
+    "corners": "corners",
+    "selected_day": "selectedDay",
+    "month_year_style": "monthYearStyle",
+    "shadow": "shadow",
+}
+
+
+def _project_defaults():
+    defaults = getattr(settings, "NPDT_DEFAULTS", {})
+    unknown = set(defaults) - set(PICKER_OPTIONS) - set(SHARED_DEFAULTS)
+    if unknown:
+        raise ImproperlyConfigured(f"Unknown NPDT_DEFAULTS option: {', '.join(sorted(unknown))}")
+    return defaults
+
+
+def _project_theme():
+    theme = getattr(settings, "NPDT_THEME", {})
+    unknown = set(theme) - set(THEME_OPTIONS)
+    if unknown:
+        raise ImproperlyConfigured(f"Unknown NPDT_THEME option: {', '.join(sorted(unknown))}")
+    return {THEME_OPTIONS[key]: value for key, value in theme.items()}
+
+
+def _date_text(value):
+    """A date limit for picker.js. Date objects say which calendar they are in."""
+    if isinstance(value, dt.date):
+        return f"AD:{value:%Y-%m-%d}"
+    if all(hasattr(value, part) for part in ("year", "month", "day")):  # NepaliDate
+        return f"BS:{value.year:04d}-{value.month:02d}-{value.day:02d}"
+    return value
+
+
+def _exact(year, month, day, calendar):
+    """The Gregorian date, or None if it does not exist in ``calendar`` or is out of range."""
+    try:
+        if calendar == "AD":
+            return dt.date(year, month, day) if 1919 <= year <= 2043 else None
+        from npdatetime import NepaliDate
+
+        return dt.date(*NepaliDate(year, month, day).to_gregorian())
+    except Exception:  # the Rust library raises its own types for dates that do not exist
+        return None
+
+
+def _to_date(value, first):
+    """Gregorian date of a "YYYY-MM-DD" string read in calendar ``first``.
+
+    The other calendar is used only when the date does not exist in the first
+    one (2083 is never AD). "BS:2083-01-01" names the calendar outright.
+    """
+    match = re.match(r"(?:(BS|AD):)?(\d{4})-(\d{1,2})-(\d{1,2})", str(_date_text(value) or ""))
+    if not match:
+        return None
+    parts = [int(part) for part in match.groups()[1:]]
+    if match[1]:
+        return _exact(*parts, match[1])
+    return _exact(*parts, first) or _exact(*parts, "AD" if first == "BS" else "BS")
+
+
+def _to_date_near(value, first, today):
+    """As ``_to_date``, for lists such as holidays that may be in either calendar.
+
+    BS and AD years are 57 apart, so a reading within ten years of today wins
+    when the first reading is nowhere near it. picker.js does the same.
+    """
+
+    def near(date):
+        return date is not None and abs((date - today).days) < 3653
+
+    date = _to_date(value, first)
+    text = str(_date_text(value))
+    if near(date) or text.startswith(("BS:", "AD:")):
+        return date
+    other = _to_date(f"{'AD' if first == 'BS' else 'BS'}:{text}", first)
+    return other if near(other) else date
+
+
 class NepaliDatePickerWidget(Input):
     """A widget that renders a Nepali date picker.
 
@@ -72,15 +208,43 @@ class NepaliDatePickerWidget(Input):
     - Django admin theme integration
 
     Args:
-        mode (str): 'BS' for Bikram Sambat or 'AD' for Gregorian. Default: 'BS'
-        language (str): 'en' for English or 'np' for Nepali. Default: 'en'
+        mode (str): Calendar of the submitted value, 'BS' or 'AD'. When it is
+            left out the value is AD and the picker shows BS first; when it is
+            given, that calendar is also the one shown first.
+        display_calendar (str): Calendar shown first, if not the one above.
+        calendars (str): 'both', 'bs' or 'ad'. The last two show one calendar only.
+        kind (str): 'date'. Use NepaliDateRangeWidget for 'range' and 'period'.
+        language (str): 'np' for Nepali or 'en' for English. Default: 'np'
+        digits (str): 'auto' follows the language, 'latin' is always 0-9.
         include_time (bool): Whether to include time selection. Default: False
-        format (str): Date format string. Default: '%Y-%m-%d'
-        theme (str): 'auto', 'light', 'dark', or 'admin'. Default: 'auto'
+        format (str): How the field shows a date, such as '%Y-%m-%d'. Default:
+            16 Poush 2083 for BS and Dec 31 2026 for AD. The submitted value is
+            always YYYY-MM-DD.
+        input_shows, day_box_shows (str): 'one' calendar or 'both'.
+        show_calendar_switch (bool): BS/AD switch in the picker. Default: False
+        show_fiscal_quarter (bool): Weekday and fiscal quarter under the field.
+        show_hint (bool): An example date under an empty field. Default: True
+        week_start (int): First day of the week. Default: 0 (Sunday)
+        weekly_off (list[int] | str): Days marked as weekly off. Default: [0, 6]
+        show_neighbour_days (bool): Days of the months before and after.
+        close_on_select (bool): Close after a day is chosen. Default: True
+        density (str): 'comfortable' or 'compact'.
+        theme (str): 'auto' (follow the page), 'light', 'dark', 'system' or
+            'admin' (follow the page and use its button colour). Default: 'auto'
         show_today_button (bool): Show the "Today" button. Default: True
         show_clear_button (bool): Show the "Clear" button. Default: True
-        min_date (str): Minimum selectable date in YYYY-MM-DD format
-        max_date (str): Maximum selectable date in YYYY-MM-DD format
+        min_date, max_date (str | date | NepaliDate): First and last selectable
+            date. A string is read in the calendar of ``mode``.
+        closed_periods (list): (from, to, message) for dates that are closed, such
+            as (None, '2083-08-29', 'Books are closed'). None means no limit.
+        disable_future_dates (bool): Disable all dates after today.
+        warn_non_working (bool): Warn on a holiday or weekly off and offer the
+            next working day.
+        known_date (bool): For a date of birth: shows the age, and asks when a
+            year could be BS or AD.
+        tenor_days (list[int]): Buttons such as +90 days, in place of Today.
+        base_field (str): Id or name of the date field that tenors count from.
+            The date must be after it. Check that again in your form's clean().
         disabled_dates (list[str]): List of date strings to disable (YYYY-MM-DD)
         disabled_days (list[int] | str): Weekday indices to disable.
             Supports: list [0,6], range "1-5" (Mon-Fri), mixed "1-5,0".
@@ -90,7 +254,7 @@ class NepaliDatePickerWidget(Input):
         holiday_provider (HolidayProvider): Provider for holiday data.
             Default: NepalPublicHolidays when disable_holidays=True
         show_holidays (bool): Highlight holidays visually (without disabling). Default: True
-        disable_weekends (bool): Disable weekends (Sat in BS, Sun in AD). Default: False
+        disable_weekends (bool): Disable the days in ``weekly_off``. Default: False
         on_date_disabled (str): Behavior when a disabled date is selected:
             'prevent' - prevent selection entirely (default)
             'warn' - allow selection with a warning
@@ -121,18 +285,18 @@ class NepaliDatePickerWidget(Input):
 
     class Media:
         css = {"all": ("npdt/css/picker.css",)}
-        js = ("npdt/js/picker.min.js",)
+        js = (ModuleScript("npdt/js/picker.min.js"),)
 
     def __init__(
         self,
         attrs=None,
-        mode="AD",
-        language="en",
+        mode=None,
+        language=None,
         include_time=False,
-        format="%Y-%m-%d",
-        theme="auto",
-        show_today_button=True,
-        show_clear_button=True,
+        format=None,
+        theme=None,
+        show_today_button=None,
+        show_clear_button=None,
         min_date=None,
         max_date=None,
         disabled_dates=None,
@@ -140,7 +304,7 @@ class NepaliDatePickerWidget(Input):
         disable_past_dates=False,
         disable_holidays=False,
         holiday_provider=None,
-        show_holidays=True,
+        show_holidays=None,
         disable_weekends=False,
         on_date_disabled="prevent",
         show_tithi=False,
@@ -150,13 +314,27 @@ class NepaliDatePickerWidget(Input):
     ):
         super().__init__(attrs)
 
-        self.mode = mode
-        self.language = language
+        project = _project_defaults()
+
+        def resolve(name, given, default):
+            return given if given is not None else project.get(name, default)
+
+        for name, (_, default) in PICKER_OPTIONS.items():
+            value = resolve(name, kwargs.pop(name, None), default)
+            if name in PICKER_CHOICES and value not in PICKER_CHOICES[name]:
+                raise ValueError(f"{name} must be one of {PICKER_CHOICES[name]}, not {value!r}")
+            setattr(self, name, value)
+
+        self.mode = (mode or "AD").upper()
+        self.display_calendar = self.display_calendar or (self.mode if mode else "BS")
+        self.language = resolve("language", language, SHARED_DEFAULTS["language"])
+        self.format = resolve("format", format, SHARED_DEFAULTS["format"])
+        self.theme = "admin" if admin_theme else resolve("theme", theme, SHARED_DEFAULTS["theme"])
+        self.show_today_button = resolve("show_today_button", show_today_button, True)
+        self.show_clear_button = resolve("show_clear_button", show_clear_button, True)
+        self.show_holidays = resolve("show_holidays", show_holidays, True)
+        self.weekly_off = _normalize_disabled_days(self.weekly_off)
         self.include_time = include_time
-        self.format = format
-        self.theme = "admin" if admin_theme else theme
-        self.show_today_button = show_today_button
-        self.show_clear_button = show_clear_button
         self.min_date = min_date
         self.max_date = max_date
         self.disabled_dates = disabled_dates or []
@@ -164,12 +342,14 @@ class NepaliDatePickerWidget(Input):
         self.disable_past_dates = disable_past_dates
         self.disable_holidays = disable_holidays
         self.holiday_provider = holiday_provider
-        self.show_holidays = show_holidays
         self.disable_weekends = disable_weekends
         self.on_date_disabled = on_date_disabled
         self.show_tithi = show_tithi
         self.timezone_name = timezone_name or timezone.get_current_timezone_name()
         self.extra_options = kwargs
+
+    def _today(self):
+        return timezone.now().astimezone(ZoneInfo(self.timezone_name)).date()
 
     def _get_holiday_dates(self):
         """Resolve holiday dates from the provider for the widget options."""
@@ -246,13 +426,28 @@ class NepaliDatePickerWidget(Input):
         picker_options = {
             "mode": self.mode,
             "language": self.language,
-            "format": self.format,
             "theme": self.theme,
             "showTodayButton": self.show_today_button,
             "showClearButton": self.show_clear_button,
             "includeTime": self.include_time,
             "timezone": self.timezone_name,
         }
+        if self.format:
+            picker_options["format"] = self.format
+        if not self.show_holidays:
+            picker_options["showHolidays"] = False
+        for option, (js_name, default) in PICKER_OPTIONS.items():
+            value = getattr(self, option)
+            if option == "closed_periods":
+                value = [
+                    {"from": _date_text(start), "to": _date_text(end), "message": str(message)}
+                    for start, end, message in value
+                ]
+            if value != default:
+                picker_options[js_name] = value
+        theme_options = _project_theme()
+        if theme_options:
+            picker_options["themeOptions"] = theme_options
         local_now = timezone.now().astimezone(ZoneInfo(self.timezone_name))
         picker_options["todayAD"] = local_now.strftime("%Y-%m-%d")
         if self.include_time:
@@ -260,14 +455,14 @@ class NepaliDatePickerWidget(Input):
             picker_options["defaultMinute"] = local_now.minute
 
         if self.min_date:
-            picker_options["minDate"] = self.min_date
+            picker_options["minDate"] = _date_text(self.min_date)
 
         if self.max_date:
-            picker_options["maxDate"] = self.max_date
+            picker_options["maxDate"] = _date_text(self.max_date)
 
         # Dynamic disabling options
         if self.disabled_dates:
-            picker_options["disabledDates"] = self.disabled_dates
+            picker_options["disabledDates"] = [_date_text(date) for date in self.disabled_dates]
 
         if self.disabled_days:
             picker_options["disabledDays"] = self.disabled_days
@@ -336,13 +531,6 @@ class NepaliDatePickerWidget(Input):
             attrs["data-include-time"] = "true"
 
         attrs["autocomplete"] = "off"
-
-        if "placeholder" not in attrs:
-            if self.mode == "BS":
-                attrs["placeholder"] = "मिति (YYYY-MM-DD)" if self.language == "np" else "YYYY-MM-DD"
-            else:
-                attrs["placeholder"] = "YYYY-MM-DD"
-
         return attrs
 
     def validate_date(self, value):
@@ -358,203 +546,103 @@ class NepaliDatePickerWidget(Input):
         Raises:
             ValidationError: If the date violates any disabled constraint.
         """
-        from django.core.exceptions import ValidationError
-
         if not value:
             return
 
-        try:
-            parts = value.split("-")
-            year, month, day = int(parts[0]), int(parts[1]), int(parts[2])
-        except (ValueError, IndexError):
+        if not re.fullmatch(r"\d{4}-\d{1,2}-\d{1,2}", value):
             raise ValidationError("Invalid date format. Use YYYY-MM-DD.", code="invalid_format")
+        date = _to_date(value, self.mode)
+        if date is None:
+            raise ValidationError(f"Invalid {self.mode} date.", code="invalid_date")
 
-        # 1. Explicit disabledDates
-        if self.disabled_dates and value in self.disabled_dates:
+        # Limits are compared as days, so they may be written in either calendar.
+        today = self._today()
+        weekday = (date.weekday() + 1) % 7  # 0 = Sunday, as in picker.js
+
+        def in_list(dates):
+            return any(_to_date_near(item, self.mode, today) == date for item in dates)
+
+        if in_list(self.disabled_dates):
             raise ValidationError(
                 "Date %(date)s is not available for selection.",
                 code="disabled_date",
                 params={"date": value},
             )
-
-        # 2. Disabled weekdays
-        if self.disabled_days:
-            try:
-                import npdatetime as npd
-
-                if self.mode == "BS":
-                    nd = npd.NepaliDate(year, month, day)
-                    gy, gm, gd = nd.to_gregorian()
-                    weekday = _gregorian_weekday(gy, gm, gd)
-                else:
-                    import datetime
-
-                    weekday = datetime.date(year, month, day).weekday()
-                    # Convert: Python weekday (Mon=0) → JS convention (Sun=0)
-                    weekday = (weekday + 1) % 7
-            except Exception:
-                weekday = None
-
-            if weekday is not None and weekday in self.disabled_days:
-                day_names = [
-                    "Sunday",
-                    "Monday",
-                    "Tuesday",
-                    "Wednesday",
-                    "Thursday",
-                    "Friday",
-                    "Saturday",
-                ]
-                raise ValidationError(
-                    "%(day_name)ss are not available for selection.",
-                    code="disabled_weekday",
-                    params={"day_name": day_names[weekday]},
-                )
-
-        # 3. Disable weekends
-        if self.disable_weekends:
-            try:
-                if self.mode == "BS":
-                    import npdatetime as npd
-
-                    nd = npd.NepaliDate(year, month, day)
-                    gy, gm, gd = nd.to_gregorian()
-                    weekday = _gregorian_weekday(gy, gm, gd)
-                else:
-                    import datetime
-
-                    weekday = datetime.date(year, month, day).weekday()
-                    weekday = (weekday + 1) % 7
-            except Exception:
-                weekday = None
-
-            if weekday is not None:
-                if self.mode == "BS" and weekday == 6:
-                    raise ValidationError(
-                        "Saturdays are not available for selection.",
-                        code="disabled_weekend",
-                    )
-                if self.mode == "AD" and weekday == 0:
-                    raise ValidationError(
-                        "Sundays are not available for selection.",
-                        code="disabled_weekend",
-                    )
-
-        # 4. Disable past dates
-        if self.disable_past_dates:
-            try:
-                import npdatetime as npd
-
-                today = npd.NepaliDate.today()
-                if self.mode == "AD":
-                    import datetime
-
-                    today_ad = datetime.date.today()
-                    date_obj = datetime.date(year, month, day)
-                    if date_obj < today_ad:
-                        raise ValidationError(
-                            "Past dates are not available for selection.",
-                            code="past_date",
-                        )
-                else:
-                    today_str = f"{today.year}-{today.month:02d}-{today.day:02d}"
-                    if value < today_str:
-                        raise ValidationError(
-                            "Past dates are not available for selection.",
-                            code="past_date",
-                        )
-            except ValidationError:
-                raise
-            except Exception:
-                pass
-
-        # 5. Disable holidays
-        if self.disable_holidays:
-            holiday_dates = self._get_holiday_dates()
-            if value in holiday_dates:
-                raise ValidationError(
-                    "Date %(date)s is a holiday and not available for selection.",
-                    code="holiday_date",
-                    params={"date": value},
-                )
-
-        # 6. Min/Max date bounds
-        if self.min_date and value < self.min_date:
+        if weekday in self.disabled_days:
+            raise ValidationError(
+                "%(day_name)ss are not available for selection.",
+                code="disabled_weekday",
+                params={"day_name": DAY_NAMES[weekday]},
+            )
+        if self.disable_weekends and weekday in self.weekly_off:
+            raise ValidationError(
+                "%(day_name)ss are not available for selection.",
+                code="disabled_weekend",
+                params={"day_name": DAY_NAMES[weekday]},
+            )
+        if self.disable_past_dates and date < today:
+            raise ValidationError("Past dates are not available for selection.", code="past_date")
+        if self.disable_future_dates and date > today:
+            raise ValidationError("Future dates are not available for selection.", code="future_date")
+        for start, end, message in self.closed_periods:
+            first = _to_date(start, self.mode) or dt.date.min
+            last = _to_date(end, self.mode) or dt.date.max
+            if first <= date <= last:
+                raise ValidationError(message, code="closed_period")
+        if self.disable_holidays and in_list(self._get_holiday_dates()):
+            raise ValidationError(
+                "Date %(date)s is a holiday and not available for selection.",
+                code="holiday_date",
+                params={"date": value},
+            )
+        if self.min_date and date < self._limit("min_date"):
             raise ValidationError(
                 "Date must be on or after %(min_date)s.",
                 code="min_date",
                 params={"min_date": self.min_date},
             )
-        if self.max_date and value > self.max_date:
+        if self.max_date and date > self._limit("max_date"):
             raise ValidationError(
                 "Date must be on or before %(max_date)s.",
                 code="max_date",
                 params={"max_date": self.max_date},
             )
 
+    def _limit(self, name):
+        date = _to_date(getattr(self, name), self.mode)
+        if date is None:
+            raise ImproperlyConfigured(f"{name} is not a date: {getattr(self, name)!r}")
+        return date
 
-def _gregorian_weekday(year, month, day):
-    """Get weekday in JS convention (0=Sun, 1=Mon, ..., 6=Sat)."""
-    import datetime
 
-    py_wd = datetime.date(year, month, day).weekday()
-    return (py_wd + 1) % 7
+DAY_NAMES = ("Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday")
 
 
 class NepaliDateRangeWidget(forms.MultiWidget):
-    """A widget for selecting a date range with two Nepali date pickers.
+    """Two dates chosen in one picker, submitted as ``name_0`` and ``name_1``.
 
-    Supports all the same dynamic options as NepaliDatePickerWidget.
+    ``kind="period"`` offers fiscal months, quarters and years instead of days.
+    Takes the same options as NepaliDatePickerWidget.
 
     Example::
 
-        widget = NepaliDateRangeWidget(
-            mode='BS',
-            disable_past_dates=True,
-            disable_weekends=True,
-        )
+        widget = NepaliDateRangeWidget(mode="BS", disable_future_dates=True)
+        widget = NepaliDateRangeWidget(kind="period")
     """
 
     template_name = "npdt/widgets/date_range.html"
 
-    def __init__(
-        self,
-        attrs=None,
-        mode="BS",
-        language="en",
-        disabled_dates=None,
-        disabled_days=None,
-        disable_past_dates=False,
-        disable_holidays=False,
-        holiday_provider=None,
-        show_holidays=True,
-        disable_weekends=False,
-        on_date_disabled="prevent",
-        show_tithi=False,
-        admin_theme=False,
-        **kwargs,
-    ):
-        widget_kwargs = {
-            "mode": mode,
-            "language": language,
-            "disabled_dates": disabled_dates,
-            "disabled_days": disabled_days,
-            "disable_past_dates": disable_past_dates,
-            "disable_holidays": disable_holidays,
-            "holiday_provider": holiday_provider,
-            "show_holidays": show_holidays,
-            "disable_weekends": disable_weekends,
-            "on_date_disabled": on_date_disabled,
-            "show_tithi": show_tithi,
-            "admin_theme": admin_theme,
-        }
-        widget_kwargs.update(kwargs)
+    def __init__(self, attrs=None, mode="BS", kind="range", **kwargs):
+        if kind not in ("range", "period"):
+            raise ValueError(f"kind must be 'range' or 'period', not {kind!r}")
+        kwargs.update(mode=mode, kind=kind)
+        super().__init__([NepaliDatePickerWidget(attrs=attrs, **kwargs) for _ in range(2)], attrs)
 
-        widgets = [
-            NepaliDatePickerWidget(attrs=attrs, **widget_kwargs),
-            NepaliDatePickerWidget(attrs=attrs, **widget_kwargs),
-        ]
-        super().__init__(widgets, attrs)
+    def get_context(self, name, value, attrs):
+        context = super().get_context(name, value, attrs)
+        # one picker drives both inputs
+        context["widget"]["subwidgets"][1]["is_range_end"] = True
+        return context
 
     def decompress(self, value):
         """Split the value into start and end dates."""
@@ -566,7 +654,6 @@ class NepaliDateRangeWidget(forms.MultiWidget):
 
     def value_from_datadict(self, data, files, name):
         """Combine the two date values into a single range string."""
-        values = super().value_from_datadict(data, files, name)
-        if values and len(values) == 2 and values[0] and values[1]:
-            return f"{values[0]} to {values[1]}"
-        return ""
+        start, end = super().value_from_datadict(data, files, name)
+        # Half a range is kept, so the field can say that it is incomplete.
+        return f"{start or ''} to {end or ''}" if start or end else ""

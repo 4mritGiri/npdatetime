@@ -6,6 +6,7 @@ Nepal public holiday support and a base class for custom providers.
 """
 
 from abc import ABC, abstractmethod
+from functools import lru_cache
 
 
 class HolidayProvider(ABC):
@@ -104,9 +105,13 @@ class NepalPublicHolidays(HolidayProvider):
     # Fixed solar BS-date holidays (month, day) -> (name_en, name_np)
     FIXED_HOLIDAYS = {
         (1, 1): ("New Year", "नयाँ वर्ष"),
-        (1, 14): ("Labour Day", "श्रम दिवस"),
-        (3, 15): ("Constitution Day", "संविधान दिवस"),
-        (11, 1): ("Maghe Sankranti", "माघे सक्रान्ति"),
+        (6, 3): ("Constitution Day", "संविधान दिवस"),
+        (10, 1): ("Maghe Sankranti", "माघे सक्रान्ति"),
+    }
+
+    # Holidays fixed in the Gregorian calendar; their BS date moves by a day.
+    FIXED_AD_HOLIDAYS = {
+        (5, 1): ("Labour Day", "श्रम दिवस"),
     }
 
     def get_holidays(self, year, month=None):
@@ -119,100 +124,111 @@ class NepalPublicHolidays(HolidayProvider):
         Returns:
             list[HolidayDate]: List of holidays.
         """
+        # The tithi of every day is worked out, so each month is computed once.
+        months = [month] if month is not None else range(1, 13)
+        return [HolidayDate(*entry) for m in months for entry in self._month(year, m)]
+
+    @classmethod
+    @lru_cache(maxsize=256)
+    def _month(cls, year, month):
+        """(date, name, Nepali name, type) of every holiday in one BS month."""
         from npdatetime import NepaliDate
 
-        months_to_check = [month] if month is not None else list(range(1, 13))
         holidays = []
 
-        for m in months_to_check:
-            try:
-                start_bs = NepaliDate(year, m, 1)
-            except Exception:
-                continue
+        m = month
+        try:
+            start_bs = NepaliDate(year, m, 1)
+        except Exception:
+            return ()
 
-            curr_bs = start_bs
-            while curr_bs.month == m:
-                d = curr_bs.day
-                date_str = f"{year}-{m:02d}-{d:02d}"
+        curr_bs = start_bs
+        while curr_bs.month == m:
+            d = curr_bs.day
+            date_str = f"{year}-{m:02d}-{d:02d}"
 
-                if (m, d) in self.FIXED_HOLIDAYS:
-                    name_en, name_np = self.FIXED_HOLIDAYS[(m, d)]
-                    holidays.append(HolidayDate(date_str, name_en, name_np, "public"))
+            if (m, d) in cls.FIXED_HOLIDAYS:
+                name_en, name_np = cls.FIXED_HOLIDAYS[(m, d)]
+                holidays.append((date_str, name_en, name_np, "public"))
 
-                # Use npdatetime library directly for astronomical Tithi details
-                details = curr_bs.tithi_details()
-                tithi_num = details["index"]
-                is_shukla = details["paksha"] == "Shukla"
-                shukla_day = tithi_num if is_shukla else 0
-                krishna_day = (tithi_num - 15) if not is_shukla else 0
+            _, ad_month, ad_day = curr_bs.to_gregorian()
+            if (ad_month, ad_day) in cls.FIXED_AD_HOLIDAYS:
+                holidays.append((date_str, *cls.FIXED_AD_HOLIDAYS[(ad_month, ad_day)], "public"))
 
-                tithi_evts = []
-                if m == 1 and shukla_day == 15:
-                    tithi_evts.append(("Buddha Jayanti", "बुद्ध जयन्ती"))
+            # Use npdatetime library directly for astronomical Tithi details
+            details = curr_bs.tithi_details()
+            tithi_num = details["index"]
+            is_shukla = details["paksha"] == "Shukla"
+            shukla_day = tithi_num if is_shukla else 0
+            krishna_day = (tithi_num - 15) if not is_shukla else 0
 
-                if m in (4, 5):
-                    if shukla_day == 15:
-                        tithi_evts.append(("Janai Purnima", "जनै पूर्णिमा"))
-                    elif krishna_day == 1:
-                        tithi_evts.append(("Gai Jatra", "गाई जात्रा"))
+            tithi_evts = []
+            if m == 1 and shukla_day == 15:
+                tithi_evts.append(("Buddha Jayanti", "बुद्ध जयन्ती"))
 
-                if m == 5:
-                    if shukla_day == 3:
-                        tithi_evts.append(("Haritalika Teej", "हरितालिका तीज"))
-                    elif shukla_day == 5:
-                        tithi_evts.append(("Rishi Panchami", "ऋषि पञ्चमी"))
-                    elif krishna_day == 8:
-                        tithi_evts.append(("Krishna Janmashtami", "कृष्ण जन्माष्टमी"))
-                    elif krishna_day == 15:
-                        tithi_evts.append(("Kushe Aushi (Father's Day)", "कुशे औंशी (बुबाको मुख हेर्ने दिन)"))
-                    elif shukla_day == 14:
-                        tithi_evts.append(("Indra Jatra", "इन्द्र जात्रा"))
+            if m in (4, 5):
+                if shukla_day == 15:
+                    tithi_evts.append(("Janai Purnima", "जनै पूर्णिमा"))
+                elif krishna_day == 1:
+                    tithi_evts.append(("Gai Jatra", "गाई जात्रा"))
 
-                if (m == 6 and shukla_day > 0) or (m == 7 and shukla_day > 0 and d < 15):
-                    if shukla_day == 1:
-                        tithi_evts.append(("Dashain (Ghatasthapana)", "दशैं (घटस्थापना)"))
-                    elif shukla_day == 7:
-                        tithi_evts.append(("Phulpati", "फूलपाती"))
-                    elif shukla_day == 8:
-                        tithi_evts.append(("Maha Ashtami", "महाष्टमी"))
-                    elif shukla_day == 9:
-                        tithi_evts.append(("Maha Nawami", "महानवमी"))
-                    elif shukla_day == 10:
-                        tithi_evts.append(("Vijaya Dashami", "विजया दशमी"))
-                    elif shukla_day == 15:
-                        tithi_evts.append(("Kojagrat Purnima", "कोजाग्रत पूर्णिमा"))
+            if m == 5:
+                if shukla_day == 3:
+                    tithi_evts.append(("Haritalika Teej", "हरितालिका तीज"))
+                elif shukla_day == 5:
+                    tithi_evts.append(("Rishi Panchami", "ऋषि पञ्चमी"))
+                elif krishna_day == 8:
+                    tithi_evts.append(("Krishna Janmashtami", "कृष्ण जन्माष्टमी"))
+                elif krishna_day == 15:
+                    tithi_evts.append(("Kushe Aushi (Father's Day)", "कुशे औंशी (बुबाको मुख हेर्ने दिन)"))
+                elif shukla_day == 14:
+                    tithi_evts.append(("Indra Jatra", "इन्द्र जात्रा"))
 
-                if m == 7:
-                    if krishna_day == 15:
-                        tithi_evts.append(("Tihar (Laxmi Puja)", "तिहार (लक्ष्मी पूजा)"))
-                    elif shukla_day == 1:
-                        tithi_evts.append(("Tihar (Mha Puja)", "तिहार (म्ह पूजा)"))
-                    elif shukla_day == 2:
-                        tithi_evts.append(("Tihar (Bhai Tika)", "तिहार (भाई टीका)"))
-                    elif shukla_day == 6:
-                        tithi_evts.append(("Chhath", "छठ"))
+            if (m == 6 and shukla_day > 0) or (m == 7 and shukla_day > 0 and d < 15):
+                if shukla_day == 1:
+                    tithi_evts.append(("Dashain (Ghatasthapana)", "दशैं (घटस्थापना)"))
+                elif shukla_day == 7:
+                    tithi_evts.append(("Phulpati", "फूलपाती"))
+                elif shukla_day == 8:
+                    tithi_evts.append(("Maha Ashtami", "महाष्टमी"))
+                elif shukla_day == 9:
+                    tithi_evts.append(("Maha Nawami", "महानवमी"))
+                elif shukla_day == 10:
+                    tithi_evts.append(("Vijaya Dashami", "विजया दशमी"))
+                elif shukla_day == 15:
+                    tithi_evts.append(("Kojagrat Purnima", "कोजाग्रत पूर्णिमा"))
 
-                if m == 10 and shukla_day == 5:
-                    tithi_evts.append(("Shree Panchami", "श्रीपञ्चमी (सरस्वती पूजा)"))
+            if m == 7:
+                if krishna_day == 15:
+                    tithi_evts.append(("Tihar (Laxmi Puja)", "तिहार (लक्ष्मी पूजा)"))
+                elif shukla_day == 1:
+                    tithi_evts.append(("Tihar (Mha Puja)", "तिहार (म्ह पूजा)"))
+                elif shukla_day == 2:
+                    tithi_evts.append(("Tihar (Bhai Tika)", "तिहार (भाई टीका)"))
+                elif shukla_day == 6:
+                    tithi_evts.append(("Chhath", "छठ"))
 
-                if m == 11:
-                    if krishna_day == 14:
-                        tithi_evts.append(("Shivaratri", "शिवरात्रि"))
-                    elif shukla_day == 15:
-                        tithi_evts.append(("Fagu Purnima (Holi)", "फागु पूर्णिमा (होली)"))
+            if m == 10 and shukla_day == 5:
+                tithi_evts.append(("Shree Panchami", "श्रीपञ्चमी (सरस्वती पूजा)"))
 
-                if m == 12:
-                    if shukla_day == 8:
-                        tithi_evts.append(("Chaitra Dashain", "चैत्र दशैं"))
-                    elif shukla_day == 9:
-                        tithi_evts.append(("Ram Nawami", "राम नवमी"))
+            if m == 11:
+                if krishna_day == 14:
+                    tithi_evts.append(("Shivaratri", "शिवरात्रि"))
+                elif shukla_day == 15:
+                    tithi_evts.append(("Fagu Purnima (Holi)", "फागु पूर्णिमा (होली)"))
 
-                for name_en, name_np in tithi_evts:
-                    holidays.append(HolidayDate(date_str, name_en, name_np, "public"))
+            if m == 12:
+                if shukla_day == 8:
+                    tithi_evts.append(("Chaitra Dashain", "चैत्र दशैं"))
+                elif shukla_day == 9:
+                    tithi_evts.append(("Ram Nawami", "राम नवमी"))
 
-                curr_bs = curr_bs.add_days(1)
+            for name_en, name_np in tithi_evts:
+                holidays.append((date_str, name_en, name_np, "public"))
 
-        return holidays
+            curr_bs = curr_bs.add_days(1)
+
+        return tuple(holidays)
 
 
 class CompositeHolidayProvider(HolidayProvider):

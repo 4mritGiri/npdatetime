@@ -8,23 +8,18 @@ A modern, production-ready date picker for Nepali (Bikram Sambat) and Gregorian 
 
 ## ✨ Features
 
-- 🎨 **Modern Design** - Beautiful glassmorphism UI with smooth animations
-- 🕒 **Integrated Time Picker** - Select hours and minutes alongside dates
-- ⚡ **Quick Actions** - "Today", "Yesterday", and "Tomorrow" shortcuts
-- 📅 **Dual Calendar** - Seamlessly switch between Bikram Sambat (BS) and Gregorian (AD)
-- 🌐 **Multi-language** - Full English & Nepali (Devanagari) support
-- ♿ **Accessible** - Full keyboard navigation & ARIA support
-- 📱 **Responsive** - Modal "bottom sheet" layout for mobile devices
-- 📍 **Smart Positioning** - Follows input on scroll and window resize
-- 📍 **Smart Input** - Auto-formatting `YYYY-MM-DD` masking and validation
-- 🔢 **Keyboard Navigation** - Increment/decrement date segments with Arrow keys
-- 🔒 **Strict Validation** - Prevents invalid characters and format errors
-- 🟥 **Holiday Highlighting** - Saturdays (BS) and Sundays (AD) in red
-- 🌙 **Dark Mode** - Automatic system theme integration
-- 🏢 **Enterprise Options** - Disable past dates, weekends, holidays, specific dates/weekdays, and custom callbacks
-- 🌙 **Tithi on Hover** - Show lunar tithi (Nepali date detail) on date hover
-- 🎯 **Admin Theme** - Built-in Django admin theme integration
-- 🚀 **Zero Dependencies** - Pure JavaScript and high-performance WASM
+- ⌨️ **Type or click** - Reads dates the way people write them, in English or Nepali: `17 poush 2083`, `१७ पुस २०८३`, `Jan 1 2027`, `2083/09/17`, `+90`, `today`. A date that does not exist is refused with the reason, never moved to another day
+- 📅 **BS and AD** - Both calendars, BS only or AD only. The form always receives the same ISO date, whatever is shown
+- 📆 **Date, range or fiscal period** - One date, a range with shortcuts, or a fiscal month, quarter or year
+- 🏦 **For banks and government** - First and last date, closed periods, no past or future dates, blocked dates and weekdays, holidays, tenor buttons, next working day
+- 🌐 **Nepali and English** - Month names, digits and messages
+- ♿ **Accessible** - Full keyboard use, screen reader labels, readable contrast with any brand colour
+- 📱 **Responsive** - A sheet at the bottom of the screen on phones
+- 🎨 **Theming** - Light, dark and system, brand colour, corners, density
+- 🕒 **Time** - Hours and minutes with the date
+- 🌙 **Tithi** - The lunar day beside a date
+- 🧩 **Works in any page** - The page's own table, button and input styles stay out of the picker
+- 🚀 **Zero Dependencies** - Plain JavaScript; the WASM library is loaded only to show the tithi
 - ⚡ **Auto-Init** - Initialize via `type="npdate"` or `data-npdate`
 
 ## 🚀 Quick Start
@@ -121,36 +116,87 @@ new NepaliDatePicker(element, options)
 
 ### Options
 
-#### Core Options
+The original input keeps its `name` and holds the submitted value, always
+`YYYY-MM-DD` in the calendar given by `mode` (with ` HH:MM` when time is on, and
+as `start to end` for a range). People read and type in a second input beside it.
 
-| Option | Type | Default | Description |
-|--------|------|---------|-------------|
-| `mode` | string | `'BS'` | Calendar mode: `'BS'` or `'AD'` |
-| `language` | string | `'en'` | Display language: `'en'` or `'np'` |
-| `format` | string | `'%Y-%m-%d'` | Date format string |
-| `minDate` | string | `null` | Minimum selectable date (YYYY-MM-DD) |
-| `maxDate` | string | `null` | Maximum selectable date (YYYY-MM-DD) |
-| `theme` | string | `'auto'` | Theme: `'auto'`, `'light'`, `'dark'`, or `'admin'` |
-| `position` | string | `'auto'` | Picker position: `'auto'`, `'top'`, `'bottom'` |
-| `closeOnSelect` | boolean | `true` | Close picker after selection |
-| `showTodayButton` | boolean | `true` | Show "Today" button |
-| `showClearButton` | boolean | `true` | Show "Clear" button |
-| `onChange` | function | `null` | Callback when date changes |
-| `onOpen` | function | `null` | Callback when picker opens |
-| `onClose` | function | `null` | Callback when picker closes |
+#### Calendar and value
 
-#### Dynamic Disabling Options
+| Option | Default | Description |
+|--------|---------|-------------|
+| `mode` | `'AD'` | Calendar of the submitted value: `'BS'` or `'AD'`. Also read from `data-mode`, or from `_bs` in the input's name, id or class |
+| `displayCalendar` | see text | Calendar shown first. Default: `mode` when it is given, otherwise BS |
+| `calendars` | `'both'` | `'both'`, `'bs'` or `'ad'`. The last two show and accept one calendar only |
+| `kind` | `'date'` | `'date'`, `'range'` or `'period'` (fiscal month, quarter or year) |
+| `endInput` | `null` | Second input for the end of a range. Without it, one input holds `start to end` |
+| `includeTime` | `false` | Hours and minutes with the date |
 
-| Option | Type | Default | Description |
-|--------|------|---------|-------------|
-| `disabledDates` | array | `[]` | Array of date strings to disable (YYYY-MM-DD) |
-| `disabledDays` | array | `[]` | Weekday indices to disable (0=Sun, 1=Mon, ..., 6=Sat) |
-| `disablePastDates` | boolean | `false` | Disable all dates before today |
-| `disableWeekends` | boolean | `false` | Disable weekends (Saturday in BS, Sunday in AD) |
-| `disableHolidays` | boolean | `false` | Disable dates in `disabledDates` that are holidays |
-| `holidayNames` | object | `{}` | Map of date strings to holiday names for tooltips |
-| `onDateDisabled` | string | `'prevent'` | Behavior when disabled date is clicked: `'prevent'` or `'warn'` |
-| `showTithi` | boolean | `false` | Show lunar tithi on date hover |
+#### Display
+
+| Option | Default | Description |
+|--------|---------|-------------|
+| `language` | `'np'` | `'np'` or `'en'` |
+| `digits` | `'auto'` | `'auto'` follows the language, `'latin'` is always 0-9 |
+| `format` | `'long'` | How the field shows a date. `'long'` is 16 Poush 2083 and Dec 31 2026; or a pattern such as `'%Y-%m-%d'`, `'%d/%m/%Y'`, `'%d %B %Y'` |
+| `inputShows`, `dayBoxShows` | `'one'` | `'both'` adds the other calendar's date |
+| `showCalendarSwitch` | `false` | BS/AD switch in the picker |
+| `showFiscalQuarter` | `true` | Weekday and fiscal quarter under the field |
+| `showHint` | `true` | An example date under an empty field |
+| `weekStart` | `0` | First day of the week, 0 = Sunday |
+| `weeklyOff` | `[0, 6]` | Days marked as weekly off |
+| `showHolidays`, `holidayNames` | `true`, `{}` | Mark the dates in `holidayNames`, a map of date to name |
+| `showNeighbourDays` | `true` | Days of the months before and after |
+| `showTithi` | `false` | Lunar day beside a date |
+| `showTodayButton`, `showClearButton` | `true` | Buttons under the calendar |
+
+#### Allowed dates
+
+Limits are compared as days, so they may be written in either calendar. A string
+is read in the calendar of `mode`; `'BS:2083-01-01'` or `'AD:2026-04-14'` says
+which one outright. Always check the same rules on the server.
+
+| Option | Default | Description |
+|--------|---------|-------------|
+| `minDate`, `maxDate` | `null` | First and last date |
+| `disablePastDates`, `disableFutureDates` | `false` | Nothing before, or after, today |
+| `closedPeriods` | `[]` | `[{from, to, message}]`. Leave out `from` or `to` for no limit |
+| `disabledDates` | `[]` | Single dates |
+| `disabledDays` | `[]` | Weekdays, as `[0, 6]` or `['1-5']` |
+| `disableWeekends` | `false` | The days in `weeklyOff` |
+| `onDateDisabled` | `'prevent'` | `'warn'` accepts such a date with a warning |
+| `warnNonWorking` | `false` | Warn on a holiday or weekly off and offer the next working day |
+| `knownDate` | `false` | For a date of birth: shows the age, and asks when a year could be BS or AD |
+| `tenorDays`, `baseField` | `[]`, `null` | Buttons such as +90 days, counted from the field with that id or name |
+| `todayAD`, `timezone` | browser's date | Today, as `YYYY-MM-DD` in AD, or the time zone to take it from |
+
+#### Behaviour and look
+
+| Option | Default | Description |
+|--------|---------|-------------|
+| `closeOnSelect` | `true` | Close after a day is chosen |
+| `position` | `'auto'` | `'top'` prefers above the field |
+| `density` | `'comfortable'` | or `'compact'` |
+| `theme` | `'auto'` | `'auto'` follows `data-theme` on the page, else light; or `'light'`, `'dark'`, `'system'`, `'admin'` |
+| `themeOptions` | `{}` | See Customization |
+| `onChange(value, picker)` | `null` | `value` is a date object, `{start, end}` or `null` |
+| `onOpen(picker)`, `onClose(picker)` | `null` | |
+
+### Events
+
+The original input sends `change` and `input` when its value changes,
+`npd:ready` with `detail.picker` when the picker is attached, and
+`npd:disabled-date` with `detail.date` and `detail.reason` when a date is refused.
+
+### Keyboard
+
+| Keys | Action |
+|------|--------|
+| `↓` in the field | Open the calendar |
+| `Enter` in the field | Accept what was typed. Press it again to submit the form |
+| Arrow keys, `Home`, `End` | Move by day or week, to the ends of the week |
+| `Page Up`, `Page Down` | Move by month, with `Shift` by year |
+| `Enter`, `Space` | Choose |
+| `Esc` | Close, or leave the month or year grid |
 
 ### Methods
 
@@ -167,14 +213,17 @@ picker.selectToday();
 // Clear the selection
 picker.clear();
 
-// Switch calendar mode
+// Set the value, as YYYY-MM-DD in the calendar of `mode`
+picker.setValue('2083-09-16');
+
+// Show the other calendar. The submitted value does not change
 picker.switchMode('BS' | 'AD');
 
-// Destroy the picker (frees WASM memory)
+// Remove the picker and restore the input
 picker.destroy();
 
-// Get selected date
-const date = picker.selectedDate; // Returns NepaliDate instance
+// Get the selected date: year, month, day (BS), toGregorian(), format()
+const date = picker.selectedDate; // or picker.rangeStart and picker.rangeEnd
 ```
 
 ### Static Methods
@@ -191,51 +240,33 @@ const picker = NepaliDatePicker.instances.get(element);
 
 ### Themes
 
-The date picker comes with multiple color themes:
-
-```html
-<input type="npdate" data-theme="purple">
-<input type="npdate" data-theme="green">
-<input type="npdate" data-theme="orange">
-<input type="npdate" data-theme="red">
-```
-
-### Django Admin Theme
-
-Use the built-in admin theme to match Django admin styling:
-
 ```javascript
-const picker = new NepaliDatePicker('#admin-date', {
-  theme: 'admin',
+new NepaliDatePicker('#date', {
+  theme: 'system',
+  themeOptions: {
+    brandColor: '#8a1f3c',
+    holidayColor: '#a92b1d',
+    corners: 'slight',       // 'square', 'round'
+    selectedDay: 'box',      // 'pill'
+    monthYearStyle: 'boxed', // 'filled', 'plain'
+    shadow: 'soft',          // 'strong', 'none'
+  },
 });
 ```
 
-Or via data attribute:
+A colour that would be hard to read is darkened or lightened until its contrast
+is at least 4.5:1. `theme: 'admin'` takes the colour of the Django admin buttons.
+The names `purple`, `green`, `orange` and `red` still work as `theme`.
 
-```html
-<input type="npdate" data-theme="admin">
-```
+### Custom styling
 
-The admin theme uses Django admin's color palette (#417690 primary, #ba2121 danger) and adapts to the admin's font stack.
-
-### Custom Styling
-
-You can easily override CSS variables:
+Sizes and colours are custom properties on `.npd`. Load this after `picker.css`:
 
 ```css
-:root {
-  --npd-primary: #your-color;
-  --npd-primary-hover: #your-hover-color;
-  --npd-radius: 1rem;
+.npd {
+  --npd-control: 38px; /* height of the field */
+  --npd-radius: 0;
 }
-```
-
-### Dark Mode
-
-Dark mode is automatically supported via `prefers-color-scheme` or you can force it:
-
-```html
-<html data-theme="dark">
 ```
 
 ## 📋 Examples
@@ -276,7 +307,6 @@ const picker = new NepaliDatePicker('#date-input', {
     '2082-01-01': 'New Year',
     '2082-08-10': 'Vijaya Dashami',
   },
-  disableHolidays: true,
   onChange: (date) => {
     console.log('Selected:', date.format('%Y-%m-%d'));
   }
@@ -336,7 +366,7 @@ const picker = new NepaliDatePicker('#date-input', {
 
 ### React Integration
 
-**Note:** The picker automatically handles input masking and validation. Use the `onChange` callback to get the selected `NepaliDate` object.
+**Note:** Use the `onChange` callback to get the selected date.
 
 ```jsx
 import { useEffect, useRef } from 'react';
@@ -389,31 +419,12 @@ If you are not using a bundler (like Webpack or Vite), you can use valid ES Modu
 </body>
 </html>
 ```
-*Ensure `picker.js`, `picker.css`, and the `pkg/` folder are in the same directory.*
+*Keep `picker.js` and `picker.css` together. The `pkg/` folder is needed beside them only for `showTithi`.*
 
-## ⚡ WASM Memory Management
+## ⚡ Cleaning up
 
-This library uses WebAssembly for high-performance Nepali date calculations. `NepaliDate` objects allocate WASM linear memory that must be explicitly freed. The picker handles this internally, but if you create `NepaliDate` instances yourself, you **must** call `.free()` when done:
-
-```javascript
-import { NepaliDate } from './pkg/npdatetime.js';
-
-// ✅ Correct: free after use
-const date = new NepaliDate(2082, 1, 15);
-console.log(date.format('%Y-%m-%d'));
-date.free();
-
-// ❌ Wrong: memory leak — WASM memory is never reclaimed
-function leak() {
-  const date = new NepaliDate(2082, 1, 15);
-  return date.format('%Y-%m-%d');
-  // date.free() never called — WASM memory grows unbounded
-}
-```
-
-**Important:** JavaScript's `FinalizationRegistry` only triggers on GC, not on WASM memory pressure. In hot paths (e.g., rendering 42 days per month), always free immediately after use.
-
-The picker's `destroy()` method frees all internal WASM objects. Always call `destroy()` when removing a picker instance:
+A picker is removed by itself when its input leaves the page. Call `destroy()` to
+remove it while the input stays, for example when a component unmounts:
 
 ```javascript
 // Clean up on component unmount

@@ -1,12 +1,7 @@
-{% load static %}
-
 <input
    type="{{ widget.type }}"
    name="{{ widget.name }}"
-   data-npdate=""
-   data-npdate-config="{{ widget.picker_options }}"
-   {% if widget.value != None %}
-      value="{{ widget.value }}"
-   {% endif %}
+   {% if widget.is_range_end %}data-npdate-end{% else %}data-npdate="" data-npdate-config="{{ widget.picker_options }}"{% endif %}
+   {% if widget.value != None %}value="{{ widget.value }}"{% endif %}
    {% include "django/forms/widgets/attrs.html" %}
 >

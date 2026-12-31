@@ -28,8 +28,9 @@ class NepaliDateField(forms.CharField):
     or directly as keyword arguments.
 
     Args:
-        mode (str): 'BS' or 'AD'. Default: 'BS'
-        language (str): 'en' or 'np'. Default: 'en'
+        mode (str): Calendar of the value, 'BS' or 'AD'. When it is left out the
+            value is AD and the picker shows BS first.
+        language (str): 'np' or 'en'. Default: 'np'
         widget_kwargs (dict): Extra keyword arguments forwarded to
             NepaliDatePickerWidget. Supports disabled_dates,
             disable_past_dates, disable_holidays, holiday_provider,
@@ -47,17 +48,14 @@ class NepaliDateField(forms.CharField):
             )
     """
 
-    def __init__(self, *args, mode="AD", language="en", widget_kwargs=None, **kwargs):
-        self.mode = mode
-        self.language = language
-
-        # Build widget kwargs
-        wkw = {"mode": mode, "language": language}
-        if widget_kwargs:
-            wkw.update(widget_kwargs)
-
-        if "widget" not in kwargs:
-            kwargs["widget"] = NepaliDatePickerWidget(**wkw)
+    def __init__(self, *args, mode=None, language=None, widget_kwargs=None, **kwargs):
+        kwargs.setdefault(
+            "widget",
+            NepaliDatePickerWidget(**{"mode": mode, "language": language, **(widget_kwargs or {})}),
+        )
+        # The value is read in the calendar the widget submits.
+        self.mode = mode or getattr(kwargs["widget"], "mode", "AD")
+        self.language = language or getattr(kwargs["widget"], "language", "np")
 
         kwargs.setdefault("max_length", 10)
 
@@ -118,11 +116,11 @@ class NepaliDateTimeField(forms.Field):
 
     input_formats = ("%Y-%m-%d %H:%M", "%Y-%m-%d %H:%M:%S")
 
-    def __init__(self, *args, mode="BS", language="en", timezone_name=None, widget_kwargs=None, **kwargs):
+    def __init__(self, *args, mode="BS", language=None, timezone_name=None, widget_kwargs=None, **kwargs):
         self.mode = mode.upper()
         if self.mode not in {"AD", "BS"}:
             raise ValueError("mode must be either 'AD' or 'BS'")
-        self.language = language
+        self.language = language or "np"
         self.timezone_name = timezone_name or timezone.get_current_timezone_name()
         try:
             self.display_timezone = ZoneInfo(self.timezone_name)
@@ -154,6 +152,9 @@ class NepaliDateTimeField(forms.Field):
                 "Enter a valid datetime in YYYY-MM-DD HH:MM or YYYY-MM-DD HH:MM:SS format.",
                 code="invalid_format",
             )
+
+        if hasattr(self.widget, "validate_date"):
+            self.widget.validate_date(value.split(" ")[0])
 
         if self.mode == "BS":
             if not NPDATETIME_AVAILABLE:
@@ -214,22 +215,19 @@ class NepaliDateRangeField(forms.CharField):
     """A form field for selecting a Nepali date range.
 
     Args:
-        mode (str): 'BS' or 'AD'. Default: 'BS'
-        language (str): 'en' or 'np'. Default: 'en'
-        widget_kwargs (dict): Extra keyword arguments forwarded to widget.
+        mode (str): Calendar of the value, 'BS' or 'AD'. Default: 'AD'
+        language (str): 'np' or 'en'. Default: 'np'
+        widget_kwargs (dict): Extra keyword arguments forwarded to
+            NepaliDateRangeWidget, such as kind='period'.
     """
 
-    def __init__(self, *args, mode="AD", language="en", widget_kwargs=None, **kwargs):
+    def __init__(self, *args, mode="AD", language=None, widget_kwargs=None, **kwargs):
         self.mode = mode
-        self.language = language
-
-        wkw = {"mode": mode, "language": language}
-        if widget_kwargs:
-            wkw.update(widget_kwargs)
-
-        if "widget" not in kwargs:
-            kwargs["widget"] = NepaliDateRangeWidget(**wkw)
-
+        self.language = language or "np"
+        kwargs.setdefault(
+            "widget",
+            NepaliDateRangeWidget(**{"mode": mode, "language": language, **(widget_kwargs or {})}),
+        )
         super().__init__(*args, **kwargs)
 
     def clean(self, value):
@@ -253,6 +251,10 @@ class NepaliDateRangeField(forms.CharField):
                     "Invalid date format in range. Use YYYY-MM-DD.",
                     code="invalid_format",
                 )
+
+            for widget in getattr(self.widget, "widgets", [])[:1]:
+                if hasattr(widget, "validate_date"):
+                    widget.validate_date(date_str)
 
         if start_date > end_date:
             raise ValidationError("Start date must be before or equal to end date.", code="invalid_range")

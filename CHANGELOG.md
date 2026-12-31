@@ -5,6 +5,42 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## Unreleased
+
+### Changed: new date picker
+- The picker is rebuilt. People type or click; the original input keeps its name
+  and always submits `YYYY-MM-DD` in the calendar given by `mode`.
+- **New defaults.** A widget that does not say otherwise is now in Nepali, shows
+  BS first, writes dates as 16 Poush 2083 / Dec 31 2026, and marks Saturday and
+  Sunday as weekly off. The submitted calendar is unchanged: AD unless `mode="BS"`.
+- `disable_weekends` blocks the days in `weekly_off`, Saturday and Sunday by
+  default. It used to block Saturday in BS and Sunday in AD. For Saturday alone
+  use `weekly_off=[6]`.
+- `format` is how the field shows a date. It no longer changes the submitted value.
+- `NepaliDateRangeField` checks that both dates exist and applies the widget's
+  limits, and a half-filled range is an error instead of being dropped.
+  `NepaliDateTimeField` applies the widget's limits too.
+- CSS classes and custom properties of the old picker (`.npd-picker`,
+  `--npd-primary`) are gone; see the README for the new ones.
+
+### Added
+- BS only, AD only or both calendars; date ranges with shortcuts; fiscal months,
+  quarters and years; typed dates in any common English or Nepali form.
+- Closed periods with their own message, no future dates, tenor buttons, next
+  working day, date of birth mode, project-wide `NPDT_DEFAULTS` and `NPDT_THEME`.
+
+### Fixed
+- A typed day or month that does not exist is refused. It used to roll over, so
+  32 became the 1st of the next month.
+- Limits and holidays in one calendar were compared as text with dates in the other.
+- Constitution Day (3 Asoj), Maghe Sankranti (1 Magh) and Labour Day (1 May) had
+  wrong dates in `NepalPublicHolidays`.
+- `{{ form.media }}` loads the script as a module; as a plain script it could not run.
+- `NepaliDateRangeWidget` renders its inputs, and `{% nepali_date_picker %}` starts
+  a picker and escapes its options.
+- Arrow keys move in the calendar, which is one Tab stop instead of 42.
+- Listeners are removed when a picker is destroyed or its input leaves the page.
+
 ## [0.2.5] - 2025-07-XX
 
 ### Added

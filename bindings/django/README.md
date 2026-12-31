@@ -155,8 +155,8 @@ from npdt.forms import NepaliDateField
 
 class PersonForm(forms.Form):
     birth_date = NepaliDateField(
-        mode="BS",  # 'BS' or 'AD'
-        language="en",  # 'en' or 'np'
+        mode="BS",  # calendar of the value: 'BS' or 'AD'
+        language="en",  # 'np' or 'en'
     )
 ```
 
@@ -306,36 +306,112 @@ Load the template tag library:
 
 ### Widget Options
 
-The `NepaliDatePickerWidget` accepts the following options:
+All of these are keyword arguments of `NepaliDatePickerWidget`, and work in
+`widget_kwargs` and in `{% nepali_date_picker %}`.
 
-#### Core Options
+#### Calendar and value
 
-| Option | Type | Default | Description |
-|--------|------|---------|-------------|
-| `mode` | str | `'BS'` | Calendar mode: `'BS'` or `'AD'` |
-| `language` | str | `'en'` | Interface language: `'en'` or `'np'` |
-| `theme` | str | `'auto'` | Color theme: `'auto'`, `'light'`, `'dark'`, or `'admin'` |
-| `format` | str | `'%Y-%m-%d'` | Date format string |
-| `include_time` | bool | `False` | Include time picker |
-| `show_today_button` | bool | `True` | Show "Today" button |
-| `show_clear_button` | bool | `True` | Show "Clear" button |
-| `min_date` | str | `None` | Minimum selectable date (YYYY-MM-DD) |
-| `max_date` | str | `None` | Maximum selectable date (YYYY-MM-DD) |
+The server always receives `YYYY-MM-DD` in the calendar given by `mode`, whatever
+the screen shows.
 
-#### Dynamic Disabling Options
+| Option | Default | Description |
+|--------|---------|-------------|
+| `mode` | `None` | Calendar of the submitted value: `'BS'` or `'AD'`. Left out, the value is AD and the picker shows BS first |
+| `display_calendar` | `None` | Calendar shown first, if not the one above |
+| `calendars` | `'both'` | `'both'`, `'bs'` or `'ad'`. The last two show and accept one calendar only |
+| `include_time` | `False` | Hours and minutes with the date |
 
-| Option | Type | Default | Description |
-|--------|------|---------|-------------|
-| `disabled_dates` | list[str] | `[]` | List of date strings to disable (YYYY-MM-DD) |
-| `disabled_days` | list[int] \| str | `[]` | Weekday indices to disable. Supports: list `[0,6]`, range `"1-5"` (Mon–Fri), mixed `"1-5,0"`. 0=Sunday, 1=Monday, ..., 6=Saturday |
-| `disable_past_dates` | bool | `False` | Disable all dates before today |
-| `disable_weekends` | bool | `False` | Disable weekends (Saturday in BS, Sunday in AD) |
-| `disable_holidays` | bool | `False` | Disable holidays from the holiday provider |
-| `show_holidays` | bool | `True` | Highlight holidays visually (without disabling) |
-| `holiday_provider` | HolidayProvider | `None` | Custom holiday provider. Defaults to `NepalPublicHolidays` when `disable_holidays=True` |
-| `on_date_disabled` | str | `'prevent'` | Behavior when a disabled date is selected: `'prevent'` or `'warn'` |
-| `show_tithi` | bool | `False` | Show lunar tithi on date hover |
-| `admin_theme` | bool | `False` | Shortcut for `theme='admin'` — matches Django admin styling |
+#### Display
+
+| Option | Default | Description |
+|--------|---------|-------------|
+| `language` | `'np'` | `'np'` or `'en'` |
+| `digits` | `'auto'` | `'auto'` follows the language, `'latin'` is always 0-9 |
+| `format` | `None` | How the field shows a date. Default: 16 Poush 2083 and Dec 31 2026; or a pattern such as `'%Y-%m-%d'` |
+| `input_shows`, `day_box_shows` | `'one'` | `'both'` adds the other calendar's date |
+| `show_calendar_switch` | `False` | BS/AD switch in the picker |
+| `show_fiscal_quarter` | `True` | Weekday and fiscal quarter under the field |
+| `show_hint` | `True` | An example date under an empty field |
+| `week_start` | `0` | First day of the week, 0 = Sunday |
+| `weekly_off` | `[0, 6]` | Days marked as weekly off |
+| `show_holidays` | `True` | Mark holidays from the provider |
+| `show_neighbour_days` | `True` | Days of the months before and after |
+| `show_tithi` | `False` | Lunar day beside a date |
+| `show_today_button`, `show_clear_button` | `True` | Buttons under the calendar |
+| `close_on_select` | `True` | Close after a day is chosen |
+| `density` | `'comfortable'` | or `'compact'` |
+| `theme` | `'auto'` | `'auto'` follows the page's `data-theme`, else light; or `'light'`, `'dark'`, `'system'`, `'admin'` |
+| `admin_theme` | `False` | Same as `theme='admin'` |
+
+#### Allowed dates
+
+These are checked in the browser and again on the server. A limit may be a
+string, a `date` or a `NepaliDate`; a string is read in the calendar of `mode`.
+
+| Option | Default | Description |
+|--------|---------|-------------|
+| `min_date`, `max_date` | `None` | First and last date |
+| `disable_past_dates`, `disable_future_dates` | `False` | Nothing before, or after, today |
+| `closed_periods` | `[]` | `(from, to, message)`, with `None` for no limit |
+| `disabled_dates` | `[]` | Single dates |
+| `disabled_days` | `[]` | Weekdays: `[0, 6]`, `"1-5"` or `"1-5,0"`. 0 = Sunday |
+| `disable_weekends` | `False` | The days in `weekly_off` |
+| `disable_holidays` | `False` | Holidays from the provider |
+| `holiday_provider` | `NepalPublicHolidays` | Your own provider, see below |
+| `on_date_disabled` | `'prevent'` | `'warn'` lets the browser accept such a date with a warning. The server still refuses it |
+
+In the browser only:
+
+| Option | Default | Description |
+|--------|---------|-------------|
+| `warn_non_working` | `False` | Warn on a holiday or weekly off and offer the next working day |
+| `known_date` | `False` | For a date of birth: shows the age, and asks when a year could be BS or AD |
+| `tenor_days`, `base_field` | `[]`, `None` | Buttons such as +90 days, counted from the field with that id or name. The date must be after it; check that again in your form's `clean()` |
+
+```python
+value_date = NepaliDateField(
+    widget_kwargs={
+        "disable_future_dates": True,
+        "closed_periods": [(None, "2083-08-29", "Books are closed for this period")],
+    }
+)
+maturity_date = NepaliDateField(
+    widget_kwargs={"tenor_days": [30, 90, 180, 365], "base_field": "value_date", "warn_non_working": True}
+)
+```
+
+#### Fiscal periods
+
+`NepaliDateRangeField(widget_kwargs={"kind": "period"})` offers fiscal months,
+quarters and the whole year instead of days.
+
+#### Settings for the whole project
+
+```python
+# settings.py
+NPDT_DEFAULTS = {"language": "en", "calendars": "bs", "weekly_off": [6]}
+NPDT_THEME = {
+    "brand_color": "#8a1f3c",
+    "holiday_color": "#a92b1d",
+    "corners": "slight",  # "square", "round"
+    "selected_day": "box",  # "pill"
+    "month_year_style": "boxed",  # "filled", "plain"
+    "shadow": "soft",  # "strong", "none"
+}
+```
+
+`NPDT_DEFAULTS` takes the options under Display, `calendars` and
+`display_calendar`. An option given to a widget wins.
+
+#### Loading the script
+
+`{{ form.media }}` loads the picker on Django 4.1 and later. On older versions, or
+without form media, add it yourself:
+
+```html
+<link rel="stylesheet" href="{% static 'npdt/css/picker.css' %}">
+<script type="module" src="{% static 'npdt/js/picker.min.js' %}"></script>
+```
 
 ### Holiday Provider System
 

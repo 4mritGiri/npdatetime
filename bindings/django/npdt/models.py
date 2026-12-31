@@ -70,8 +70,9 @@ class NepaliDateField(models.CharField):
     on the model field or through ``formfield()``.
 
     Args:
-        mode (str): 'BS' or 'AD'. Default: 'BS'
-        language (str): 'en' or 'np'. Default: 'en'
+        mode (str): Calendar of the stored value, 'BS' or 'AD'. When it is left
+            out the value is AD and the picker shows BS first.
+        language (str): 'np' or 'en'. Default: 'np'
         widget_kwargs (dict): Extra keyword arguments forwarded to
             NepaliDatePickerWidget. Supports disabled_dates,
             disable_past_dates, disable_holidays, holiday_provider,
@@ -100,8 +101,9 @@ class NepaliDateField(models.CharField):
 
     description = "Nepali Date (Bikram Sambat) field"
 
-    def __init__(self, *args, mode="AD", language="en", widget_kwargs=None, **kwargs):
-        self.mode = mode
+    def __init__(self, *args, mode=None, language=None, widget_kwargs=None, **kwargs):
+        self.mode = mode or "AD"
+        self.picker_mode = mode  # None: AD value, BS shown first
         self.language = language
         self.widget_kwargs = widget_kwargs or {}
         kwargs["max_length"] = 10
@@ -120,7 +122,7 @@ class NepaliDateField(models.CharField):
         kwargs.pop("max_length", None)
         if self.mode != "BS":
             kwargs["mode"] = self.mode
-        if self.language != "en":
+        if self.language not in (None, "en"):  # "en" has never been written to migrations
             kwargs["language"] = self.language
         if self.widget_kwargs:
             kwargs["widget_kwargs"] = self.widget_kwargs
@@ -156,7 +158,7 @@ class NepaliDateField(models.CharField):
 
         # Build widget kwargs from model field config
         widget_kw = {
-            "mode": self.mode,
+            "mode": self.picker_mode,
             "language": self.language,
         }
         widget_kw.update(self.widget_kwargs)
@@ -173,7 +175,7 @@ class NepaliDateField(models.CharField):
         defaults = {
             "form_class": NepaliDateFormField,
             "widget": NepaliDatePickerWidget(**widget_kw),
-            "mode": self.mode,
+            "mode": self.picker_mode,
             "language": self.language,
         }
         defaults.update(kwargs)
@@ -193,14 +195,14 @@ class NepaliDateTimeField(models.DateTimeField):
 
     Args:
         mode (str): 'BS' or 'AD'. Default: 'BS'
-        language (str): 'en' or 'np'. Default: 'en'
+        language (str): 'np' or 'en'. Default: 'np'
         widget_kwargs (dict): Extra keyword arguments forwarded to
             NepaliDatePickerWidget.
     """
 
     description = "Nepali DateTime (Bikram Sambat) field"
 
-    def __init__(self, *args, mode="BS", language="en", timezone_name=None, widget_kwargs=None, **kwargs):
+    def __init__(self, *args, mode="BS", language=None, timezone_name=None, widget_kwargs=None, **kwargs):
         self.mode = mode.upper()
         if self.mode not in {"AD", "BS"}:
             raise ValueError("mode must be either 'AD' or 'BS'")
@@ -225,7 +227,7 @@ class NepaliDateTimeField(models.DateTimeField):
         name, path, args, kwargs = super().deconstruct()
         if self.mode != "BS":
             kwargs["mode"] = self.mode
-        if self.language != "en":
+        if self.language not in (None, "en"):  # "en" has never been written to migrations
             kwargs["language"] = self.language
         if self.timezone_name:
             kwargs["timezone_name"] = self.timezone_name

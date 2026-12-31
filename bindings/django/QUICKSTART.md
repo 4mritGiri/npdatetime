@@ -102,7 +102,7 @@ widgets = {
 
 ```python
 NepaliDatePickerWidget(
-    mode="BS",  # 'BS' or 'AD'
+    mode="BS",  # calendar of the submitted value: 'BS' or 'AD'
     language="en",  # 'en' or 'np'
     theme="auto",  # 'auto', 'light', 'dark', or 'admin'
     admin_theme=False,  # Shortcut for theme='admin'
@@ -129,7 +129,7 @@ NepaliDatePickerWidget(
     # Disable past dates (future-only selection)
     disable_past_dates=True,
 
-    # Disable weekends (Sat in BS, Sun in AD)
+    # Disable the days in weekly_off (Saturday and Sunday by default)
     disable_weekends=True,
 
     # Disable holidays from holiday provider
