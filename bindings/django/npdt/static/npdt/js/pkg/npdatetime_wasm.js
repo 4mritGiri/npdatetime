@@ -550,7 +550,7 @@ function __wbg_get_imports() {
             getDataViewMemory0().setInt32((arg0 >>> 0) + 4 * 1, len1, true);
             getDataViewMemory0().setInt32((arg0 >>> 0) + 4 * 0, ptr1, true);
         },
-        __wbg___wbindgen_throw_4c88d8bf264fd984: function(arg0, arg1) {
+        __wbg___wbindgen_throw_5fdf39e2e70b75b3: function(arg0, arg1) {
             throw new Error(getStringFromWasm0(arg0, arg1));
         },
         __wbg_error_757e9472f8410341: function(arg0, arg1) {
@@ -564,28 +564,28 @@ function __wbg_get_imports() {
                 wasm.__wbindgen_export3(deferred0_0, deferred0_1, 1);
             }
         },
-        __wbg_getDate_a44b5f4a8c42a3c3: function(arg0) {
+        __wbg_getDate_17959babe343036c: function(arg0) {
             const ret = arg0.getDate();
             return ret;
         },
-        __wbg_getFullYear_94114da14f235fca: function(arg0) {
+        __wbg_getFullYear_ec74754f6a9996c4: function(arg0) {
             const ret = arg0.getFullYear();
             return ret;
         },
-        __wbg_getMonth_a4698d688e95d9bd: function(arg0) {
+        __wbg_getMonth_d8c116b4ff1d5851: function(arg0) {
             const ret = arg0.getMonth();
             return ret;
         },
-        __wbg_new_0_36d738a0c8cfac43: function() {
+        __wbg_new_0_ee4d260d71f282f8: function() {
             const ret = new Date();
+            return ret;
+        },
+        __wbg_new_5c129466051b228f: function() {
+            const ret = new Object();
             return ret;
         },
         __wbg_new_bb74001155cb8ca8: function() {
             const ret = new Error();
-            return ret;
-        },
-        __wbg_new_cd4348290afae586: function() {
-            const ret = new Object();
             return ret;
         },
         __wbg_set_e4b9a833d288759a: function(arg0, arg1, arg2) {
@@ -653,6 +653,22 @@ function getInt32ArrayMemory0() {
 
 function getStringFromWasm0(ptr, len) {
     ptr = ptr >>> 0;
+    if (len <= 12) {
+        const mem = getUint8ArrayMemory0();
+        const end = ptr + len;
+        let str = '';
+        let i = ptr;
+        for (; i + 4 <= end; i += 4) {
+            const a = mem[i], b = mem[i + 1], c = mem[i + 2], d = mem[i + 3];
+            if ((a | b | c | d) > 0x7F) break;
+            str += String.fromCharCode(a, b, c, d);
+        }
+        for (; i < end; i++) {
+            if (mem[i] > 0x7F) break;
+            str += String.fromCharCode(mem[i]);
+        }
+        if (i === end) return str;
+    }
     return decodeText(getUint8ArrayMemory0().subarray(ptr, ptr + len));
 }
 

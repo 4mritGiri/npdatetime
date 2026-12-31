@@ -13,7 +13,7 @@ with open(os.path.join(this_directory, "README.md"), encoding="utf-8") as f:
 
 setup(
     name="django-npdt",
-    version="0.2.12",
+    version="0.2.13",
     description="Nepali Date Field and Date Picker Widget for Django",
     long_description=long_description,
     long_description_content_type="text/markdown",
@@ -24,7 +24,7 @@ setup(
     include_package_data=True,
     install_requires=[
         "Django>=3.2",
-        "npdatetime>=0.1.0",
+        "npdatetime>=0.2.13",
     ],
     classifiers=[
         "Development Status :: 4 - Beta",
