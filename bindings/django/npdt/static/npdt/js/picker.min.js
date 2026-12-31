@@ -632,6 +632,7 @@ function dateObject(serial) {
 export class NepaliDatePicker {
   static instances = new Map();
   static _released = new WeakSet(); // inputs whose picker was destroyed on purpose
+  static _rules = []; // what init() was asked to watch for
 
   constructor(element, options = {}) {
     const input = typeof element === "string" ? document.querySelector(element) : element;
@@ -652,6 +653,12 @@ export class NepaliDatePicker {
   _configure(options) {
     const input = this.input;
     const o = (this.options = { ...DEFAULTS, ...options });
+    // A browser date input holds an AD date, whatever its name says.
+    const native = input.type === "date" || input.dataset.npdateType === "date";
+    if (native) {
+      o.minDate ??= input.getAttribute("min");
+      o.maxDate ??= input.getAttribute("max");
+    }
     // "%Y-%m-%d" written by hand still means ISO; nothing given means the house style
     o.format = input.getAttribute("format") || options.format || "long";
     o.language = (input.dataset.language || options.language || "np").toLowerCase();
@@ -659,7 +666,7 @@ export class NepaliDatePicker {
     o.includeTime = o.includeTime || input.dataset.includeTime === "true";
     if (o.isRange && o.kind === "date") o.kind = "range";
 
-    const mode = input.dataset.mode || NepaliDatePicker._detectModeFromElement(input) || options.mode;
+    const mode = native ? null : input.dataset.mode || NepaliDatePicker._detectModeFromElement(input) || options.mode;
     /** The calendar of the submitted value. It never changes. */
     this.inputMode = o.mode = (mode || "AD").toUpperCase() === "BS" ? "BS" : "AD";
     /** "BS" or "AD" when the field shows that calendar alone. */
@@ -727,6 +734,11 @@ export class NepaliDatePicker {
     // A cloned form row brings the parts of the row it was copied from: drop them.
     const stale = input.closest(".npd");
     if (stale && !stale._npd) stale.replaceWith(...stale.querySelectorAll(".npd-source"));
+    if (input.type === "date") {
+      // It would drop text that is not a date, and the server would see an empty field.
+      input.dataset.npdateType = "date";
+      input.type = "text";
+    }
 
     const end = this.options.endInput;
     this.endInput = (typeof end === "string" ? document.querySelector(end) : end) || null;
@@ -853,7 +865,7 @@ export class NepaliDatePicker {
     for (const source of this.sources) {
       this._attributes.observe(source, {
         attributes: true,
-        attributeFilter: ["disabled", "readonly", "required", "aria-invalid"],
+        attributeFilter: ["disabled", "readonly", "required", "aria-invalid", "hidden", "style"],
       });
     }
   }
@@ -869,6 +881,8 @@ export class NepaliDatePicker {
         field.setAttribute("aria-invalid", !!this.error || source.getAttribute("aria-invalid") === "true");
       }
     });
+    // A page script that hides the original input hides the field.
+    this.root.style.display = this.input.hidden || this.input.style.display === "none" ? "none" : "";
     const locked = this.input.disabled || this.input.readOnly;
     this.openButton.disabled = locked;
     this.root.classList.toggle("npd-locked", locked);
@@ -2038,6 +2052,10 @@ export class NepaliDatePicker {
       source.removeAttribute("data-npd-id");
       if (source._npdTabindex === null) source.removeAttribute("tabindex");
       else source.setAttribute("tabindex", source._npdTabindex);
+      if (source.dataset.npdateType) {
+        source.type = source.dataset.npdateType;
+        delete source.dataset.npdateType;
+      }
     }
     this.root._npd = null;
     if (this.root.parentNode) this.root.replaceWith(...this.sources);
@@ -2050,6 +2068,7 @@ export class NepaliDatePicker {
 
   static init(selector = 'input[type="npdate"], input[data-npdate]', options = {}) {
     document.querySelectorAll(selector).forEach((input) => this._initSingle(input, options));
+    this._rules.push({ selector, options });
     if (this._watching) return;
     this._watching = true;
 
@@ -2059,8 +2078,10 @@ export class NepaliDatePicker {
         removed ||= removedNodes.length > 0;
         for (const node of addedNodes) {
           if (node.nodeType !== Node.ELEMENT_NODE || !node.isConnected) continue;
-          const inputs = node.matches(selector) ? [node] : node.querySelectorAll(selector);
-          inputs.forEach((input) => this._released.has(input) || this._initSingle(input, options));
+          for (const rule of this._rules) {
+            const inputs = node.matches(rule.selector) ? [node] : node.querySelectorAll(rule.selector);
+            inputs.forEach((input) => this._released.has(input) || this._initSingle(input, rule.options));
+          }
         }
       }
       if (removed) for (const [input, picker] of this.instances) if (!input.isConnected) picker._remove();
@@ -2072,6 +2093,17 @@ export class NepaliDatePicker {
       attributeFilter: ["data-theme", "data-bs-theme"],
     });
     this._night()?.addEventListener("change", syncAll);
+  }
+
+  /**
+   * Give the browser's own date inputs this picker, now and when the page adds
+   * more. They still submit an AD date as YYYY-MM-DD, and min and max still count.
+   * `selector` may add inputs that hold the same text, such as "input.vDateField".
+   */
+  static replaceDateInputs(options = {}, selector = "") {
+    // data-npdate-type: a copy of a table row whose input was already replaced
+    const all = ['input[type="date"]', 'input[data-npdate-type="date"]', selector].filter(Boolean).join(", ");
+    this.init(all, options);
   }
 
   static _initSingle(input, defaults = {}) {

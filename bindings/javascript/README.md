@@ -232,6 +232,11 @@ const date = picker.selectedDate; // or picker.rangeStart and picker.rangeEnd
 // Initialize all npdate inputs
 NepaliDatePicker.init(selector?, options?);
 
+// Give every <input type="date"> this picker, now and when the page adds more.
+// They still submit an AD date (YYYY-MM-DD); min and max still count.
+// The second argument adds inputs that hold the same text, such as Django admin's.
+NepaliDatePicker.replaceDateInputs({ language: 'np' }, 'input.vDateField');
+
 // Get instance from element
 const picker = NepaliDatePicker.instances.get(element);
 ```

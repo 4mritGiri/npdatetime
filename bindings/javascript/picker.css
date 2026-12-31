@@ -88,6 +88,12 @@
   pointer-events: none !important;
 }
 
+/* Django admin adds its own calendar links to a date input. */
+.npd > .datetimeshortcuts,
+.npd + .datetimeshortcuts {
+  display: none;
+}
+
 /* Drop the page's own table, button and input styles inside the picker. */
 .npd :is(div, span, b, small, button, table, thead, tbody, tr, th, td, hr, label),
 .npd input:not(:where(.npd-source)) {
@@ -138,6 +144,20 @@
   outline: 0;
   padding: 0 10px;
   font-variant-numeric: tabular-nums;
+}
+/* Pages often style input[type=text] with an id or !important. */
+.npd .npd-text,
+.npd .npd-goto input {
+  min-width: 0 !important;
+  max-width: none !important;
+  margin: 0 !important;
+  box-shadow: none !important;
+}
+.npd .npd-text {
+  width: 100% !important;
+  padding: 0 10px !important;
+  border: 0 !important;
+  background: none !important;
 }
 .npd .npd-in {
   flex: 1;

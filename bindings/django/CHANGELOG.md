@@ -23,6 +23,10 @@
   quarters and years; typed dates in any common English or Nepali form.
 - Closed periods with their own message, no future dates, tenor buttons, next
   working day, date of birth mode, project-wide `NPDT_DEFAULTS` and `NPDT_THEME`.
+- `NepaliDatePicker.replaceDateInputs(options, selector)` gives every
+  `<input type="date">` of a page this picker, including inputs added later. They
+  still submit an AD date.
+- A field is hidden when the page hides its original input.
 
 ### Fixed
 - A typed day or month that does not exist is refused. It used to roll over, so
