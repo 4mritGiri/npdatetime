@@ -5,6 +5,7 @@ import json
 import re
 from html import unescape
 
+from django import forms
 from django.core.exceptions import ImproperlyConfigured, ValidationError
 from django.template import Context, Template
 from django.test import SimpleTestCase, TestCase, override_settings
@@ -374,7 +375,7 @@ class PickerDefaultsTest(SimpleTestCase):
     def test_value_is_ad_and_bs_is_shown_first(self):
         html = NepaliDatePickerWidget().render("due", "")
         self.assertIn('data-mode="AD"', html)
-        self.assertIn('data-language="np"', html)
+        self.assertIn('data-language="en"', html)
         self.assertEqual(picker_config(html)["displayCalendar"], "BS")
 
     def test_given_mode_is_shown_first(self):
@@ -388,7 +389,13 @@ class PickerDefaultsTest(SimpleTestCase):
             self.assertNotIn(name, config)
 
     def test_script_is_a_module(self):
-        self.assertIn('<script type="module" src="/static/npdt/js/picker.min.js">', str(NepaliDatePickerWidget().media))
+        class DueForm(forms.Form):
+            due = forms.DateField(widget=NepaliDatePickerWidget())
+            paid = forms.DateField(widget=NepaliDatePickerWidget())
+
+        tags = re.findall(r"<script [^>]*></script>", str(DueForm().media))
+        self.assertEqual(len(tags), 1)
+        self.assertInHTML('<script type="module" src="/static/npdt/js/picker.min.js"></script>', tags[0])
 
     def test_date_objects_name_their_calendar(self):
         widget = NepaliDatePickerWidget(mode="BS", min_date=datetime.date(2026, 4, 14), max_date=NepaliDate(2083, 12, 30))

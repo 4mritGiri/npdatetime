@@ -267,7 +267,7 @@ const escapeHtml = (text) =>
  * Everything that depends on language, digits, display format and today:
  * writing dates out and reading typed ones.
  */
-export function createText({ language = "np", digits = "auto", format = "long", today }) {
+export function createText({ language = "en", digits = "auto", format = "long", today }) {
   const lang = language === "en" ? "en" : "np";
   const L = (en, np) => (lang === "np" ? np : en);
   const t = (key) => (lang === "np" && NEPALI[key]) || key;
@@ -661,7 +661,7 @@ export class NepaliDatePicker {
     }
     // "%Y-%m-%d" written by hand still means ISO; nothing given means the house style
     o.format = input.getAttribute("format") || options.format || "long";
-    o.language = (input.dataset.language || options.language || "np").toLowerCase();
+    o.language = (input.dataset.language || options.language || "en").toLowerCase();
     o.theme = input.dataset.theme || options.theme || "auto";
     o.includeTime = o.includeTime || input.dataset.includeTime === "true";
     if (o.isRange && o.kind === "date") o.kind = "range";

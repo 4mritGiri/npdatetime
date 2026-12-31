@@ -325,7 +325,7 @@ the screen shows.
 
 | Option | Default | Description |
 |--------|---------|-------------|
-| `language` | `'np'` | `'np'` or `'en'` |
+| `language` | `'en'` | `'np'` or `'en'` |
 | `digits` | `'auto'` | `'auto'` follows the language, `'latin'` is always 0-9 |
 | `format` | `None` | How the field shows a date. Default: 16 Poush 2083 and Dec 31 2026; or a pattern such as `'%Y-%m-%d'` |
 | `input_shows`, `day_box_shows` | `'one'` | `'both'` adds the other calendar's date |
@@ -389,7 +389,7 @@ quarters and the whole year instead of days.
 
 ```python
 # settings.py
-NPDT_DEFAULTS = {"language": "en", "calendars": "bs", "weekly_off": [6]}
+NPDT_DEFAULTS = {"language": "np", "calendars": "bs", "weekly_off": [6]}
 NPDT_THEME = {
     "brand_color": "#8a1f3c",
     "holiday_color": "#a92b1d",
@@ -405,8 +405,7 @@ NPDT_THEME = {
 
 #### Loading the script
 
-`{{ form.media }}` loads the picker on Django 4.1 and later. On older versions, or
-without form media, add it yourself:
+`{{ form.media }}` loads the picker. Without form media, add it yourself:
 
 ```html
 <link rel="stylesheet" href="{% static 'npdt/css/picker.css' %}">

@@ -30,7 +30,7 @@ class NepaliDateField(forms.CharField):
     Args:
         mode (str): Calendar of the value, 'BS' or 'AD'. When it is left out the
             value is AD and the picker shows BS first.
-        language (str): 'np' or 'en'. Default: 'np'
+        language (str): 'np' or 'en'. Default: 'en'
         widget_kwargs (dict): Extra keyword arguments forwarded to
             NepaliDatePickerWidget. Supports disabled_dates,
             disable_past_dates, disable_holidays, holiday_provider,
@@ -55,7 +55,7 @@ class NepaliDateField(forms.CharField):
         )
         # The value is read in the calendar the widget submits.
         self.mode = mode or getattr(kwargs["widget"], "mode", "AD")
-        self.language = language or getattr(kwargs["widget"], "language", "np")
+        self.language = language or getattr(kwargs["widget"], "language", "en")
 
         kwargs.setdefault("max_length", 10)
 
@@ -120,7 +120,7 @@ class NepaliDateTimeField(forms.Field):
         self.mode = mode.upper()
         if self.mode not in {"AD", "BS"}:
             raise ValueError("mode must be either 'AD' or 'BS'")
-        self.language = language or "np"
+        self.language = language or "en"
         self.timezone_name = timezone_name or timezone.get_current_timezone_name()
         try:
             self.display_timezone = ZoneInfo(self.timezone_name)
@@ -216,14 +216,14 @@ class NepaliDateRangeField(forms.CharField):
 
     Args:
         mode (str): Calendar of the value, 'BS' or 'AD'. Default: 'AD'
-        language (str): 'np' or 'en'. Default: 'np'
+        language (str): 'np' or 'en'. Default: 'en'
         widget_kwargs (dict): Extra keyword arguments forwarded to
             NepaliDateRangeWidget, such as kind='period'.
     """
 
     def __init__(self, *args, mode="AD", language=None, widget_kwargs=None, **kwargs):
         self.mode = mode
-        self.language = language or "np"
+        self.language = language or "en"
         kwargs.setdefault(
             "widget",
             NepaliDateRangeWidget(**{"mode": mode, "language": language, **(widget_kwargs or {})}),

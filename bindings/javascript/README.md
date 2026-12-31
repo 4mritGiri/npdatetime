@@ -135,7 +135,7 @@ as `start to end` for a range). People read and type in a second input beside it
 
 | Option | Default | Description |
 |--------|---------|-------------|
-| `language` | `'np'` | `'np'` or `'en'` |
+| `language` | `'en'` | `'np'` or `'en'` |
 | `digits` | `'auto'` | `'auto'` follows the language, `'latin'` is always 0-9 |
 | `format` | `'long'` | How the field shows a date. `'long'` is 16 Poush 2083 and Dec 31 2026; or a pattern such as `'%Y-%m-%d'`, `'%d/%m/%Y'`, `'%d %B %Y'` |
 | `inputShows`, `dayBoxShows` | `'one'` | `'both'` adds the other calendar's date |

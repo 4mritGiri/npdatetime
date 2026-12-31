@@ -12,6 +12,7 @@ from datetime import datetime
 from datetime import timezone as datetime_timezone
 from zoneinfo import ZoneInfo
 
+import django
 from django import forms
 from django.conf import settings
 from django.core.exceptions import ImproperlyConfigured, ValidationError
@@ -67,10 +68,21 @@ def _normalize_disabled_days(value):
 
 
 class ModuleScript(str):
-    """A media path loaded with type="module", which the picker needs (Django 4.1+)."""
+    """A media path loaded with type="module", which the picker needs."""
 
-    def __html__(self):
-        return format_html('<script type="module" src="{}"></script>', static(str(self)))
+    if django.VERSION >= (4, 1):
+
+        def __html__(self):
+            return format_html('<script type="module" src="{}"></script>', static(str(self)))
+
+    else:
+        # Older Django always writes <script src="{path}"></script>, so the path brings the attribute.
+
+        def startswith(self, *args):
+            return True  # "already a full URL": Django then leaves this object as it is
+
+        def __html__(self):
+            return format_html('{}" type="module', static(str(self)))
 
 
 # Widget option: (option of picker.js, default). Any of them, and language,
@@ -109,7 +121,7 @@ PICKER_CHOICES = {
     "density": ("comfortable", "compact"),
 }
 SHARED_DEFAULTS = {
-    "language": "np",
+    "language": "en",
     "format": None,
     "theme": "auto",
     "show_today_button": True,
@@ -214,7 +226,7 @@ class NepaliDatePickerWidget(Input):
         display_calendar (str): Calendar shown first, if not the one above.
         calendars (str): 'both', 'bs' or 'ad'. The last two show one calendar only.
         kind (str): 'date'. Use NepaliDateRangeWidget for 'range' and 'period'.
-        language (str): 'np' for Nepali or 'en' for English. Default: 'np'
+        language (str): 'np' for Nepali or 'en' for English. Default: 'en'
         digits (str): 'auto' follows the language, 'latin' is always 0-9.
         include_time (bool): Whether to include time selection. Default: False
         format (str): How the field shows a date, such as '%Y-%m-%d'. Default:

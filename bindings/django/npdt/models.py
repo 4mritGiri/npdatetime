@@ -72,7 +72,7 @@ class NepaliDateField(models.CharField):
     Args:
         mode (str): Calendar of the stored value, 'BS' or 'AD'. When it is left
             out the value is AD and the picker shows BS first.
-        language (str): 'np' or 'en'. Default: 'np'
+        language (str): 'np' or 'en'. Default: 'en'
         widget_kwargs (dict): Extra keyword arguments forwarded to
             NepaliDatePickerWidget. Supports disabled_dates,
             disable_past_dates, disable_holidays, holiday_provider,
@@ -195,7 +195,7 @@ class NepaliDateTimeField(models.DateTimeField):
 
     Args:
         mode (str): 'BS' or 'AD'. Default: 'BS'
-        language (str): 'np' or 'en'. Default: 'np'
+        language (str): 'np' or 'en'. Default: 'en'
         widget_kwargs (dict): Extra keyword arguments forwarded to
             NepaliDatePickerWidget.
     """
