@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import test from "node:test";
 
 import * as picker from "../picker.js";
 
-const { CALENDARS, FIRST, LAST, contrast, createText, exact, iso, nearSerial, palette, toSerial } = picker;
+const { CALENDARS, FIRST, LAST, contrast, createText, exact, iso, nearSerial, palette, toSerial, useYears } = picker;
 const today = toSerial("AD:2026-12-31", "AD");
 const text = (options = {}) => createText({ today, language: "en", ...options });
 const read = (raw, calendar, options, settings) => {
@@ -106,5 +106,57 @@ test("theme colours stay readable for any brand colour", () => {
       assert.ok(contrast(p["accent-ink"], p.accent) >= 4.5, `${brand} ink`);
       assert.ok(contrast(p.off, p.range) >= 4.5, `${brand} holiday`);
     }
+  }
+});
+
+const monthsOf = (year) => Array.from({ length: 12 }, (_, i) => CALENDARS.BS.len(year, i + 1));
+const swapped = (months, a, b) => months.map((d, i) => (i === a ? months[b] : i === b ? months[a] : d));
+
+test("corrected years are used, and data that cannot be right is refused", () => {
+  const usual = monthsOf(2083);
+  const corrected = swapped(usual, 8, 9); // Poush 29 days, Magh 30
+  try {
+    useYears({ 2083: corrected });
+    assert.equal(iso(toSerial("BS:2083-10-01", "BS"), "AD"), "2027-01-14");
+    assert.equal(iso(toSerial("BS:2084-01-01", "BS"), "AD"), "2027-04-14");
+    assert.equal(toSerial("BS:2083-09-30", "BS"), null);
+    for (let s = FIRST; s <= LAST; s++) {
+      const { y, m, d } = CALENDARS.BS.parts(s);
+      assert.equal(CALENDARS.BS.serial(y, m, d), s);
+    }
+    const longer = usual.map((d, i) => (i === 7 ? d + 1 : d));
+    for (const bad of [
+      { 2083: usual.slice(1) },
+      { 2083: [33, ...usual.slice(1)] },
+      { 2101: usual },
+      { 2083: longer }, // would move every date from 2084 on
+      { error: "not found" },
+    ]) {
+      assert.throws(() => useYears(bad), /Calendar data/, JSON.stringify(bad));
+      assert.deepEqual(monthsOf(2083), corrected, "the calendar stays as it was");
+    }
+  } finally {
+    useYears({});
+  }
+  assert.deepEqual(monthsOf(2083), usual);
+});
+
+const wasmFile = new URL("../pkg/npdatetime_wasm_bg.wasm", import.meta.url);
+test("the Rust library and the picker agree about corrected years", { skip: !existsSync(wasmFile) }, async () => {
+  const wasm = await import("../pkg/npdatetime_wasm.js");
+  wasm.initSync({ module: readFileSync(wasmFile) });
+  const corrected = swapped(monthsOf(2083), 8, 9);
+  const years = JSON.parse(wasm.setCalendar(JSON.stringify({ years: [{ year: 2083, months: corrected }] })));
+  assert.deepEqual(years, { 2083: corrected });
+  try {
+    useYears(years);
+    for (let s = toSerial("BS:2080-01-01", "BS"); s <= toSerial("BS:2086-12-30", "BS"); s++) {
+      const [y, m, d] = iso(s, "AD").split("-").map(Number);
+      assert.equal(wasm.NepaliDate.fromGregorian(y, m, d).toString(), iso(s, "BS"));
+    }
+    assert.throws(() => wasm.setCalendar('{"2083": [31]}'));
+  } finally {
+    useYears({});
+    wasm.resetCalendar();
   }
 });

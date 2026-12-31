@@ -1,3 +1,5 @@
+use std::collections::BTreeMap;
+
 use pyo3::prelude::*;
 use pyo3::exceptions::PyValueError;
 use pyo3::types::PyDict;
@@ -372,12 +374,78 @@ impl BsDate {
     }
 }
 
+// u16: Python would get a Vec<u8> as bytes, not as a list
+type Changes = BTreeMap<i32, Vec<u16>>;
+
+fn changes(calendar: &npdatetime_core::Calendar) -> Changes {
+    calendar.changes().into_iter().map(|(year, months)| (year, months.map(u16::from).to_vec())).collect()
+}
+
+fn read_calendar(data: &Bound<'_, PyAny>) -> PyResult<npdatetime_core::Calendar> {
+    let json: String = match data.extract() {
+        Ok(text) => text,
+        Err(_) => data.py().import("json")?.call_method1("dumps", (data,))?.extract()?,
+    };
+    npdatetime_core::Calendar::from_json(&json).map_err(|e| PyValueError::new_err(e.to_string()))
+}
+
+/// Use corrected BS years for every conversion of this process.
+///
+/// Args:
+///     data (str | dict | list): Month lengths, as JSON text or as Python data:
+///         {2083: [31, 31, ...]}, [{"year": 2083, "months": [31, 31, ...]}], or
+///         either of them under the key "years". Years that are left out stay as
+///         they are in the built-in calendar.
+///
+/// Returns:
+///     dict: The years that now differ from the built-in calendar
+///
+/// Raises:
+///     ValueError: The data cannot be right. The calendar stays as it was.
+#[pyfunction]
+fn set_calendar(data: &Bound<'_, PyAny>) -> PyResult<Changes> {
+    let calendar = read_calendar(data)?;
+    let result = changes(&calendar);
+    npdatetime_core::set_calendar(calendar);
+    Ok(result)
+}
+
+/// Check calendar data as set_calendar does, without using it.
+#[pyfunction]
+fn check_calendar(data: &Bound<'_, PyAny>) -> PyResult<Changes> {
+    Ok(changes(&read_calendar(data)?))
+}
+
+/// Go back to the built-in calendar.
+#[pyfunction]
+fn reset_calendar() {
+    npdatetime_core::reset_calendar();
+}
+
+/// The years that differ from the built-in calendar, with their month lengths.
+#[pyfunction]
+fn calendar_changes() -> Changes {
+    changes(npdatetime_core::calendar())
+}
+
 /// NPDateTime - Fast Nepali (Bikram Sambat) datetime library
 #[pymodule]
 fn npdatetime(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_class::<NepaliDate>()?;
     m.add_class::<BsDate>()?;
+    m.add_function(wrap_pyfunction!(set_calendar, m)?)?;
+    m.add_function(wrap_pyfunction!(check_calendar, m)?)?;
+    m.add_function(wrap_pyfunction!(reset_calendar, m)?)?;
+    m.add_function(wrap_pyfunction!(calendar_changes, m)?)?;
     m.add("__version__", env!("CARGO_PKG_VERSION"))?;
-    m.add("__all__", vec!["NepaliDate", "BsDate", "__version__"])?;
+    m.add("__all__", vec![
+        "NepaliDate",
+        "BsDate",
+        "set_calendar",
+        "check_calendar",
+        "reset_calendar",
+        "calendar_changes",
+        "__version__",
+    ])?;
     Ok(())
 }

@@ -88,6 +88,12 @@
   pointer-events: none !important;
 }
 
+/* Django admin puts a date in a box that is only as wide as its content. */
+.form-row p.date > .npd {
+  width: 300px;
+  max-width: 100%;
+}
+
 /* Django admin adds its own calendar links to a date input. */
 .npd > .datetimeshortcuts,
 .npd + .datetimeshortcuts {
@@ -167,6 +173,7 @@
 }
 .npd .npd-in > input {
   height: 100%;
+  text-overflow: ellipsis;
 }
 .npd .npd-also {
   white-space: nowrap;
@@ -254,7 +261,9 @@
 
 .npd .npd-box input::placeholder {
   color: var(--npd-muted);
-  opacity: .8;
+  opacity: .75;
+  font-weight: 400;
+  text-overflow: ellipsis;
 }
 .npd .npd-box button {
   border: 0;
@@ -278,6 +287,33 @@
   color: var(--npd-muted);
   cursor: default;
   background: none;
+}
+/* "Today" in an empty field */
+.npd .npd-box .npd-now {
+  padding: 0 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--npd-accent);
+  white-space: nowrap;
+}
+.npd .npd-box .npd-now[hidden] {
+  display: none;
+}
+@container (max-width: 300px) {
+  .npd .npd-box .npd-text::placeholder {
+    font-size: 13px;
+  }
+  .npd .npd-box:has(.npd-now:not([hidden])) .npd-text {
+    padding-right: 0 !important;
+  }
+  .npd .npd-box .npd-now {
+    padding: 0 4px;
+  }
+}
+@container (max-width: 210px) {
+  .npd .npd-box .npd-now {
+    display: none;
+  }
 }
 .npd .npd-to {
   align-self: center;

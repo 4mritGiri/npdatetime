@@ -2,11 +2,31 @@
 
 ## Unreleased
 
+### Added
+- **Your own calendar data.** Corrected BS month lengths, kept by a bank for example,
+  can be given as JSON or as the address of a JSON document. The Rust library checks
+  them and then uses them for every conversion, on the server and in the browser:
+  `NPDT_CALENDAR`. Data that cannot be
+  right is refused and the calendar stays as it was.
+- An empty field shows an example date as its placeholder ("Start date" and "End date"
+  in a range), unless it has a placeholder of its own: `show_placeholder`.
+- "Today" inside an empty field, beside the calendar icon. It is not shown when today
+  cannot be chosen, in a range or for a date of birth: `show_input_today`.
+- A date field in Django admin keeps its width when it is empty.
+
+### Changed
+- Dates read Poush 16, 2083 and Dec 31, 2026 by default.
+- The example date under an empty field is shown only when the placeholder does not show one.
+- Conversions look up the start of the year instead of adding up all years: about 50
+  times faster from BS to AD, 90 times from AD to BS and 400 times for `add_days`.
+
+## 0.2.13
+
 ### Changed: new date picker
 - The picker is rebuilt. People type or click; the original input keeps its name
   and always submits `YYYY-MM-DD` in the calendar given by `mode`.
 - **New defaults.** A widget that does not say otherwise is in English, shows
-  BS first, writes dates as Poush 16, 2083 / Dec 31, 2026, and marks Saturday and
+  BS first, writes dates as 16 Poush 2083 / Dec 31 2026, and marks Saturday and
   Sunday as weekly off. The submitted calendar is unchanged: AD unless `mode="BS"`.
 - `disable_weekends` blocks the days in `weekly_off`, Saturday and Sunday by
   default. It used to block Saturday in BS and Sunday in AD. For Saturday alone

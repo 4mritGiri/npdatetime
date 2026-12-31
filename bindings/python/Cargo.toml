@@ -9,6 +9,6 @@ crate-type = ["cdylib"]
 
 [dependencies]
 pyo3 = { version = "0.30", features = ["extension-module"] }
-npdatetime_core = { package = "npdatetime", path = "../..", features = ["astronomical"] }
+npdatetime_core = { package = "npdatetime", path = "../..", features = ["astronomical", "serde"] }
 
 [build-dependencies]

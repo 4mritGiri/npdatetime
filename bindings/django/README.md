@@ -331,7 +331,9 @@ the screen shows.
 | `input_shows`, `day_box_shows` | `'one'` | `'both'` adds the other calendar's date |
 | `show_calendar_switch` | `False` | BS/AD switch in the picker |
 | `show_fiscal_quarter` | `True` | Weekday and fiscal quarter under the field |
-| `show_hint` | `True` | An example date under an empty field |
+| `show_placeholder` | `True` | An example date in an empty field that has no placeholder of its own |
+| `show_input_today` | `True` | "Today" in an empty field, beside the calendar icon. Hidden when today cannot be chosen |
+| `show_hint` | `True` | An example date under an empty field, when the placeholder does not show one |
 | `week_start` | `0` | First day of the week, 0 = Sunday |
 | `weekly_off` | `[0, 6]` | Days marked as weekly off |
 | `show_holidays` | `True` | Mark holidays from the provider |
@@ -402,6 +404,44 @@ NPDT_THEME = {
 
 `NPDT_DEFAULTS` takes the options under Display, `calendars` and
 `display_calendar`. An option given to a widget wins.
+
+#### Your own calendar data
+
+When your organisation keeps the BS calendar itself, or a published year turns out
+to be different, give the correct month lengths:
+
+```python
+# settings.py: any one of these
+NPDT_CALENDAR = {"2083": [31, 31, 32, 31, 31, 31, 30, 29, 30, 29, 30, 30]}
+NPDT_CALENDAR = BASE_DIR / "calendar.json"
+NPDT_CALENDAR = "https://bank.example/api/bs-calendar"
+NPDT_CALENDAR = "myapp.calendar.get_calendar"  # a function that returns any of these, or None
+```
+
+The JSON is
+
+```json
+{"2083": [31, 31, 32, 31, 31, 31, 30, 29, 30, 29, 30, 30]}
+```
+
+A list of `{"year": 2083, "months": [...]}` works too, and either form may be under
+the key `"years"` of a larger document. Years that are left out stay as they are.
+
+The data is checked first, and refused as a whole when a month does not have 29 to
+32 days, or when a year became longer or shorter and the years after it, in the same
+data, do not make up for it: every later date would silently move by a day.
+
+The Rust library uses the data for every conversion on the server, and the widgets
+hand it to the browser, so both agree. On an error the calendar stays as it was and
+the reason is in the log (`npdt.calendar_data`).
+
+- An address is asked once a day (`NPDT_CALENDAR_TTL`, in seconds) and the answer kept in
+  Django's cache. The last good copy is used while the address does not answer.
+- A function is asked before every request, so keep it fast. In a background task or a
+  command call `npdt.calendar_data.sync()` first.
+- `npdt.calendar_data.check(source)` returns the years that would change, or raises
+  `ValueError` or `OSError`. Use it to validate a settings form.
+- Dates that were saved as BS text are not converted again.
 
 #### Loading the script
 

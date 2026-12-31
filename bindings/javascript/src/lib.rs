@@ -308,6 +308,30 @@ impl BsDate {
     }
 }
 
+/// Use corrected BS years for every conversion.
+///
+/// @param {string} json - Month lengths: {"2083": [31, 31, ...]},
+///   [{"year": 2083, "months": [31, 31, ...]}], or either of them under the key "years"
+/// @returns {string} JSON of the years that now differ from the built-in calendar
+/// @throws {string} when the data cannot be right; the calendar stays as it was
+#[wasm_bindgen(js_name = setCalendar)]
+pub fn set_calendar(json: &str) -> Result<String, JsValue> {
+    let calendar = npdatetime::Calendar::from_json(json).map_err(|e| JsValue::from_str(&e.to_string()))?;
+    let years: Vec<String> = calendar
+        .changes()
+        .iter()
+        .map(|(year, months)| format!("\"{year}\":{months:?}"))
+        .collect();
+    npdatetime::set_calendar(calendar);
+    Ok(format!("{{{}}}", years.join(",")))
+}
+
+/// Go back to the built-in calendar.
+#[wasm_bindgen(js_name = resetCalendar)]
+pub fn reset_calendar() {
+    npdatetime::reset_calendar();
+}
+
 /// Initialize WASM module
 #[wasm_bindgen(start)]
 pub fn init() {

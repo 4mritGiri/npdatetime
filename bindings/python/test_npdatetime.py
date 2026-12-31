@@ -68,6 +68,38 @@ def test_today_conversion():
     print(f"Today: AD {today_ad} = BS {nepali_date}")
 
 
+def test_calendar_data():
+    """Corrected years are used by every conversion, and impossible data is refused."""
+    import json
+
+    import npdatetime
+    from npdatetime import NepaliDate
+
+    corrected = [31, 31, 32, 31, 31, 31, 30, 29, 29, 30, 30, 30]
+    built_in = [31, 31, 32, 31, 31, 31, 30, 29, 30, 29, 30, 30]
+    assert sum(corrected) == sum(built_in)
+    before = NepaliDate(2084, 1, 1).to_gregorian()
+    try:
+        for data in ({2083: corrected}, json.dumps([{"year": 2083, "months": corrected}])):
+            npdatetime.reset_calendar()
+            assert npdatetime.check_calendar(data) == {2083: corrected}
+            assert npdatetime.calendar_changes() == {}
+            assert npdatetime.set_calendar(data) == {2083: corrected}
+            assert npdatetime.calendar_changes() == {2083: corrected}
+            assert str(NepaliDate(2083, 10, 1).add_days(-1)) == "2083-09-29"
+            assert NepaliDate(2084, 1, 1).to_gregorian() == before
+        for bad in ({2083: corrected[:11]}, {2083: [33] + corrected[1:]}, "<html>", {2083: [30] + corrected[1:]}):
+            try:
+                npdatetime.set_calendar(bad)
+            except ValueError:
+                assert npdatetime.calendar_changes() == {2083: corrected}
+            else:
+                raise AssertionError(f"{bad} was accepted")
+    finally:
+        npdatetime.reset_calendar()
+    assert npdatetime.calendar_changes() == {}
+
+
 if __name__ == "__main__":
     test_create_date()
     test_to_gregorian()
@@ -77,4 +109,5 @@ if __name__ == "__main__":
     test_comparison()
     test_comparison()
     test_today_conversion()
+    test_calendar_data()
     print("All Python tests passed!")

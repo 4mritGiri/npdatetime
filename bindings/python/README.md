@@ -40,6 +40,21 @@ future = date.add_days(30)
 print(future)
 ```
 
+## Your own calendar data
+
+If you have corrected BS month lengths, every conversion can use them:
+
+```python
+import npdatetime
+
+npdatetime.set_calendar({2083: [31, 31, 32, 31, 31, 31, 30, 29, 30, 29, 30, 30]})  # or JSON text
+npdatetime.calendar_changes()  # the years that differ from the built-in calendar
+npdatetime.reset_calendar()
+```
+
+`check_calendar(data)` checks without using it. Both raise `ValueError` when the data
+cannot be right. The calendar belongs to the process: set it when the program starts.
+
 ## Features
 
 - ⚡ **Blazing Fast**: 100x faster than pure Python implementations

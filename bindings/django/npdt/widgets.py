@@ -13,6 +13,7 @@ from datetime import timezone as datetime_timezone
 from zoneinfo import ZoneInfo
 
 import django
+import npdatetime
 from django import forms
 from django.conf import settings
 from django.core.exceptions import ImproperlyConfigured, ValidationError
@@ -98,6 +99,8 @@ PICKER_OPTIONS = {
     "digits": ("digits", "auto"),
     "show_fiscal_quarter": ("showFiscalQuarter", True),
     "show_hint": ("showHint", True),
+    "show_placeholder": ("showPlaceholder", True),
+    "show_input_today": ("showInputToday", True),
     "week_start": ("weekStart", 0),
     "weekly_off": ("weeklyOff", [0, 6]),
     "show_neighbour_days": ("showNeighbourDays", True),
@@ -235,7 +238,12 @@ class NepaliDatePickerWidget(Input):
         input_shows, day_box_shows (str): 'one' calendar or 'both'.
         show_calendar_switch (bool): BS/AD switch in the picker. Default: False
         show_fiscal_quarter (bool): Weekday and fiscal quarter under the field.
-        show_hint (bool): An example date under an empty field. Default: True
+        show_placeholder (bool): An example date in an empty field that has no
+            placeholder of its own. Default: True
+        show_hint (bool): An example date under an empty field, when the
+            placeholder does not show one. Default: True
+        show_input_today (bool): "Today" in an empty field, beside the calendar
+            icon. Default: True
         week_start (int): First day of the week. Default: 0 (Sunday)
         weekly_off (list[int] | str): Days marked as weekly off. Default: [0, 6]
         show_neighbour_days (bool): Days of the months before and after.
@@ -376,8 +384,6 @@ class NepaliDatePickerWidget(Input):
             return []
 
         try:
-            import npdatetime
-
             today = npdatetime.NepaliDate.today()
             # Get holidays for a range of years around current
             holidays = []
@@ -400,8 +406,6 @@ class NepaliDatePickerWidget(Input):
             return {}
 
         try:
-            import npdatetime
-
             today = npdatetime.NepaliDate.today()
             names = {}
             for year in range(today.year - 1, today.year + 3):
@@ -460,6 +464,9 @@ class NepaliDatePickerWidget(Input):
         theme_options = _project_theme()
         if theme_options:
             picker_options["themeOptions"] = theme_options
+        corrected_years = npdatetime.calendar_changes()
+        if corrected_years:  # see calendar_data.py
+            picker_options["calendarData"] = corrected_years
         local_now = timezone.now().astimezone(ZoneInfo(self.timezone_name))
         picker_options["todayAD"] = local_now.strftime("%Y-%m-%d")
         if self.include_time:

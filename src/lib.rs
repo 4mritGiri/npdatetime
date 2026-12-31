@@ -26,6 +26,8 @@ pub mod astronomical;
 
 pub use core::date::NepaliDate;
 pub use core::error::{NpdatetimeError, Result};
+#[cfg(feature = "lookup-tables")]
+pub use lookup::{Calendar, calendar, reset_calendar, set_calendar};
 
 /// Prelude for common imports
 pub mod prelude {

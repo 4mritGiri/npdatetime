@@ -141,7 +141,9 @@ as `start to end` for a range). People read and type in a second input beside it
 | `inputShows`, `dayBoxShows` | `'one'` | `'both'` adds the other calendar's date |
 | `showCalendarSwitch` | `false` | BS/AD switch in the picker |
 | `showFiscalQuarter` | `true` | Weekday and fiscal quarter under the field |
-| `showHint` | `true` | An example date under an empty field |
+| `showPlaceholder` | `true` | An example date in an empty field that has no placeholder of its own |
+| `showInputToday` | `true` | "Today" in an empty field, beside the calendar icon. Hidden when today cannot be chosen |
+| `showHint` | `true` | An example date under an empty field, when the placeholder does not show one |
 | `weekStart` | `0` | First day of the week, 0 = Sunday |
 | `weeklyOff` | `[0, 6]` | Days marked as weekly off |
 | `showHolidays`, `holidayNames` | `true`, `{}` | Mark the dates in `holidayNames`, a map of date to name |
@@ -167,6 +169,7 @@ which one outright. Always check the same rules on the server.
 | `warnNonWorking` | `false` | Warn on a holiday or weekly off and offer the next working day |
 | `knownDate` | `false` | For a date of birth: shows the age, and asks when a year could be BS or AD |
 | `tenorDays`, `baseField` | `[]`, `null` | Buttons such as +90 days, counted from the field with that id or name |
+| `calendarData` | `null` | Corrected BS years or the address of a JSON document with them, for the whole page. See Your own calendar data |
 | `todayAD`, `timezone` | browser's date | Today, as `YYYY-MM-DD` in AD, or the time zone to take it from |
 
 #### Behaviour and look
@@ -242,6 +245,29 @@ const picker = NepaliDatePicker.instances.get(element);
 ```
 
 ## 🎨 Customization
+
+### Your own calendar data
+
+If somebody else keeps the BS calendar, a bank for example, give their month lengths:
+
+```javascript
+await NepaliDatePicker.useCalendar('/api/bs-calendar.json'); // or the data itself; null: the built-in calendar
+```
+
+```json
+{"2083": [31, 31, 32, 31, 31, 31, 30, 29, 30, 29, 30, 30]}
+```
+
+A list of `{"year": 2083, "months": [...]}` works too, and either form may be under
+the key `"years"` of a larger document. Years that are left out stay as they are.
+
+The data is checked first, and refused as a whole when a month does not have 29 to
+32 days, or when a year became longer or shorter and the years after it, in the same
+data, do not make up for it: every later date would silently move by a day.
+
+The Rust library (WASM) reads and checks the data; then every picker on the page uses
+it. The promise gives the years that differ, or is rejected with the reason. The
+picker uses the same data for all fields, so the server must use it too.
 
 ### Themes
 

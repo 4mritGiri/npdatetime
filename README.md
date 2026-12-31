@@ -44,6 +44,16 @@ fn main() -> Result<()> {
 }
 ```
 
+### Your Own Calendar Data
+
+```rust
+use npdatetime::{Calendar, set_calendar};
+
+// needs the `serde` feature; Calendar::with_years does not
+let calendar = Calendar::from_json(r#"{"2083": [31, 31, 32, 31, 31, 31, 30, 29, 30, 29, 30, 30]}"#)?;
+set_calendar(calendar); // every conversion of this process uses it
+```
+
 ### Astronomical Calculations
 
 Enable the `astronomical` feature to access high-precision tools:
@@ -73,9 +83,9 @@ NPDateTime achieves exceptional performance through compile-time CSV embedding:
 
 | Operation | Time | Notes |
 | :--- | :--- | :--- |
-| `days_in_month` | **9-12 ns** | Lookup table access |
-| Date creation | **12 ns** | Validates and constructs |
-| BS ↔ AD conversion | **6-8 µs** | Full date conversion |
+| `days_in_month` | **19-32 ns** | Lookup table access |
+| Date creation | **32 ns** | Validates and constructs |
+| BS ↔ AD conversion | **35-90 ns** | Full date conversion |
 | Format operations | **98-640 ns** | strftime-style formatting |
 
 *Benchmarks on Rust 1.92, release mode*

@@ -11,5 +11,12 @@ class NpdatetimeDjangoConfig(AppConfig):
     verbose_name = "Nepali DateTime for Django"
 
     def ready(self):
-        """Called when the app is ready"""
-        pass
+        from django.conf import settings
+        from django.core.signals import request_started
+
+        from . import calendar_data
+
+        request_started.connect(calendar_data.sync, dispatch_uid="npdt_calendar")
+        # A function may need the database, which is not to be used this early.
+        if not calendar_data._is_function(getattr(settings, "NPDT_CALENDAR", None)):
+            calendar_data.sync()

@@ -3,14 +3,20 @@
 import datetime
 import json
 import re
+import tempfile
 from html import unescape
+from pathlib import Path
+from unittest import mock
 
+import npdatetime
 from django import forms
+from django.core.cache import cache
 from django.core.exceptions import ImproperlyConfigured, ValidationError
 from django.template import Context, Template
 from django.test import SimpleTestCase, TestCase, override_settings
 from npdatetime import NepaliDate
 
+from npdt import calendar_data
 from npdt.forms import NepaliDateField, NepaliDateRangeField, NepaliDateTimeField
 from npdt.holidays import (
     CompositeHolidayProvider,
@@ -572,3 +578,93 @@ class TemplateTagTest(SimpleTestCase):
         self.assertNotIn("<script", html)
         self.assertIn('id="id_due"', html)
         self.assertTrue(picker_config(html)["disableWeekends"])
+
+
+class CalendarDataTest(SimpleTestCase):
+    """Years from NPDT_CALENDAR are used on the server and handed to the browser."""
+
+    USUAL = [31, 31, 32, 31, 31, 31, 30, 29, 30, 29, 30, 30]
+    CORRECTED = [31, 31, 32, 31, 31, 31, 30, 29, 29, 30, 30, 30]
+    YEARS = {"2083": CORRECTED}
+
+    def setUp(self):
+        self.addCleanup(self._reset)
+        self._reset()
+
+    def _reset(self):
+        cache.clear()
+        npdatetime.reset_calendar()
+        calendar_data._used = None
+        calendar_data._next_check = 0
+
+    def _sync(self, source):
+        calendar_data._next_check = 0
+        with override_settings(NPDT_CALENDAR=source):
+            calendar_data.sync()
+        return npdatetime.calendar_changes()
+
+    def _options(self):
+        context = NepaliDatePickerWidget(mode="BS").get_context("d", None, {})
+        return json.loads(context["widget"]["picker_options"])
+
+    def test_every_kind_of_source(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "calendar.json"
+            path.write_text(json.dumps({"years": self.YEARS}))
+            for source in (self.YEARS, json.dumps(self.YEARS), path, str(path), lambda: self.YEARS):
+                self._reset()
+                self.assertEqual(self._sync(source), {2083: self.CORRECTED}, source)
+
+    def test_browser_and_server_use_the_same_years(self):
+        self.assertNotIn("calendarData", self._options())
+        field = NepaliDateField(mode="BS")
+        field.clean("2083-09-30")
+        self._sync(self.YEARS)
+        self.assertEqual(self._options()["calendarData"], self.YEARS)
+        self.assertEqual(NepaliDate(2083, 10, 1).to_gregorian(), (2027, 1, 14))
+        with self.assertRaises(ValidationError):
+            field.clean("2083-09-30")
+        self.assertEqual(self._sync(None), {})
+        field.clean("2083-09-30")
+
+    def test_data_that_cannot_be_right_changes_nothing(self):
+        self._sync(self.YEARS)
+        longer = [32, *self.USUAL[1:]]
+        for bad in ({"2083": longer}, {"2083": [31]}, "{", "no.such.function", "/no/such/file.json"):
+            with self.assertLogs("npdt.calendar_data", "ERROR"):
+                self.assertEqual(self._sync(bad), {2083: self.CORRECTED})
+
+    def test_check_uses_nothing(self):
+        self.assertEqual(calendar_data.check(json.dumps(self.YEARS)), {2083: self.CORRECTED})
+        self.assertEqual(calendar_data.check(""), {})
+        for bad in ('{"2083": [31]}', "{"):
+            with self.assertRaises(ValueError):
+                calendar_data.check(bad)
+        self.assertEqual(npdatetime.calendar_changes(), {})
+
+    def test_address_is_asked_once_and_the_last_copy_survives(self):
+        url = "https://bank.example/calendar"
+        with mock.patch.object(calendar_data, "urlopen") as urlopen:
+            answer = urlopen.return_value.__enter__.return_value.read
+            answer.return_value = json.dumps(self.YEARS).encode()
+            for _ in range(2):
+                self.assertEqual(self._sync(url), {2083: self.CORRECTED})
+            self.assertEqual(urlopen.call_count, 1)
+            answer.return_value = b"<html>down</html>"
+            with override_settings(NPDT_CALENDAR_TTL=0):
+                with self.assertLogs("npdt.calendar_data", "ERROR"):
+                    self.assertEqual(self._sync(url), {2083: self.CORRECTED})
+                self._sync(url)  # left alone for a while
+            self.assertEqual(urlopen.call_count, 2)
+
+
+class EmptyFieldOptionsTest(SimpleTestCase):
+    def test_placeholder_and_today_can_be_turned_off(self):
+        def options(**kwargs):
+            context = NepaliDatePickerWidget(**kwargs).get_context("d", None, {})
+            return json.loads(context["widget"]["picker_options"])
+
+        self.assertNotIn("showInputToday", options())
+        self.assertIs(options(show_input_today=False)["showInputToday"], False)
+        with override_settings(NPDT_DEFAULTS={"show_placeholder": False}):
+            self.assertIs(options()["showPlaceholder"], False)

@@ -8,6 +8,8 @@ pub enum NpdatetimeError {
     OutOfRange(String),
     ParseError(String),
     CalculationError(String),
+    /// Calendar data given by the user that cannot be right
+    InvalidCalendar(String),
 }
 
 impl fmt::Display for NpdatetimeError {
@@ -17,6 +19,7 @@ impl fmt::Display for NpdatetimeError {
             NpdatetimeError::OutOfRange(msg) => write!(f, "Out of range: {}", msg),
             NpdatetimeError::ParseError(msg) => write!(f, "Parse error: {}", msg),
             NpdatetimeError::CalculationError(msg) => write!(f, "Calculation error: {}", msg),
+            NpdatetimeError::InvalidCalendar(msg) => write!(f, "Calendar data: {}", msg),
         }
     }
 }

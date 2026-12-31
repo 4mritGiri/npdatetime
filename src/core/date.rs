@@ -79,13 +79,6 @@ impl NepaliDate {
             )));
         }
 
-        // Access the lookup data.
-        // Note: For now, we'll keep the lookup logic here or in a dedicated lookup module.
-        // In the final lib.rs, we'll probably have a way to access BS_MONTH_DATA.
-        // For now, let's assume we'll use a trait or a global provided by lib.rs
-        // (but that creates circular dependencies).
-        // Let's keep it simple for now and move the data access to lib.rs or a dedicated lookup mod.
-
         #[cfg(feature = "lookup-tables")]
         if (1975..=2100).contains(&year) {
             return crate::lookup::get_days_in_month(year, month);
@@ -104,97 +97,93 @@ impl NepaliDate {
         )))
     }
 
+    /// Days from 1975-01-01 BS to the first day of a `year` that is not in the table
+    fn year_start(year: i32) -> Result<i64> {
+        let (mut from, mut days) = Self::table_end();
+        while from < year {
+            days += Self::year_days(from)?;
+            from += 1;
+        }
+        Ok(days)
+    }
+
+    /// The first year that is not in the table, and its start
+    fn table_end() -> (i32, i64) {
+        #[cfg(feature = "lookup-tables")]
+        {
+            let calendar = crate::lookup::calendar();
+            let year = calendar.years().1 + 1;
+            if let Some(start) = calendar.year_start(year) {
+                return (year, start);
+            }
+        }
+        (BS_EPOCH_YEAR, 0)
+    }
+
+    fn year_days(year: i32) -> Result<i64> {
+        (1..=12)
+            .map(|month| Self::days_in_month(year, month).map(i64::from))
+            .sum()
+    }
+
+    /// Days from 1975-01-01 BS to this date
+    fn days_since_epoch(&self) -> Result<i64> {
+        #[cfg(feature = "lookup-tables")]
+        if let Some(start) = crate::lookup::calendar().month_start(self.year, self.month) {
+            return Ok(start + i64::from(self.day) - 1);
+        }
+
+        let mut days = Self::year_start(self.year)?;
+        for month in 1..self.month {
+            days += i64::from(Self::days_in_month(self.year, month)?);
+        }
+        Ok(days + i64::from(self.day) - 1)
+    }
+
+    fn from_days_since_epoch(days: i64) -> Result<Self> {
+        #[cfg(feature = "lookup-tables")]
+        if let Some((year, month, day)) = crate::lookup::calendar().date_of(days) {
+            return Ok(NepaliDate { year, month, day });
+        }
+
+        let (mut year, start) = Self::table_end();
+        let mut left = days - start;
+        loop {
+            let year_days = Self::year_days(year)?;
+            if left < year_days {
+                break;
+            }
+            left -= year_days;
+            year += 1;
+        }
+        let mut month = 1u8;
+        loop {
+            let month_days = i64::from(Self::days_in_month(year, month)?);
+            if left < month_days {
+                break;
+            }
+            left -= month_days;
+            month += 1;
+        }
+        Self::new(year, month, (left + 1) as u8)
+    }
+
     /// Converts Nepali date to Gregorian date (year, month, day)
     pub fn to_gregorian(&self) -> Result<(i32, u8, u8)> {
-        let mut total_days = 0i64;
-
-        for y in BS_EPOCH_YEAR..self.year {
-            for m in 1..=12 {
-                total_days += Self::days_in_month(y, m)? as i64;
-            }
-        }
-
-        for m in 1..self.month {
-            total_days += Self::days_in_month(self.year, m)? as i64;
-        }
-
-        total_days += (self.day - 1) as i64;
-
-        let (mut year, mut month, mut day) = BS_EPOCH_AD;
-        let mut days_to_add = total_days;
-
-        while days_to_add > 0 {
-            let days_in_current_month = gregorian_days_in_month(year, month);
-            if days_to_add >= (days_in_current_month - day + 1) as i64 {
-                days_to_add -= (days_in_current_month - day + 1) as i64;
-                day = 1;
-                month += 1;
-                if month > 12 {
-                    month = 1;
-                    year += 1;
-                }
-            } else {
-                day += days_to_add as u8;
-                days_to_add = 0;
-            }
-        }
-
-        Ok((year, month, day))
+        Ok(days_to_gregorian(epoch_day() + self.days_since_epoch()?))
     }
 
     /// Creates a Nepali date from a Gregorian date
     pub fn from_gregorian(year: i32, month: u8, day: u8) -> Result<Self> {
-        let total_days = gregorian_days_since_epoch(year, month, day, BS_EPOCH_AD)?;
-
-        let mut remaining_days = total_days;
-        let mut bs_year = BS_EPOCH_YEAR;
-        let mut bs_month = 1u8;
-
-        loop {
-            let mut year_days = 0;
-            for m in 1..=12 {
-                year_days += Self::days_in_month(bs_year, m)? as i64;
-            }
-
-            if remaining_days >= year_days {
-                remaining_days -= year_days;
-                bs_year += 1;
-            } else {
-                break;
-            }
-        }
-
-        while bs_month <= 12 {
-            let month_days = Self::days_in_month(bs_year, bs_month)? as i64;
-            if remaining_days >= month_days {
-                remaining_days -= month_days;
-                bs_month += 1;
-            } else {
-                break;
-            }
-        }
-
-        let bs_day = (remaining_days + 1) as u8;
-        Self::new(bs_year, bs_month, bs_day)
+        Self::from_days_since_epoch(gregorian_days_since_epoch(year, month, day, BS_EPOCH_AD)?)
     }
 
     /// Returns the ordinal representation of the date (days since 1975-01-01 BS)
     /// 1975-01-01 BS is ordinal 1.
+    ///
+    /// Returns 0 for a date built by hand that is outside the supported years.
     pub fn to_ordinal(&self) -> i32 {
-        let mut total_days = 0;
-
-        for y in BS_EPOCH_YEAR..self.year {
-            for m in 1..=12 {
-                total_days += Self::days_in_month(y, m).unwrap_or(30) as i32;
-            }
-        }
-
-        for m in 1..self.month {
-            total_days += Self::days_in_month(self.year, m).unwrap_or(30) as i32;
-        }
-
-        total_days += self.day as i32;
-        total_days
+        self.days_since_epoch().map_or(0, |days| days as i32 + 1)
     }
 
     /// Creates a NepaliDate from an ordinal (days since 1975-01-01 BS)
@@ -204,37 +193,7 @@ impl NepaliDate {
                 "Ordinal must be at least 1".to_string(),
             ));
         }
-
-        let mut remaining_days = (ordinal - 1) as i64;
-        let mut bs_year = BS_EPOCH_YEAR;
-        let mut bs_month = 1u8;
-
-        loop {
-            let mut year_days = 0;
-            for m in 1..=12 {
-                year_days += Self::days_in_month(bs_year, m)? as i64;
-            }
-
-            if remaining_days >= year_days {
-                remaining_days -= year_days;
-                bs_year += 1;
-            } else {
-                break;
-            }
-        }
-
-        while bs_month <= 12 {
-            let month_days = Self::days_in_month(bs_year, bs_month)? as i64;
-            if remaining_days >= month_days {
-                remaining_days -= month_days;
-                bs_month += 1;
-            } else {
-                break;
-            }
-        }
-
-        let bs_day = (remaining_days + 1) as u8;
-        Self::new(bs_year, bs_month, bs_day)
+        Self::from_days_since_epoch(i64::from(ordinal) - 1)
     }
 
     /// Returns today's date in Nepali calendar
@@ -289,10 +248,13 @@ impl NepaliDate {
 
     /// Adds days to the date
     pub fn add_days(&self, days: i32) -> Result<Self> {
-        let (g_year, g_month, g_day) = self.to_gregorian()?;
-        let total_days = gregorian_to_days(g_year, g_month, g_day) + days as i64;
-        let (new_year, new_month, new_day) = days_to_gregorian(total_days);
-        Self::from_gregorian(new_year, new_month, new_day)
+        let total_days = self.days_since_epoch()? + i64::from(days);
+        if total_days < 0 {
+            return Err(NpdatetimeError::OutOfRange(
+                "Date is before the BS epoch".to_string(),
+            ));
+        }
+        Self::from_days_since_epoch(total_days)
     }
 }
 
@@ -337,62 +299,42 @@ pub fn gregorian_days_since_epoch(
         ));
     }
 
-    let mut total_days = 0i64;
-
-    for y in ey..year {
-        total_days += if is_gregorian_leap_year(y) { 366 } else { 365 };
-    }
-
-    for m in 1..em {
-        total_days -= gregorian_days_in_month(ey, m) as i64;
-    }
-    total_days -= (ed - 1) as i64;
-
-    for m in 1..month {
-        total_days += gregorian_days_in_month(year, m) as i64;
-    }
-    total_days += (day - 1) as i64;
-
-    Ok(total_days)
+    Ok(gregorian_to_days(year, month, day) - gregorian_to_days(ey, em, ed))
 }
 
+/// Number of the first day of the BS calendar table, counted as in `gregorian_to_days`
+fn epoch_day() -> i64 {
+    gregorian_to_days(BS_EPOCH_AD.0, BS_EPOCH_AD.1, BS_EPOCH_AD.2)
+}
+
+/// Number of a Gregorian day; 0001-01-01 is day 1
 pub fn gregorian_to_days(year: i32, month: u8, day: u8) -> i64 {
-    let mut days = 0i64;
-    for y in 1..year {
-        days += if is_gregorian_leap_year(y) { 366 } else { 365 };
-    }
+    let years = i64::from(year) - 1;
+    let mut days =
+        years * 365 + years.div_euclid(4) - years.div_euclid(100) + years.div_euclid(400);
     for m in 1..month {
-        days += gregorian_days_in_month(year, m) as i64;
+        days += i64::from(gregorian_days_in_month(year, m));
     }
-    days + day as i64
+    days + i64::from(day)
 }
 
-pub fn days_to_gregorian(mut days: i64) -> (i32, u8, u8) {
-    let mut year = 1i32;
-    loop {
-        let year_days = if is_gregorian_leap_year(year) {
-            366
-        } else {
-            365
-        };
-        if days > year_days {
-            days -= year_days;
-            year += 1;
-        } else {
-            break;
-        }
+/// The Gregorian day with a number from `gregorian_to_days`
+pub fn days_to_gregorian(days: i64) -> (i32, u8, u8) {
+    // 400 years have 146097 days. The guess is never too late and at most a year early.
+    let mut year = ((days - 1) * 400).div_euclid(146_097) as i32;
+    while gregorian_to_days(year + 1, 1, 1) <= days {
+        year += 1;
     }
+    let mut left = days - gregorian_to_days(year, 1, 1) + 1;
     let mut month = 1u8;
-    while month <= 12 {
-        let month_days = gregorian_days_in_month(year, month) as i64;
-        if days > month_days {
-            days -= month_days;
-            month += 1;
-        } else {
-            break;
+    loop {
+        let month_days = i64::from(gregorian_days_in_month(year, month));
+        if left <= month_days {
+            return (year, month, left as u8);
         }
+        left -= month_days;
+        month += 1;
     }
-    (year, month, days as u8)
 }
 
 pub fn unix_epoch_to_gregorian(days_since_epoch: u64) -> (i32, u8, u8) {
@@ -435,6 +377,38 @@ mod tests {
         assert_eq!(bs_date.year, 2000);
         assert_eq!(bs_date.month, 1);
         assert_eq!(bs_date.day, 1);
+    }
+
+    #[test]
+    fn test_gregorian_day_numbers() {
+        assert_eq!(gregorian_to_days(1, 1, 1), 1);
+        assert_eq!(gregorian_to_days(1970, 1, 1), 719_163);
+        let mut date = (1, 1, 1);
+        for days in 1..=900_000 {
+            assert_eq!(days_to_gregorian(days), date);
+            assert_eq!(gregorian_to_days(date.0, date.1, date.2), days);
+            date.2 += 1;
+            if date.2 > gregorian_days_in_month(date.0, date.1) {
+                date = if date.1 == 12 {
+                    (date.0 + 1, 1, 1)
+                } else {
+                    (date.0, date.1 + 1, 1)
+                };
+            }
+        }
+    }
+
+    #[cfg(feature = "lookup-tables")]
+    #[test]
+    fn test_every_day_converts_there_and_back() {
+        let mut date = NepaliDate::new(1975, 1, 1).unwrap();
+        for days in 0..45_000 {
+            let (y, m, d) = date.to_gregorian().unwrap();
+            assert_eq!(gregorian_to_days(y, m, d), epoch_day() + days);
+            assert_eq!(NepaliDate::from_gregorian(y, m, d).unwrap(), date);
+            assert_eq!(NepaliDate::from_ordinal(date.to_ordinal()).unwrap(), date);
+            date = date.add_days(1).unwrap();
+        }
     }
 
     #[cfg(any(feature = "lookup-tables", feature = "astronomical"))]

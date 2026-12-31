@@ -17,7 +17,7 @@ const FIRST_BS_YEAR = 1975;
 
 // Month lengths for BS 1975 to 2100, from data/calendar_bs.csv.
 // One group per year, one digit per month: 9 = 29, 0 = 30, 1 = 31, 2 = 32 days.
-const BS_MONTHS = (
+const BUILT_IN_MONTHS = (
   "112210090900 121210009901 021210009091 112111090900 112210090900 121210009901 111211900900 112111090900 " +
   "112210090900 121210009901 111211900900 112111090900 121210090900 121210009901 111211900900 112111090900 " +
   "121210009900 121210009091 112111090900 112111090900 121210009900 121210009091 112111090900 112111090900 " +
@@ -38,18 +38,47 @@ const BS_MONTHS = (
   .split(" ")
   .map((year) => [...year].map((code) => ({ 9: 29, 0: 30, 1: 31, 2: 32 })[code]));
 
-const LAST_BS_YEAR = FIRST_BS_YEAR + BS_MONTHS.length - 1;
+const LAST_BS_YEAR = FIRST_BS_YEAR + BUILT_IN_MONTHS.length - 1;
 
 const adSerial = (y, m, d) => Math.round(Date.UTC(y, m - 1, d) / DAY_MS);
 
-// Serial of 1 Baisakh for every BS year, plus the day after the last one.
-const BS_YEAR_START = [adSerial(1918, 4, 13)];
-BS_MONTHS.forEach((months, i) =>
-  BS_YEAR_START.push(BS_YEAR_START[i] + months.reduce((a, b) => a + b, 0)),
-);
+/** Serial of 1 Baisakh for every BS year, plus the day after the last one. */
+function yearStarts(table) {
+  const starts = [adSerial(1918, 4, 13)];
+  table.forEach((months, i) => starts.push(starts[i] + months.reduce((a, b) => a + b, 0)));
+  return starts;
+}
+
+// The calendar in use. useYears() puts corrected years over the built-in ones.
+let BS_MONTHS = BUILT_IN_MONTHS;
+let BS_YEAR_START = yearStarts(BS_MONTHS);
 
 const FIRST = BS_YEAR_START[0];
 const LAST = BS_YEAR_START[BS_MONTHS.length] - 1;
+
+/**
+ * Use {year: [12 month lengths]} over the built-in calendar, or throw and change
+ * nothing. Same rules as Calendar::with_years in the Rust library: days gained or
+ * lost must be made up for within the years given, or every later date would move.
+ */
+function useYears(years) {
+  const table = [...BUILT_IN_MONTHS];
+  for (const [year, months] of Object.entries(years)) {
+    const fits = Array.isArray(months) && months.length === 12 && months.every((d) => [29, 30, 31, 32].includes(d));
+    if (!fits || !table[year - FIRST_BS_YEAR]) {
+      throw new Error(`Calendar data: ${year} must be a year from ${FIRST_BS_YEAR} to ${LAST_BS_YEAR} with 12 months of 29 to 32 days`);
+    }
+    table[year - FIRST_BS_YEAR] = months;
+  }
+  const starts = yearStarts(table);
+  const usual = yearStarts(BUILT_IN_MONTHS);
+  const moved = starts.findIndex((start, i) => start !== usual[i] && !(i + FIRST_BS_YEAR in years));
+  if (moved !== -1) {
+    throw new Error(`Calendar data: dates from ${moved + FIRST_BS_YEAR} on would move; correct ${moved + FIRST_BS_YEAR} in the same data`);
+  }
+  BS_MONTHS = table;
+  BS_YEAR_START = starts;
+}
 
 const CALENDARS = {
   BS: {
@@ -556,6 +585,8 @@ const DEFAULTS = {
   format: "long",
   showFiscalQuarter: true,
   showHint: true,
+  showPlaceholder: true, // an example in an empty field that has no placeholder of its own
+  showInputToday: true, // "Today" in an empty field, beside the calendar icon
   weekStart: 0,
   weeklyOff: [0, 6],
   showHolidays: true,
@@ -583,6 +614,7 @@ const DEFAULTS = {
   position: "auto",
   density: "comfortable",
   themeOptions: {}, // brandColor, holidayColor, corners, selectedDay, monthYearStyle, shadow
+  calendarData: null, // corrected BS years, or the address of a JSON file with them; for the whole page
   todayAD: null,
   timezone: null,
   onChange: null,
@@ -642,6 +674,7 @@ export class NepaliDatePicker {
     this.input = input;
     this.id = `npd-${Math.random().toString(36).slice(2, 11)}`;
     this._abort = new AbortController();
+    if (options.calendarData) NepaliDatePicker._useCalendarOption(options.calendarData);
     this._configure(options);
     this._build();
     this._bind();
@@ -651,6 +684,7 @@ export class NepaliDatePicker {
 
   _configure(options) {
     const input = this.input;
+    this._options = options;
     const o = (this.options = { ...DEFAULTS, ...options });
     // A browser date input holds an AD date, whatever its name says.
     const native = input.type === "date" || input.dataset.npdateType === "date";
@@ -760,6 +794,7 @@ export class NepaliDatePicker {
       <div class="npd-wrap"><div class="npd-box${this.isRange ? " pair" : ""}">
         <button type="button" class="npd-cal"></button>${field(0)}
         ${this.isRange ? `<span class="npd-to" aria-hidden="true">–</span>${field(1)}` : ""}
+        <button type="button" class="npd-now" tabindex="-1" hidden>${L("Today", "आज")}</button>
         <button type="button" class="npd-open" aria-haspopup="dialog" aria-expanded="false"
           aria-label="${L("Choose from calendar", "पात्रोबाट छान्नुहोस्")}: ${label}">${ICONS.calendar}</button>
       </div></div>
@@ -774,6 +809,7 @@ export class NepaliDatePicker {
     this.echo = root.querySelector(".npd-echo");
     this.openButton = root.querySelector(".npd-open");
     this.calendarButton = root.querySelector(".npd-cal");
+    this.todayButton = root.querySelector(".npd-now");
     this.fields = [...root.querySelectorAll(".npd-text")];
 
     this.sources.forEach((source, k) => {
@@ -783,7 +819,6 @@ export class NepaliDatePicker {
       source.setAttribute("aria-hidden", "true");
       source.setAttribute("data-npd-id", id);
       const visible = this.fields[k];
-      if (source.placeholder) visible.placeholder = source.placeholder;
       const help = source.getAttribute("aria-describedby");
       if (help) visible.setAttribute("aria-describedby", `${visible.getAttribute("aria-describedby")} ${help}`);
       // Code that sets input.value keeps working: the field follows.
@@ -819,6 +854,10 @@ export class NepaliDatePicker {
     on(this.calendarButton, "click", () => {
       this.typing = other(this.typing);
       this._refresh();
+    });
+    on(this.todayButton, "click", () => {
+      this._accept(this.today, 0);
+      this.fields[0].focus();
     });
     this.fields.forEach((field, k) => {
       on(field, "change", () => this._typed(k));
@@ -885,6 +924,7 @@ export class NepaliDatePicker {
     const locked = this.input.disabled || this.input.readOnly;
     this.openButton.disabled = locked;
     this.root.classList.toggle("npd-locked", locked);
+    this._drawToday();
     if (locked) this.close();
   }
 
@@ -1210,8 +1250,36 @@ export class NepaliDatePicker {
       const s = this._valueAt(k);
       el.textContent = both && !this.error && s !== null ? `${this.text.show(s, other(c))} ${other(c)}` : "";
     });
+    this._drawEmpty();
     this._drawEcho();
     if (this.isOpen) this.render();
+  }
+
+  /** What an empty field shows: a placeholder, and Today at the end of the box. */
+  _drawEmpty() {
+    const { L, show } = this.text;
+    const example = show(this.today, this.typing);
+    this.fields.forEach((field, k) => {
+      const own = this.sources[k]?.placeholder;
+      // Two fields share one box, so they say which is which.
+      const usual = this.isRange
+        ? [L("Start date", "सुरु मिति"), L("End date", "अन्तिम मिति")][k]
+        : L(`e.g. ${example}`, `जस्तै ${example}`);
+      field.placeholder = own || (this.options.showPlaceholder ? usual : "");
+    });
+    this._drawToday();
+  }
+
+  _drawToday() {
+    const o = this.options;
+    this.todayButton.hidden =
+      !o.showInputToday ||
+      this.isRange ||
+      o.knownDate ||
+      this.value !== null ||
+      this.input.disabled ||
+      this.input.readOnly ||
+      this.isDateDisabled(this.today);
   }
 
   /** The line under the field: an error, a warning, or what was understood. */
@@ -1228,7 +1296,9 @@ export class NepaliDatePicker {
     }
     if (this.value === null) {
       const example = show(this.today, this.typing);
-      echo.textContent = o.showHint ? L(`For example ${example}`, `उदाहरण: ${example}`) : "";
+      // The placeholder says the same.
+      const said = o.showPlaceholder && !this.isRange && !this.input.placeholder;
+      echo.textContent = o.showHint && !said ? L(`For example ${example}`, `उदाहरण: ${example}`) : "";
       return;
     }
     if (this.isRange) {
@@ -1759,6 +1829,15 @@ export class NepaliDatePicker {
     tip.style.top = `${(top < 4 ? cell.bottom - panel.top + 3 : top) + this.picker.scrollTop}px`;
   }
 
+  static _loadWasm() {
+    this._wasmLoading ??= import("./pkg/npdatetime_wasm.js").then(async (module) => {
+      await module.default();
+      this._wasm = module;
+      return module;
+    });
+    return this._wasmLoading;
+  }
+
   /** Lunar day from the WASM library, which is loaded only when it is needed. */
   static _tithi(serial, whenReady) {
     if (this._wasm) {
@@ -1767,11 +1846,7 @@ export class NepaliDatePicker {
       date.free();
       return tithi;
     }
-    this._wasmLoading ??= import("./pkg/npdatetime_wasm.js").then(async (module) => {
-      await module.default();
-      this._wasm = module;
-    });
-    this._wasmLoading.then(whenReady, (error) => console.warn("NepaliDatePicker: tithi is not available.", error));
+    this._loadWasm().then(whenReady, (error) => console.warn("NepaliDatePicker: tithi is not available.", error));
     return null;
   }
 
@@ -2095,6 +2170,75 @@ export class NepaliDatePicker {
   }
 
   /**
+   * Correct the BS calendar of every picker on the page.
+   *
+   * `source` is the address of a JSON document, or its content:
+   *   {"2083": [31, 31, 32, ...]}, [{"year": 2083, "months": [31, 31, 32, ...]}],
+   *   or either of them under the key "years". Null is the built-in calendar.
+   * The Rust library (WASM) reads and checks it. Resolves to the years that
+   * differ from the built-in calendar; rejects, and changes nothing, when the
+   * data cannot be right.
+   */
+  static async useCalendar(source) {
+    const turn = (this._calendarTurn = (this._calendarTurn || 0) + 1);
+    let data = source ?? {};
+    if (typeof data === "string") {
+      const response = await fetch(data, { headers: { Accept: "application/json" } });
+      if (!response.ok) throw new Error(`Calendar data: ${data} answered ${response.status}`);
+      data = await response.json();
+    }
+    const wasm = await this._loadWasm().catch((error) => {
+      // Blocked by the page's security policy, for example: the picker checks simple data itself.
+      console.warn("NepaliDatePicker: the WASM library is not available.", error);
+    });
+    if (turn !== this._calendarTurn) return this.calendarYears; // a later call was made meanwhile
+    let years = data.years ?? data;
+    if (wasm?.setCalendar) {
+      try {
+        years = JSON.parse(wasm.setCalendar(JSON.stringify(data)));
+      } catch (error) {
+        throw error instanceof Error ? error : new Error(String(error));
+      }
+    } else if (Array.isArray(years)) {
+      years = Object.fromEntries(years.map((row) => [row.year, row.months]));
+    }
+    this._setYears(years);
+    return this.calendarYears;
+  }
+
+  /** Years that were put over the built-in calendar: {year: [12 month lengths]}. */
+  static calendarYears = {};
+
+  static _setYears(years) {
+    if (JSON.stringify(years) === JSON.stringify(this.calendarYears)) return;
+    useYears(years);
+    this.calendarYears = years;
+    // Limits, holidays and values were read with the old calendar.
+    for (const picker of this.instances.values()) {
+      picker.close();
+      picker._configure(picker._options);
+      picker._read();
+    }
+  }
+
+  /** The calendarData option: an address is loaded once, years from the server are used at once. */
+  static _useCalendarOption(data) {
+    const key = JSON.stringify(data);
+    if (this._calendarOption === key) return;
+    this._calendarOption = key;
+    const failed = (error) => console.error("NepaliDatePicker: the built-in calendar stays in use.", error);
+    if (typeof data === "string" || Array.isArray(data) || data.years) {
+      this.useCalendar(data).catch(failed);
+      return;
+    }
+    try {
+      this._setYears(data);
+    } catch (error) {
+      failed(error);
+    }
+  }
+
+  /**
    * Give the browser's own date inputs this picker, now and when the page adds
    * more. They still submit an AD date as YYYY-MM-DD, and min and max still count.
    * `selector` may add inputs that hold the same text, such as "input.vDateField".
@@ -2127,7 +2271,7 @@ export class NepaliDatePicker {
   }
 }
 
-export { CALENDARS, FIRST, LAST, contrast, exact, fiscalQuarter, fiscalYear, iso, nearSerial, toSerial };
+export { CALENDARS, FIRST, LAST, contrast, exact, fiscalQuarter, fiscalYear, iso, nearSerial, toSerial, useYears };
 
 if (typeof document !== "undefined") {
   window.NepaliDatePicker ??= NepaliDatePicker;
