@@ -1,2 +1,2 @@
-window.ALL_CRATES = ["npdatetime"];
-//{"start":21,"fragment_lengths":[12]}
+window.ALL_CRATES = [{"c":"npdatetime"}];
+//{"start":21,"fragment_lengths":[18]}

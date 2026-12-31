@@ -1054,16 +1054,7 @@
 </code></pre></div>
 <hr />
 <h3 id="srclibrs-main-entry-point"><code>src/lib.rs</code> (Main Entry Point)<a class="headerlink" href="#srclibrs-main-entry-point" title="Permanent link">&para;</a></h3>
-<p><code>rust
-//! NPDateTime - High-performance Nepali (Bikram Sambat) datetime library
-//! 
-//! This library provides two approaches:
-//! 1. **Lookup Tables** (default): Fast, accurate, works offline
-//! 2. **Astronomical Calculations** (optional): Future-proof, educational
-//! 
-//! # Quick Start
-//! 
-//!</code>rust
+<p><code>rust //! NPDateTime - High-performance Nepali (Bikram Sambat) datetime library //! //! This library provides two approaches: //! 1. **Lookup Tables** (default): Fast, accurate, works offline //! 2. **Astronomical Calculations** (optional): Future-proof, educational //! //! # Quick Start //! //!</code>rust
 //! use npdatetime::NepaliDate;
 //! 
 //! // Create a date
@@ -1096,18 +1087,18 @@ pub const VERSION: &amp;str = env!("CARGO_PKG_VERSION");</p>
 pub mod prelude {
     pub use crate::core::{NepaliDate, NepaliDateTime};
     pub use crate::core::NpdatetimeError;</p>
-<div class="highlight"><pre><span></span><code>#[cfg(feature = "lookup-tables")]
-pub use crate::lookup::BsCalendar;
-
-#[cfg(feature = "astronomical")]
-pub use crate::astronomical::{SolarCalculator, LunarCalculator};
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>#[cfg(feature = "lookup-tables")]
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>pub use crate::lookup::BsCalendar;
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>#[cfg(feature = "astronomical")]
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>pub use crate::astronomical::{SolarCalculator, LunarCalculator};
 </code></pre></div>
 <p>}</p>
 <h1 id="cfgtest">[cfg(test)]<a class="headerlink" href="#cfgtest" title="Permanent link">&para;</a></h1>
 <p>mod tests {
     use super::*;</p>
-<div class="highlight"><pre><span></span><code>#[test]
-fn test_version()
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>#[test]
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>fn test_version()
 </code></pre></div>
 
 
