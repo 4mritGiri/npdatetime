@@ -6,6 +6,7 @@ Nepal public holiday support and a base class for custom providers.
 """
 
 from abc import ABC, abstractmethod
+from datetime import date, datetime, time, timedelta
 from functools import lru_cache
 
 
@@ -96,11 +97,22 @@ class HolidayDate:
 
 
 class NepalPublicHolidays(HolidayProvider):
-    """Built-in Nepal public holiday provider using astronomical Tithi calculations from npdatetime.
+    """Nepal's public holidays: fixed dates plus the festivals of the lunar calendar.
 
-    Covers major Nepal public holidays dynamically based on astronomical Tithis
-    and Bikram Sambat solar transits.
+    A festival belongs to a lunar month, not to a BS month, so it moves by up to
+    a month from year to year. Its lunar month is the one, from new moon to new
+    moon, that holds the morning of the 1st of a given BS month; that rule also
+    passes over leap months. The festival is the day on which its tithi prevails
+    at a set hour.
+
+    The government's calendar committee has the last word, and when a tithi
+    changes close to that hour it may choose the neighbouring day. The years
+    2075-2083 were compared with published calendars and the days that differ are
+    in ``PUBLISHED``. Treat later years as a forecast until they are announced.
     """
+
+    # The BS years the calendar has data for.
+    YEARS = range(1975, 2101)
 
     # Fixed solar BS-date holidays (month, day) -> (name_en, name_np)
     FIXED_HOLIDAYS = {
@@ -114,17 +126,55 @@ class NepalPublicHolidays(HolidayProvider):
         (5, 1): ("Labour Day", "श्रम दिवस"),
     }
 
+    # (BS month that begins in the lunar month, tithi, hour, name, Nepali name).
+    # Tithi 1-15 are Shukla 1 to Purnima, 16-30 are Krishna 1 to Aunsi. Hour 6 is
+    # sunrise and 24 the midnight that ends the day. Month 13 is the next Baisakh.
+    FESTIVALS = (
+        (2, 15, 6, "Buddha Jayanti", "बुद्ध जयन्ती"),
+        (5, 15, 6, "Janai Purnima", "जनै पूर्णिमा"),
+        (5, 16, 8, "Gai Jatra", "गाई जात्रा"),
+        (5, 23, 18, "Krishna Janmashtami", "कृष्ण जन्माष्टमी"),
+        (5, 30, 6, "Kushe Aushi (Father's Day)", "कुशे औंशी (बुबाको मुख हेर्ने दिन)"),
+        (6, 3, 4, "Haritalika Teej", "हरितालिका तीज"),
+        (6, 5, 14, "Rishi Panchami", "ऋषि पञ्चमी"),
+        (6, 14, 6, "Indra Jatra", "इन्द्र जात्रा"),
+        (7, 1, 6, "Dashain (Ghatasthapana)", "दशैं (घटस्थापना)"),
+        (7, 7, 6, "Phulpati", "फूलपाती"),
+        (7, 8, 6, "Maha Ashtami", "महाष्टमी"),
+        (7, 9, 6, "Maha Nawami", "महानवमी"),
+        (7, 10, 11, "Vijaya Dashami", "विजया दशमी"),
+        (7, 15, 22, "Kojagrat Purnima", "कोजाग्रत पूर्णिमा"),
+        (7, 30, 18, "Tihar (Laxmi Puja)", "तिहार (लक्ष्मी पूजा)"),
+        (8, 1, 12, "Tihar (Mha Puja)", "तिहार (म्ह पूजा)"),
+        (8, 2, 9, "Tihar (Bhai Tika)", "तिहार (भाई टीका)"),
+        (8, 6, 6, "Chhath", "छठ"),
+        (11, 5, 6, "Shree Panchami", "श्रीपञ्चमी (सरस्वती पूजा)"),
+        (11, 29, 24, "Shivaratri", "शिवरात्रि"),
+        (12, 15, 18, "Fagu Purnima (Holi)", "फागु पूर्णिमा (होली)"),
+        (13, 8, 6, "Chaitra Dashain", "चैत्र दशैं"),
+        (13, 9, 6, "Ram Nawami", "राम नवमी"),
+    )
+
+    # (BS year, name) -> AD date, where the published day is not the calculated one.
+    PUBLISHED = {
+        (2075, "Krishna Janmashtami"): date(2018, 9, 2),
+        (2075, "Ram Nawami"): date(2019, 4, 13),
+        (2076, "Indra Jatra"): date(2019, 9, 13),
+        (2077, "Vijaya Dashami"): date(2020, 10, 26),
+        (2081, "Maha Nawami"): date(2024, 10, 11),
+        (2083, "Maha Ashtami"): date(2026, 10, 18),
+    }
+
     def get_holidays(self, year, month=None):
-        """Return Nepal public holidays for the given BS year calculated dynamically via astronomical Tithis using npdatetime.
+        """Return Nepal's public holidays for a BS year.
 
         Args:
             year (int): BS year.
             month (int, optional): BS month (1-12).
 
         Returns:
-            list[HolidayDate]: List of holidays.
+            list[HolidayDate]: List of holidays, in date order.
         """
-        # The tithi of every day is worked out, so each month is computed once.
         months = [month] if month is not None else range(1, 13)
         return [HolidayDate(*entry) for m in months for entry in self._month(year, m)]
 
@@ -134,101 +184,91 @@ class NepalPublicHolidays(HolidayProvider):
         """(date, name, Nepali name, type) of every holiday in one BS month."""
         from npdatetime import NepaliDate
 
-        holidays = []
-
-        m = month
-        try:
-            start_bs = NepaliDate(year, m, 1)
-        except Exception:
+        if year not in cls.YEARS or not 1 <= month <= 12:
             return ()
 
-        curr_bs = start_bs
-        while curr_bs.month == m:
-            d = curr_bs.day
-            date_str = f"{year}-{m:02d}-{d:02d}"
+        # Chaitra's festivals can fall in the first weeks of the next BS year.
+        festivals = {}
+        for festival_day, *names in cls._festivals(year - 1) + cls._festivals(year):
+            festivals.setdefault(festival_day, []).append(names)
 
-            if (m, d) in cls.FIXED_HOLIDAYS:
-                name_en, name_np = cls.FIXED_HOLIDAYS[(m, d)]
-                holidays.append((date_str, name_en, name_np, "public"))
-
-            _, ad_month, ad_day = curr_bs.to_gregorian()
-            if (ad_month, ad_day) in cls.FIXED_AD_HOLIDAYS:
-                holidays.append((date_str, *cls.FIXED_AD_HOLIDAYS[(ad_month, ad_day)], "public"))
-
-            # Use npdatetime library directly for astronomical Tithi details
-            details = curr_bs.tithi_details()
-            tithi_num = details["index"]
-            is_shukla = details["paksha"] == "Shukla"
-            shukla_day = tithi_num if is_shukla else 0
-            krishna_day = (tithi_num - 15) if not is_shukla else 0
-
-            tithi_evts = []
-            if m == 1 and shukla_day == 15:
-                tithi_evts.append(("Buddha Jayanti", "बुद्ध जयन्ती"))
-
-            if m in (4, 5):
-                if shukla_day == 15:
-                    tithi_evts.append(("Janai Purnima", "जनै पूर्णिमा"))
-                elif krishna_day == 1:
-                    tithi_evts.append(("Gai Jatra", "गाई जात्रा"))
-
-            if m == 5:
-                if shukla_day == 3:
-                    tithi_evts.append(("Haritalika Teej", "हरितालिका तीज"))
-                elif shukla_day == 5:
-                    tithi_evts.append(("Rishi Panchami", "ऋषि पञ्चमी"))
-                elif krishna_day == 8:
-                    tithi_evts.append(("Krishna Janmashtami", "कृष्ण जन्माष्टमी"))
-                elif krishna_day == 15:
-                    tithi_evts.append(("Kushe Aushi (Father's Day)", "कुशे औंशी (बुबाको मुख हेर्ने दिन)"))
-                elif shukla_day == 14:
-                    tithi_evts.append(("Indra Jatra", "इन्द्र जात्रा"))
-
-            if (m == 6 and shukla_day > 0) or (m == 7 and shukla_day > 0 and d < 15):
-                if shukla_day == 1:
-                    tithi_evts.append(("Dashain (Ghatasthapana)", "दशैं (घटस्थापना)"))
-                elif shukla_day == 7:
-                    tithi_evts.append(("Phulpati", "फूलपाती"))
-                elif shukla_day == 8:
-                    tithi_evts.append(("Maha Ashtami", "महाष्टमी"))
-                elif shukla_day == 9:
-                    tithi_evts.append(("Maha Nawami", "महानवमी"))
-                elif shukla_day == 10:
-                    tithi_evts.append(("Vijaya Dashami", "विजया दशमी"))
-                elif shukla_day == 15:
-                    tithi_evts.append(("Kojagrat Purnima", "कोजाग्रत पूर्णिमा"))
-
-            if m == 7:
-                if krishna_day == 15:
-                    tithi_evts.append(("Tihar (Laxmi Puja)", "तिहार (लक्ष्मी पूजा)"))
-                elif shukla_day == 1:
-                    tithi_evts.append(("Tihar (Mha Puja)", "तिहार (म्ह पूजा)"))
-                elif shukla_day == 2:
-                    tithi_evts.append(("Tihar (Bhai Tika)", "तिहार (भाई टीका)"))
-                elif shukla_day == 6:
-                    tithi_evts.append(("Chhath", "छठ"))
-
-            if m == 10 and shukla_day == 5:
-                tithi_evts.append(("Shree Panchami", "श्रीपञ्चमी (सरस्वती पूजा)"))
-
-            if m == 11:
-                if krishna_day == 14:
-                    tithi_evts.append(("Shivaratri", "शिवरात्रि"))
-                elif shukla_day == 15:
-                    tithi_evts.append(("Fagu Purnima (Holi)", "फागु पूर्णिमा (होली)"))
-
-            if m == 12:
-                if shukla_day == 8:
-                    tithi_evts.append(("Chaitra Dashain", "चैत्र दशैं"))
-                elif shukla_day == 9:
-                    tithi_evts.append(("Ram Nawami", "राम नवमी"))
-
-            for name_en, name_np in tithi_evts:
-                holidays.append((date_str, name_en, name_np, "public"))
-
-            curr_bs = curr_bs.add_days(1)
-
+        holidays = []
+        day = NepaliDate(year, month, 1)
+        while day.month == month:
+            ad = date(*day.to_gregorian())
+            names = [
+                cls.FIXED_HOLIDAYS.get((month, day.day)),
+                cls.FIXED_AD_HOLIDAYS.get((ad.month, ad.day)),
+                *festivals.get(ad, ()),
+            ]
+            date_str = f"{year}-{month:02d}-{day.day:02d}"
+            holidays.extend((date_str, *name, "public") for name in names if name)
+            day = day.add_days(1)
         return tuple(holidays)
+
+    @classmethod
+    @lru_cache(maxsize=64)
+    def _festivals(cls, year):
+        """(AD date, name, Nepali name) of the festivals of one BS year."""
+        from npdatetime import NepaliDate
+
+        if year not in cls.YEARS:
+            return ()
+
+        festivals = []
+        for month, tithi, hour, name_en, name_np in cls.FESTIVALS:
+            day = cls.PUBLISHED.get((year, name_en))
+            if day is None:
+                first = (
+                    NepaliDate(year, month, 1)
+                    if month < 13
+                    else NepaliDate(year + 1, 1, 1)
+                )
+                day = cls._day_at(*cls._tithi_span(first, tithi), hour)
+            festivals.append((day, name_en, name_np))
+        return tuple(festivals)
+
+    @staticmethod
+    def _tithi_span(first, tithi):
+        """Start and end of a tithi in the lunar month of the morning of ``first``."""
+
+        def details(day):
+            found = day.tithi_details()
+            return (
+                found["index"],
+                datetime.fromisoformat(found["start_time"]),
+                datetime.fromisoformat(found["end_time"]),
+            )
+
+        index, start, _ = details(first)
+        if start > datetime(*first.to_gregorian(), 8):
+            index = index - 1 or 30  # it had not begun that morning
+
+        # Thirty tithis take about 29.53 days, so this lands within a day or two.
+        ahead = round((tithi - index) * 29.53 / 30)
+        day = first.add_days(ahead - 4)
+        previous_end = None
+        for _ in range(9):
+            index, start, end = details(day)
+            if index == tithi:
+                return start, end
+            if index == tithi % 30 + 1 and previous_end:
+                # The tithi began and ended between two readings.
+                return previous_end, start
+            previous_end = end
+            day = day.add_days(1)
+        raise ValueError(f"tithi {tithi} not found")
+
+    @staticmethod
+    def _day_at(start, end, hour):
+        """The first day on which the tithi prevails at ``hour``."""
+        midnight = datetime.combine(start.date(), time())
+        for ahead in (-1, 0, 1):
+            moment = midnight + timedelta(days=ahead, hours=hour)
+            if start <= moment < end:
+                return (midnight + timedelta(days=ahead)).date()
+        # A short tithi can miss that hour on both days: take the day it begins.
+        return start.date()
 
 
 class CompositeHolidayProvider(HolidayProvider):

@@ -418,7 +418,9 @@ The widget includes an extensible holiday provider system for defining which dat
 
 #### Built-in: NepalPublicHolidays
 
-Covers major Nepal public holidays for BS years 2070–2100. Automatically used when `disable_holidays=True` and no custom provider is specified.
+Covers major Nepal public holidays for BS years 1975–2100. Automatically used when `disable_holidays=True` and no custom provider is specified.
+
+Festival dates are calculated from the lunar calendar and were compared with published calendars for 2075–2083. The government announces each year's list, and can choose the neighbouring day, so check later years against it before you rely on them.
 
 ```python
 from npdt.widgets import NepaliDatePickerWidget

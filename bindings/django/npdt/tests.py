@@ -202,6 +202,59 @@ class HolidayProviderTest(TestCase):
         result = provider.is_holiday("2082-02-10")
         self.assertIsNone(result)
 
+    # AD dates of the published calendars. AD, because that is what cannot be argued about.
+    PUBLISHED_FESTIVALS = {
+        "Buddha Jayanti": ("2018-04-30", "2023-05-05", "2024-05-23", "2025-05-12", "2026-05-01"),
+        "Janai Purnima": ("2023-08-31", "2024-08-19", "2025-08-09", "2026-08-28"),
+        "Gai Jatra": ("2022-08-12", "2023-08-31", "2024-08-20", "2025-08-10", "2026-08-29"),
+        "Krishna Janmashtami": ("2018-09-02", "2022-08-19", "2023-09-06", "2024-08-26", "2026-09-04"),
+        "Kushe Aushi (Father's Day)": ("2023-09-14", "2024-09-02", "2025-08-23", "2026-09-11"),
+        "Haritalika Teej": ("2023-09-18", "2024-09-06", "2025-08-26", "2026-09-14"),
+        "Rishi Panchami": ("2023-09-19", "2024-09-08", "2025-08-28", "2026-09-15"),
+        "Indra Jatra": ("2019-09-13", "2025-09-06"),
+        "Dashain (Ghatasthapana)": ("2020-10-17", "2023-10-15", "2024-10-03", "2025-09-22", "2026-10-11"),
+        "Phulpati": ("2023-10-21", "2024-10-10", "2025-09-29", "2026-10-17"),
+        "Maha Ashtami": ("2020-10-24", "2023-10-22", "2024-10-11", "2025-09-30", "2026-10-18"),
+        "Maha Nawami": ("2020-10-25", "2023-10-23", "2024-10-11", "2025-10-01", "2026-10-20"),
+        "Vijaya Dashami": ("2020-10-26", "2023-10-24", "2024-10-12", "2025-10-02", "2026-10-21"),
+        "Kojagrat Purnima": ("2023-10-28", "2024-10-16", "2025-10-06", "2026-10-25"),
+        "Tihar (Laxmi Puja)": ("2023-11-12", "2024-10-31", "2025-10-20", "2026-11-08"),
+        "Tihar (Mha Puja)": ("2023-11-14", "2024-11-02", "2025-10-22", "2026-11-10"),
+        "Tihar (Bhai Tika)": ("2020-11-16", "2023-11-15", "2024-11-03", "2025-10-23", "2026-11-11"),
+        "Chhath": ("2023-11-19", "2024-11-07", "2025-10-27", "2026-11-15"),
+        "Shree Panchami": ("2024-02-14", "2025-02-03", "2026-01-23", "2027-02-11"),
+        "Shivaratri": ("2024-03-08", "2025-02-26", "2026-02-15", "2027-03-06"),
+        "Fagu Purnima (Holi)": ("2024-03-24", "2025-03-13", "2026-03-02", "2027-03-21"),
+        "Chaitra Dashain": ("2025-04-05", "2026-03-26"),
+        "Ram Nawami": ("2019-04-13", "2025-04-06", "2026-03-27"),
+    }
+
+    def test_festivals_fall_on_the_published_days(self):
+        provider = NepalPublicHolidays()
+        self.assertEqual(set(self.PUBLISHED_FESTIVALS), {f[3] for f in provider.FESTIVALS})
+        for name, published in self.PUBLISHED_FESTIVALS.items():
+            for text in published:
+                ad = datetime.date.fromisoformat(text)
+                bs = NepaliDate.from_gregorian(ad.year, ad.month, ad.day)
+                with self.subTest(name=name, ad=text):
+                    holidays = [(h.date, h.name) for h in provider.get_holidays(bs.year, bs.month)]
+                    self.assertIn((f"{bs.year}-{bs.month:02d}-{bs.day:02d}", name), holidays)
+
+    def test_each_festival_comes_once_a_year_and_in_order(self):
+        for year in range(2050, 2100):
+            with self.subTest(year=year):
+                festivals = NepalPublicHolidays._festivals(year)
+                self.assertEqual(len(festivals), len(NepalPublicHolidays.FESTIVALS))
+                days = [f[0] for f in festivals]
+                self.assertEqual(days, sorted(days))
+
+    def test_no_holidays_outside_the_calendar(self):
+        provider = NepalPublicHolidays()
+        self.assertEqual(provider.get_holidays(1974), [])
+        self.assertEqual(provider.get_holidays(2101), [])
+        self.assertTrue(provider.get_holidays(1975))
+        self.assertTrue(provider.get_holidays(2100))
+
     def test_static_provider(self):
         provider = StaticHolidayProvider(["2082-01-01", "2082-06-20"], name="Test Holiday")
         holidays = provider.get_holidays(2082)

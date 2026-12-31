@@ -35,6 +35,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Limits and holidays in one calendar were compared as text with dates in the other.
 - Constitution Day (3 Asoj), Maghe Sankranti (1 Magh) and Labour Day (1 May) had
   wrong dates in `NepalPublicHolidays`.
+- Festivals in `NepalPublicHolidays` follow the lunar month. They were tied to a
+  BS month, so in many years they were missing, a month out, or listed twice.
+  Compared with published calendars for 2075-2083; later years are a forecast.
 - `{{ form.media }}` loads the script as a module; as a plain script it could not run.
 - `NepaliDateRangeWidget` renders its inputs, and `{% nepali_date_picker %}` starts
   a picker and escapes its options.
