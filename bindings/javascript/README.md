@@ -137,7 +137,7 @@ as `start to end` for a range). People read and type in a second input beside it
 |--------|---------|-------------|
 | `language` | `'en'` | `'np'` or `'en'` |
 | `digits` | `'auto'` | `'auto'` follows the language, `'latin'` is always 0-9 |
-| `format` | `'long'` | How the field shows a date. `'long'` is 16 Poush 2083 and Dec 31 2026; or a pattern such as `'%Y-%m-%d'`, `'%d/%m/%Y'`, `'%d %B %Y'` |
+| `format` | `'long'` | How the field shows a date. `'long'` is Poush 16, 2083 and Dec 31, 2026; or a pattern such as `'%Y-%m-%d'`, `'%d/%m/%Y'`, `'%d %B %Y'` |
 | `inputShows`, `dayBoxShows` | `'one'` | `'both'` adds the other calendar's date |
 | `showCalendarSwitch` | `false` | BS/AD switch in the picker |
 | `showFiscalQuarter` | `true` | Weekday and fiscal quarter under the field |

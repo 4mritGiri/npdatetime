@@ -327,7 +327,7 @@ the screen shows.
 |--------|---------|-------------|
 | `language` | `'en'` | `'np'` or `'en'` |
 | `digits` | `'auto'` | `'auto'` follows the language, `'latin'` is always 0-9 |
-| `format` | `None` | How the field shows a date. Default: 16 Poush 2083 and Dec 31 2026; or a pattern such as `'%Y-%m-%d'` |
+| `format` | `None` | How the field shows a date. Default: Poush 16, 2083 and Dec 31, 2026; or a pattern such as `'%Y-%m-%d'` |
 | `input_shows`, `day_box_shows` | `'one'` | `'both'` adds the other calendar's date |
 | `show_calendar_switch` | `False` | BS/AD switch in the picker |
 | `show_fiscal_quarter` | `True` | Weekday and fiscal quarter under the field |

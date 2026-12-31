@@ -230,7 +230,7 @@ class NepaliDatePickerWidget(Input):
         digits (str): 'auto' follows the language, 'latin' is always 0-9.
         include_time (bool): Whether to include time selection. Default: False
         format (str): How the field shows a date, such as '%Y-%m-%d'. Default:
-            16 Poush 2083 for BS and Dec 31 2026 for AD. The submitted value is
+            Poush 16, 2083 for BS and Dec 31, 2026 for AD. The submitted value is
             always YYYY-MM-DD.
         input_shows, day_box_shows (str): 'one' calendar or 'both'.
         show_calendar_switch (bool): BS/AD switch in the picker. Default: False

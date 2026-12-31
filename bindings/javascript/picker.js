@@ -276,11 +276,10 @@ export function createText({ language = "en", digits = "auto", format = "long", 
   const dayFirst = /%-?d.*%-?m/.test(format);
   const monthFirst = /^[^%]*%-?m.*%-?d/.test(format);
 
-  /** House style: 16 Poush 2083, Dec 31 2026. */
+  /** House style: Poush 16, 2083 and Dec 31, 2026. */
   const long = (serial, c) => {
     const p = CALENDARS[c].parts(serial);
-    const month = MONTHS[lang][c][p.m - 1];
-    return n(c === "AD" ? `${month} ${p.d} ${p.y}` : `${p.d} ${month} ${p.y}`);
+    return n(`${MONTHS[lang][c][p.m - 1]} ${p.d}, ${p.y}`);
   };
   const shortMonth = (c, m) =>
     lang === "en" ? MONTHS.en[c][m - 1].slice(0, 3) : MONTHS_SHORT_NP[c][m - 1];

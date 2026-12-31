@@ -11,7 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The picker is rebuilt. People type or click; the original input keeps its name
   and always submits `YYYY-MM-DD` in the calendar given by `mode`.
 - **New defaults.** A widget that does not say otherwise is in English, shows
-  BS first, writes dates as 16 Poush 2083 / Dec 31 2026, and marks Saturday and
+  BS first, writes dates as Poush 16, 2083 / Dec 31, 2026, and marks Saturday and
   Sunday as weekly off. The submitted calendar is unchanged: AD unless `mode="BS"`.
 - `disable_weekends` blocks the days in `weekly_off`, Saturday and Sunday by
   default. It used to block Saturday in BS and Sunday in AD. For Saturday alone
