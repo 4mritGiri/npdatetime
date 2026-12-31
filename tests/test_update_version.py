@@ -34,6 +34,8 @@ class FormatVersionsTests(unittest.TestCase):
         self.assertEqual(replacements["JavaScript package.json"], '"version": "0.2.11-p0"')
         self.assertEqual(replacements["Python Cargo.toml"], 'version = "0.2.11-post0"')
         self.assertEqual(replacements["Django __init__.py"], '__version__ = "0.2.11.post0"')
+        self.assertEqual(replacements["Django pyproject.toml dependency"], '"npdatetime>=0.2.11.post0"')
+        self.assertEqual(replacements["Django setup.py dependency"], '"npdatetime>=0.2.11.post0"')
 
     def test_django_version_patterns_match_real_files(self):
         """setup.py / __init__.py use double quotes; the patterns must still match."""

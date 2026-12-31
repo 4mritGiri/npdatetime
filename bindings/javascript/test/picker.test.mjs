@@ -29,6 +29,12 @@ test("BS month lengths are those of data/calendar_bs.csv", () => {
   }
 });
 
+test("Asar 2082 has 32 days, so the fiscal year began on 17 July 2025", () => {
+  for (const [bs, ad] of [["2082-03-32", "2025-07-16"], ["2082-04-01", "2025-07-17"], ["2082-05-01", "2025-08-17"]]) {
+    assert.equal(iso(toSerial(`BS:${bs}`, "BS"), "AD"), ad);
+  }
+});
+
 test("every supported day converts to one BS date and one AD date and back", () => {
   assert.equal(iso(today, "BS"), "2083-09-16");
   assert.equal(iso(FIRST, "BS"), "1975-01-01");

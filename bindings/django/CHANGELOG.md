@@ -29,6 +29,12 @@
 - A field is hidden when the page hides its original input.
 
 ### Fixed
+- Asar 2082 has 32 days and Shrawan 2082 has 31; the calendar had them the other
+  way round. BS dates from 16 July to 16 August 2025 move by one day, and fiscal
+  year 2082/83 starts on 17 July 2025. BS dates of that month that were saved as
+  text need checking.
+- `django-npdt` requires the `npdatetime` of its own release, so the picker and the
+  server use the same calendar.
 - A typed day or month that does not exist is refused. It used to roll over, so
   32 became the 1st of the next month.
 - Limits and holidays in one calendar were compared as text with dates in the other.

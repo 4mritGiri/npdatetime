@@ -79,6 +79,9 @@ def update_version(version: str):
         # Django package
         (root / "bindings/django/setup.py", r"""^(\s*)version=["'].*["']""", rf'\g<1>version="{python_version}"', "Django setup.py"),
         (root / "bindings/django/pyproject.toml", r'version = ".*"', f'version = "{python_version}"', "Django pyproject.toml"),
+        # The picker and the server must share one calendar table, so they are released together.
+        (root / "bindings/django/setup.py", r'"npdatetime>=.*"', f'"npdatetime>={python_version}"', "Django setup.py dependency"),
+        (root / "bindings/django/pyproject.toml", r'"npdatetime>=.*"', f'"npdatetime>={python_version}"', "Django pyproject.toml dependency"),
         (root / "bindings/django/npdt/__init__.py", r"""^__version__ = ["'].*["']""", f'__version__ = "{python_version}"', "Django __init__.py"),
         # PHP extension
         (root / "bindings/php/Cargo.toml", r'^version = ".*"', f'version = "{semver_version}"', "PHP Cargo.toml"),

@@ -10,7 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed: new date picker
 - The picker is rebuilt. People type or click; the original input keeps its name
   and always submits `YYYY-MM-DD` in the calendar given by `mode`.
-- **New defaults.** A widget that does not say otherwise is now in Nepali, shows
+- **New defaults.** A widget that does not say otherwise is in English, shows
   BS first, writes dates as 16 Poush 2083 / Dec 31 2026, and marks Saturday and
   Sunday as weekly off. The submitted calendar is unchanged: AD unless `mode="BS"`.
 - `disable_weekends` blocks the days in `weekly_off`, Saturday and Sunday by
@@ -30,6 +30,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   working day, date of birth mode, project-wide `NPDT_DEFAULTS` and `NPDT_THEME`.
 
 ### Fixed
+- Asar 2082 has 32 days and Shrawan 2082 has 31; the calendar had them the other
+  way round. BS dates from 16 July to 16 August 2025 move by one day, and fiscal
+  year 2082/83 starts on 17 July 2025. BS dates of that month that were saved as
+  text need checking.
+- `django-npdt` requires the `npdatetime` of its own release, so the picker and the
+  server use the same calendar.
 - A typed day or month that does not exist is refused. It used to roll over, so
   32 became the 1st of the next month.
 - Limits and holidays in one calendar were compared as text with dates in the other.
