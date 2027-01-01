@@ -25,9 +25,9 @@ A modern, production-ready date picker for Nepali (Bikram Sambat) and Gregorian 
 ## 🚀 Quick Start
 
 ### Installation
- 
+
 #### Via NPM (Recommended)
- 
+
 ```bash
 npm install @4mritgiri/npdatetime
 ```
@@ -43,14 +43,14 @@ You can use the library directly via CDN without installing:
 <!-- JS Module -->
 <script type="module">
   import NepaliDatePicker from 'https://cdn.jsdelivr.net/npm/@4mritgiri/npdatetime@0.2.5/picker.js';
-  
+
   // Auto-initialize inputs
   NepaliDatePicker.init();
 </script>
 ```
- 
+
 #### Manual Installation
- 
+
 1. Copy the following files to your project:
    - `picker.js`
    - `picker.css`
