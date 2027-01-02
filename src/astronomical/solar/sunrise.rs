@@ -1,7 +1,7 @@
 //! Sunrise in Kathmandu, the moment whose tithi a printed calendar gives for a day
 
 use super::position::SolarCalculator;
-use crate::astronomical::core::{constants::*, JulianDay};
+use crate::astronomical::core::{JulianDay, constants::*};
 
 /// Altitude of the Sun's centre at sunrise, with refraction and the radius of its disc
 const SUNRISE_ALTITUDE: f64 = -0.833;

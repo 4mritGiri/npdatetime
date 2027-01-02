@@ -107,8 +107,8 @@ mod tests {
 
     #[test]
     fn test_month_starts_stay_near_the_official_calendar() {
-        use crate::astronomical::BsDate;
         use crate::NepaliDate;
+        use crate::astronomical::BsDate;
         let mut same = 0;
         for year in 1975..=2100 {
             for month in 1..=12 {

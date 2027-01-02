@@ -14,7 +14,7 @@ Before you start, please familiarize yourself with the project documentation loc
 ## 🛠 Getting Started
 
 1.  **Fork the repository** on GitHub.
-2.  **Clone your fork** locally.
+2.  **Clone your fork** locally. Then run `make hooks` once, so a commit with unformatted Rust code is refused before CI refuses it.
 3.  **Install Rust**: Ensure you have the latest stable Rust toolchain installed.
 4.  **Run Tests**: Make sure everything is working.
     ```bash

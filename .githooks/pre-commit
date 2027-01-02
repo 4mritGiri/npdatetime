@@ -1,0 +1,29 @@
+#!/bin/sh
+# Refuses a commit with Rust code that CI would refuse: cargo fmt --all -- --check
+# Reads the staged text, so a file that is only partly staged is checked as it will be committed.
+# Switch on with: make hooks
+
+# The bindings are crates of their own, which CI does not check.
+files=$(git diff --cached --name-only --diff-filter=ACMR -- '*.rs' ':!bindings')
+[ -n "$files" ] || exit 0
+
+if ! command -v rustfmt >/dev/null 2>&1; then
+    echo "pre-commit: rustfmt not found, Rust formatting was not checked" >&2
+    exit 0
+fi
+
+edition=$(sed -n 's/^edition = "\(.*\)"/\1/p' Cargo.toml)
+staged=$(mktemp)
+trap 'rm -f "$staged"' EXIT
+failed=$(echo "$files" | while IFS= read -r file; do
+    # Not --check, which always succeeds for text from standard input
+    git show ":$file" >"$staged"
+    rustfmt --edition "$edition" <"$staged" 2>/dev/null | cmp -s - "$staged" || echo "  $file"
+done)
+[ -z "$failed" ] && exit 0
+
+echo "pre-commit: these files are not formatted:" >&2
+echo "$failed" >&2
+echo "Run this, then git add them and commit again:" >&2
+echo "  rustfmt --edition $edition" $failed >&2
+exit 1

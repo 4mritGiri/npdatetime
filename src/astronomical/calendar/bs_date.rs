@@ -1,6 +1,6 @@
 use crate::astronomical::calendar::BsCalendar;
-use crate::astronomical::core::time::utc_to_npt;
 use crate::astronomical::core::JulianDay;
+use crate::astronomical::core::time::utc_to_npt;
 use crate::core::error::{NpdatetimeError, Result};
 use std::fmt;
 
