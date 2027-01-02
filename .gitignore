@@ -41,7 +41,9 @@ package-lock.json
 yarn.lock
 
 # IDEs
-.vscode/
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
 .idea/
 *.swp
 *.swo

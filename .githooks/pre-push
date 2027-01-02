@@ -1,7 +1,5 @@
 #!/bin/sh
-# Refuses a push with code that is not formatted:
-#   Rust    the same check as CI: cargo fmt --all -- --check
-#   Python  ruff format, only for the files that the push changes, as some older ones were never formatted
+# Refuses a push with code that is not formatted, by the same rules as CI: ./format.sh --check
 # Looks at the commits that are pushed, not at files that are still being worked on.
 # Switch on with: make hooks. Push without it: git push --no-verify
 
@@ -12,38 +10,19 @@ failed=0
 
 while read -r _ commit target _; do
     case $commit in *[!0]*) ;; *) continue ;; esac # a branch is deleted
-    files=$(git log --format= --name-only --diff-filter=ACMR "$commit" --not --remotes="$remote" -- '*.rs' '*.py' | sort -u)
-    [ -n "$files" ] || continue
+    files=$(git log --format= --name-only --diff-filter=ACMR "$commit" --not --remotes="$remote")
+    languages=$(echo "$files" | sed -n 's/.*\.rs$/rust/p; s/.*\.py$/python/p; s/.*\.m\{0,1\}js$/js/p' | sort -u)
+    [ -n "$languages" ] || continue
 
     rm -rf "$folder/tree"
     mkdir "$folder/tree"
     git archive "$commit" | tar -x -C "$folder/tree" || exit 1
+    [ -f "$folder/tree/format.sh" ] || continue # an older commit, from before the rules
 
-    if echo "$files" | grep -q '\.rs$'; then
-        if ! cargo fmt --version >/dev/null 2>&1; then
-            echo "pre-push: cargo fmt not found, Rust formatting was not checked" >&2
-        elif ! (cd "$folder/tree" && cargo fmt --all -- --check) >"$folder/rust" 2>&1; then
-            echo "pre-push: the Rust code for $target is not formatted:" >&2
-            head -n 30 "$folder/rust" | sed "s|$folder/tree/||" >&2
-            echo "Run: cargo fmt --all" >&2
-            failed=1
-        fi
-    fi
-
-    if echo "$files" | grep -q '\.py$'; then
-        if ! command -v ruff >/dev/null 2>&1; then
-            echo "pre-push: ruff not found, Python formatting was not checked" >&2
-        else
-            bad=$(cd "$folder/tree" && echo "$files" | grep '\.py$' | while IFS= read -r file; do
-                [ -f "$file" ] || continue # a later commit took it away
-                ruff format --quiet --no-cache --check "$file" >/dev/null 2>&1 || echo "  ruff format $file"
-            done)
-            if [ -n "$bad" ]; then
-                echo "pre-push: these Python files for $target are not formatted. Run:" >&2
-                echo "$bad" >&2
-                failed=1
-            fi
-        fi
+    # shellcheck disable=SC2086 # one word for each language
+    if ! sh "$folder/tree/format.sh" --check $languages </dev/null; then
+        echo "pre-push: $target has code that is not formatted" >&2
+        failed=1
     fi
 done
 

@@ -1,0 +1,22 @@
+# The same indentation in every editor: https://editorconfig.org
+# Rust, Python and JavaScript are also formatted by tools, see format.sh
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+indent_style = space
+indent_size = 4
+
+[*.{js,mjs,ts,css,html,json,yml,yaml,dart,csproj,xml}]
+indent_size = 2
+
+[*.{js,mjs}]
+max_line_length = 160
+
+[*.py]
+max_line_length = 88
+
+[{*.go,Makefile}]
+indent_style = tab

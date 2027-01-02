@@ -1,0 +1,5 @@
+# Python format, the same as ruff's own default. Written down so that an editor's settings don't decide.
+line-length = 88
+indent-width = 4
+# Not the examples in the documentation
+extend-exclude = ["*.md"]

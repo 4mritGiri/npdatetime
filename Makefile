@@ -1,4 +1,4 @@
-.PHONY: help hooks build test check clean lint publish \
+.PHONY: help hooks format format-check build test check clean lint publish \
        build-rust test-rust bench-rust \
        build-python test-python \
        build-js test-js demo-js playground site previews serve-site \
@@ -17,6 +17,12 @@ help: ## Show this help
 
 hooks: ## Check the formatting before each commit and push (once per clone)
 	git config core.hooksPath .githooks
+
+format: ## Format the Rust, Python and JavaScript code
+	./format.sh
+
+format-check: ## Check the formatting, as CI does
+	./format.sh --check
 
 # ── Rust Core ─────────────────────────────────────────────────────────
 

@@ -14,12 +14,29 @@ Before you start, please familiarize yourself with the project documentation loc
 ## 🛠 Getting Started
 
 1.  **Fork the repository** on GitHub.
-2.  **Clone your fork** locally. Then run `make hooks` once, so a commit or a push with unformatted code is refused before CI refuses it. Rust is checked with `cargo fmt`. Before a push the Python files you changed are checked too, with `ruff format`.
+2.  **Clone your fork** locally. Then run `make hooks` once, so a commit or a push with unformatted code is refused before CI refuses it.
 3.  **Install Rust**: Ensure you have the latest stable Rust toolchain installed.
 4.  **Run Tests**: Make sure everything is working.
     ```bash
     cargo test
     ```
+
+## 🎨 One code format
+
+The code looks the same whatever editor you use. `make format` formats all of it, and `make format-check` only checks it, like CI.
+
+| Code | Formatter | Rules |
+| --- | --- | --- |
+| Rust, with the bindings | `cargo fmt` | its defaults |
+| Python | `ruff format` | `ruff.toml` |
+| JavaScript | Prettier | `.prettierrc.json`, `.prettierignore` |
+| Everything else | your editor | indentation from `.editorconfig` |
+
+- **Zed** and **JetBrains** read `.editorconfig` on their own. In JetBrains, switch on Prettier and Ruff in the settings.
+- **VS Code** offers the extensions it needs when you open the folder.
+- The versions of Ruff and Prettier are fixed in `format.sh`, as another version can format a little differently. You need
+  [uv](https://docs.astral.sh/uv/) and Node for them. A missing tool is only a message, CI still checks that code.
+- CSS, HTML, JSON and Markdown have no formatter, please keep the layout that is there.
 
 ## 🤝 How to Contribute
 

@@ -1,0 +1,10 @@
+# Prettier formats only the JavaScript that is written by hand
+*
+!*/
+!*.js
+!*.mjs
+
+# Made by the build and the release
+*.min.js
+pkg/
+bindings/django/npdt/static/

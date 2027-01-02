@@ -54,7 +54,7 @@ jobs:
         run: cargo test --no-default-features --verbose
 
   fmt:
-    name: Rustfmt
+    name: Formatting
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -64,8 +64,16 @@ jobs:
         with:
           components: rustfmt
       
-      - name: Check formatting
-        run: cargo fmt --all -- --check
+      - name: Install Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      
+      - name: Install uv
+        run: pipx install uv
+      
+      - name: Check formatting (Rust, Python and JavaScript)
+        run: ./format.sh --check
 
   clippy:
     name: Clippy
