@@ -13,6 +13,11 @@ new MutationObserver(followTheme).observe(document.body, { attributes: true, att
 /** "(prefers-color-scheme)" is the setting of the system, and with ": dark" or ": light" one of the two. */
 const setTheme = (media) => q(`[name=__palette][data-md-color-media="${media}"]`)?.click();
 
+/* ---- the top bar is glass over a scrolled page ---- */
+const glass = () => q(".np-top").classList.toggle("np-glass", scrollY > 4);
+glass();
+addEventListener("scroll", glass, { passive: true });
+
 /* ---- today in BS, in the logo and on the tab ---- */
 async function showToday() {
   const { nepali, today } = await import("./calendar.js");

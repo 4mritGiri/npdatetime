@@ -23,6 +23,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The website, every README and llms.txt say that **future BS dates can change**: Nepal finalizes each year only shortly before it
   begins. They also say how to update, and how to use your own calendar data in each language.
 - The website follows the light or dark setting of the system, also when that changes. The button at the top still chooses one.
+- The top bar of the website is glass while the page is scrolled: the page shines through it, blurred.
 - The Lokta design of the website is a record on handmade paper, without printed borders, and red is only for days off and today.
 - The heading of the calendar shows the year, then the month. For the month first, as before: `headerOrder: "month-year"`, in
   Django `header_order="month-year"`.
