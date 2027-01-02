@@ -583,7 +583,7 @@ const DEFAULTS = {
   inputShows: "one",
   dayBoxShows: "one",
   showCalendarSwitch: false,
-  headerOrder: "month-year", // or "year-month"
+  headerOrder: "year-month", // or "month-year"
   digits: "auto",
   format: "long",
   showFiscalQuarter: true,

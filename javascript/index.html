@@ -210,7 +210,7 @@
         
           <button type="button" data-np-design="night"><i class="np-chip" aria-hidden="true"></i><b>Night Desk</b><small>Dark workbench, marigold</small></button>
         
-          <button type="button" data-np-design="lokta"><i class="np-chip" aria-hidden="true"></i><b>Lokta</b><small>Handmade paper, block print</small></button>
+          <button type="button" data-np-design="lokta"><i class="np-chip" aria-hidden="true"></i><b>Lokta</b><small>Handmade paper and ink</small></button>
         
       </div>
     </details>
@@ -1239,6 +1239,12 @@ same package.</p>
 <span class="nx">bs</span><span class="p">.</span><span class="nx">fiscalQuarter</span><span class="p">;</span><span class="w">                          </span><span class="c1">// 2</span>
 <span class="nx">bs</span><span class="p">.</span><span class="nx">tithi</span><span class="p">();</span><span class="w">                                </span><span class="c1">// Krishna Ashtami, the lunar day at sunrise in Kathmandu</span>
 </code></pre></div>
+<div class="admonition warning">
+<p class="admonition-title">Future BS dates can change</p>
+<p>Nepal finalizes the calendar of each year only shortly before the year begins, so a month of a later year can still
+become a day longer or shorter. Update npdatetime every year, or <a href="../accuracy/#use-your-own-calendar">use your own calendar</a>.
+For contracts and maturity dates, store the AD date too.</p>
+</div>
 <p>Call <code>free()</code> on dates you make in large numbers. They live outside JavaScript's own memory.</p>
 <table>
 <thead>

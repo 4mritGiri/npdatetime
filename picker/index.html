@@ -210,7 +210,7 @@
         
           <button type="button" data-np-design="night"><i class="np-chip" aria-hidden="true"></i><b>Night Desk</b><small>Dark workbench, marigold</small></button>
         
-          <button type="button" data-np-design="lokta"><i class="np-chip" aria-hidden="true"></i><b>Lokta</b><small>Handmade paper, block print</small></button>
+          <button type="button" data-np-design="lokta"><i class="np-chip" aria-hidden="true"></i><b>Lokta</b><small>Handmade paper and ink</small></button>
         
       </div>
     </details>
@@ -1588,6 +1588,12 @@
 <p>A field for one date, a date range or a fiscal period, in BS, AD or both. People can type or click. It is plain
 JavaScript with no dependencies, and has TypeScript types.</p>
 <p><a class="md-button" href="/npdatetime/playground/">Try the settings in the playground</a></p>
+<div class="admonition warning">
+<p class="admonition-title">Future BS dates can change</p>
+<p>Nepal finalizes the calendar of each year only shortly before the year begins, so a month of a later year can still
+become a day longer or shorter. Update npdatetime every year, or <a href="../accuracy/#use-your-own-calendar">use your own calendar</a>.
+For contracts and maturity dates, store the AD date too.</p>
+</div>
 <h2 id="html">HTML<a class="headerlink" href="#html" title="Permanent link">&para;</a></h2>
 <div class="np-window highlight"><div class="np-window-top" data-search-exclude><span>HTML</span><button type="button" class="np-copy">Copy</button></div><pre tabindex="0"><span></span><code><span class="p">&lt;</span><span class="nt">link</span> <span class="na">rel</span><span class="o">=</span><span class="s">"stylesheet"</span> <span class="na">href</span><span class="o">=</span><span class="s">"https://cdn.jsdelivr.net/npm/@4mritgiri/npdatetime/picker.css"</span><span class="p">&gt;</span>
 <span class="p">&lt;</span><span class="nt">script</span> <span class="na">type</span><span class="o">=</span><span class="s">"module"</span> <span class="na">src</span><span class="o">=</span><span class="s">"https://cdn.jsdelivr.net/npm/@4mritgiri/npdatetime/picker.js"</span><span class="p">&gt;&lt;/</span><span class="nt">script</span><span class="p">&gt;</span>

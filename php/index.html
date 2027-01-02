@@ -210,7 +210,7 @@
         
           <button type="button" data-np-design="night"><i class="np-chip" aria-hidden="true"></i><b>Night Desk</b><small>Dark workbench, marigold</small></button>
         
-          <button type="button" data-np-design="lokta"><i class="np-chip" aria-hidden="true"></i><b>Lokta</b><small>Handmade paper, block print</small></button>
+          <button type="button" data-np-design="lokta"><i class="np-chip" aria-hidden="true"></i><b>Lokta</b><small>Handmade paper and ink</small></button>
         
       </div>
     </details>
@@ -1243,6 +1243,14 @@
 
 
 <h1 id="php-and-symfony">PHP and Symfony<a class="headerlink" href="#php-and-symfony" title="Permanent link">&para;</a></h1>
+<div class="admonition warning">
+<p class="admonition-title">Future BS dates can change</p>
+<p>Nepal finalizes the calendar of each year only shortly before the year begins, so a month of a later year can still
+become a day longer or shorter. Update npdatetime every year, or <a href="../accuracy/#use-your-own-calendar">use your own calendar</a>.
+For contracts and maturity dates, store the AD date too.</p>
+</div>
+<p>The PHP extension cannot load your own calendar yet, so update it every year. The picker can: see
+<code>NepaliDatePicker.useCalendar</code>.</p>
 <h2 id="date-picker">Date picker<a class="headerlink" href="#date-picker" title="Permanent link">&para;</a></h2>
 <p>The picker needs nothing on the server. This works in plain PHP and any framework. For Laravel there is
 a <a href="../picker/#laravel">form with validation</a>:</p>

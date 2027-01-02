@@ -210,7 +210,7 @@
         
           <button type="button" data-np-design="night"><i class="np-chip" aria-hidden="true"></i><b>Night Desk</b><small>Dark workbench, marigold</small></button>
         
-          <button type="button" data-np-design="lokta"><i class="np-chip" aria-hidden="true"></i><b>Lokta</b><small>Handmade paper, block print</small></button>
+          <button type="button" data-np-design="lokta"><i class="np-chip" aria-hidden="true"></i><b>Lokta</b><small>Handmade paper and ink</small></button>
         
       </div>
     </details>
@@ -1272,6 +1272,12 @@ npdatetime/bindings/c/build.sh
 </code></pre></div>
 <p>It is then in <code>npdatetime/bindings/c/target/release</code>. Every language refuses a date that does not exist or is before BS 1975.
 Moments are text in Nepal time, such as <code>2027-01-02T14:40:04+05:45</code>.</p>
+<div class="admonition warning">
+<p class="admonition-title">Future BS dates can change</p>
+<p>Nepal finalizes the calendar of each year only shortly before the year begins, so a month of a later year can still
+become a day longer or shorter. Update npdatetime every year, or <a href="../accuracy/#use-your-own-calendar">use your own calendar</a>.
+For contracts and maturity dates, store the AD date too.</p>
+</div>
 <h2 id="c">C<a class="headerlink" href="#c" title="Permanent link">&para;</a></h2>
 <p>For .NET 8 and later. <code>build.sh</code> puts the library where the project finds it.</p>
 <div class="np-window highlight"><div class="np-window-top" data-search-exclude><span>Terminal</span><button type="button" class="np-copy">Copy</button></div><pre tabindex="0"><span></span><code>dotnet<span class="w"> </span>add<span class="w"> </span>reference<span class="w"> </span>npdatetime/bindings/csharp/src/Npdatetime.csproj

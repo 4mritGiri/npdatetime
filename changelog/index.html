@@ -208,7 +208,7 @@
         
           <button type="button" data-np-design="night"><i class="np-chip" aria-hidden="true"></i><b>Night Desk</b><small>Dark workbench, marigold</small></button>
         
-          <button type="button" data-np-design="lokta"><i class="np-chip" aria-hidden="true"></i><b>Lokta</b><small>Handmade paper, block print</small></button>
+          <button type="button" data-np-design="lokta"><i class="np-chip" aria-hidden="true"></i><b>Lokta</b><small>Handmade paper and ink</small></button>
         
       </div>
     </details>
@@ -1141,6 +1141,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#changed" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Changed
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#fixed" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1180,7 +1191,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#changed" class="md-nav__link">
+  <a href="#changed_1" class="md-nav__link">
     <span class="md-ellipsis">
       
         Changed
@@ -1230,7 +1241,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#changed_1" class="md-nav__link">
+  <a href="#changed_2" class="md-nav__link">
     <span class="md-ellipsis">
       
         Changed
@@ -1280,7 +1291,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#changed_2" class="md-nav__link">
+  <a href="#changed_3" class="md-nav__link">
     <span class="md-ellipsis">
       
         Changed
@@ -1425,7 +1436,7 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#changed_3" class="md-nav__link">
+  <a href="#changed_4" class="md-nav__link">
     <span class="md-ellipsis">
       
         Changed
@@ -1550,6 +1561,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#changed" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Changed
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#fixed" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1589,7 +1611,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#changed" class="md-nav__link">
+  <a href="#changed_1" class="md-nav__link">
     <span class="md-ellipsis">
       
         Changed
@@ -1639,7 +1661,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#changed_1" class="md-nav__link">
+  <a href="#changed_2" class="md-nav__link">
     <span class="md-ellipsis">
       
         Changed
@@ -1689,7 +1711,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#changed_2" class="md-nav__link">
+  <a href="#changed_3" class="md-nav__link">
     <span class="md-ellipsis">
       
         Changed
@@ -1834,7 +1856,7 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#changed_3" class="md-nav__link">
+  <a href="#changed_4" class="md-nav__link">
     <span class="md-ellipsis">
       
         Changed
@@ -1937,6 +1959,14 @@ and this project adheres to <a href="https://semver.org/spec/v2.0.0.html">Semant
   first page and the patro show today. There are pages for this and the next BS year.</li>
 <li>The Java, .NET and C packages of a release also work on a Mac with an Intel processor.</li>
 </ul>
+</div><div class="np-change" data-kind="Changed"><h3 id="changed"><span class="np-badge">Changed</span> <a class="headerlink" href="#changed" title="Permanent link">&para;</a></h3>
+<ul>
+<li>The website, every README and llms.txt say that <strong>future BS dates can change</strong>: Nepal finalizes each year only shortly before it
+  begins. They also say how to update, and how to use your own calendar data in each language.</li>
+<li>The Lokta design of the website is a record on handmade paper, without printed borders, and red is only for days off and today.</li>
+<li>The heading of the calendar shows the year, then the month. For the month first, as before: <code>headerOrder: "month-year"</code>, in
+  Django <code>header_order="month-year"</code>.</li>
+</ul>
 </div><div class="np-change" data-kind="Fixed"><h3 id="fixed"><span class="np-badge">Fixed</span> <a class="headerlink" href="#fixed" title="Permanent link">&para;</a></h3>
 <ul>
 <li>The PHP extensions are in the files of a release, as it said. They need an older Linux than before (glibc 2.35).</li>
@@ -1951,7 +1981,7 @@ and this project adheres to <a href="https://semver.org/spec/v2.0.0.html">Semant
   playground and the documentation. The React code also works in Next.js.</li>
 <li>TypeScript types for every option and method of the picker.</li>
 </ul>
-</div><div class="np-change" data-kind="Changed"><h3 id="changed"><span class="np-badge">Changed</span> <a class="headerlink" href="#changed" title="Permanent link">&para;</a></h3>
+</div><div class="np-change" data-kind="Changed"><h3 id="changed_1"><span class="np-badge">Changed</span> <a class="headerlink" href="#changed_1" title="Permanent link">&para;</a></h3>
 <ul>
 <li><code>today()</code> is the date in Nepal. It was the date in UTC, so from midnight to 05:45 in Nepal it was yesterday. This is for
   every language except the picker, which shows the date of the device.</li>
@@ -1986,7 +2016,7 @@ and this project adheres to <a href="https://semver.org/spec/v2.0.0.html">Semant
 <li><code>BsDate.monthStarts(year)</code> in JavaScript, <code>kathmandu_sunset</code> in Rust.</li>
 <li><code>update_version.py</code> also updates the READMEs, the documentation and the changelogs.</li>
 </ul>
-</div><div class="np-change" data-kind="Changed"><h3 id="changed_1"><span class="np-badge">Changed</span> <a class="headerlink" href="#changed_1" title="Permanent link">&para;</a></h3>
+</div><div class="np-change" data-kind="Changed"><h3 id="changed_2"><span class="np-badge">Changed</span> <a class="headerlink" href="#changed_2" title="Permanent link">&para;</a></h3>
 <ul>
 <li>The calendar icon of the picker shows today's day, in BS or AD like the field, and in its digits.</li>
 <li><strong>The tithi of a day is the one at sunrise in Kathmandu</strong>, as in a printed calendar. It was the one at 17:45, which
@@ -2020,7 +2050,7 @@ and this project adheres to <a href="https://semver.org/spec/v2.0.0.html">Semant
   cannot be chosen, in a range or for a date of birth: <code>showInputToday</code>.</li>
 <li>A date field in Django admin keeps its width when it is empty.</li>
 </ul>
-</div><div class="np-change" data-kind="Changed"><h3 id="changed_2"><span class="np-badge">Changed</span> <a class="headerlink" href="#changed_2" title="Permanent link">&para;</a></h3>
+</div><div class="np-change" data-kind="Changed"><h3 id="changed_3"><span class="np-badge">Changed</span> <a class="headerlink" href="#changed_3" title="Permanent link">&para;</a></h3>
 <ul>
 <li>Dates read Poush 16, 2083 and Dec 31, 2026 by default.</li>
 <li>The example date under an empty field is shown only when the placeholder does not show one.</li>
@@ -2121,7 +2151,7 @@ and this project adheres to <a href="https://semver.org/spec/v2.0.0.html">Semant
 <li><strong>Version Automation</strong>: Improved CI/CD pipeline to automate version bumps and asset building across Rust, Python, WASM, and Django packages.</li>
 </ul>
 </div></div></section><section class="np-release"><header><time datetime="2026-01-18"><b>18</b> <span>Jan 2026</span></time><h2 id="100-2026-01-18">1.0.0<a class="headerlink" href="#100-2026-01-18" title="Permanent link">&para;</a></h2></header><div class="np-changes">
-<div class="np-change" data-kind="Changed"><h3 id="changed_3"><span class="np-badge">Changed</span> <a class="headerlink" href="#changed_3" title="Permanent link">&para;</a></h3>
+<div class="np-change" data-kind="Changed"><h3 id="changed_4"><span class="np-badge">Changed</span> <a class="headerlink" href="#changed_4" title="Permanent link">&para;</a></h3>
 <ul>
 <li>Promoted to stable 1.0.0 release for production use.</li>
 <li>Added "miti" to package keywords for better discovery.</li>
