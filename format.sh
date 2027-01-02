@@ -3,11 +3,11 @@
 #   ./format.sh                   formats the code
 #   ./format.sh --check           changes nothing, and fails if something is not formatted
 #   ./format.sh --check rust js   only these: rust, python, js
-# make format, the git hooks and CI all use this script. The rules are in ruff.toml, .prettierrc.json and .prettierignore.
+# make format, the git hooks and CI all use this script. The rules are in
+# ruff.toml, .prettierrc.json, .prettierignore and eslint.config.mjs (the blank lines between JavaScript statements).
 
-# Another version can format a little differently, so everybody uses the same one
+# Another version can format a little differently, so everybody uses the same one. Those for JavaScript are in package.json.
 RUFF=0.16.1
-PRETTIER=3.10.3
 
 cd "$(dirname "$0")" || exit 1
 check=
@@ -64,12 +64,26 @@ python() {
 }
 
 js() {
-    command -v npx >/dev/null 2>&1 || { missing "npx not found" JavaScript; return; }
-    if [ -z "$check" ]; then
-        npx --yes "prettier@$PRETTIER" --log-level warn --write "**/*.{js,mjs}" || failed=1
-    elif ! npx --yes "prettier@$PRETTIER" --list-different "**/*.{js,mjs}" >"$output" 2>&1; then
-        unformatted JavaScript
+    command -v npm >/dev/null 2>&1 || { missing "npm not found" JavaScript; return; }
+    # The first time, and when a version has changed. The hooks check a copy, with a link to the tools.
+    if [ ! -L node_modules ] && [ -z "$(find node_modules/.package-lock.json -newer package-lock.json 2>/dev/null)" ]; then
+        npm ci --ignore-scripts --no-audit --no-fund --loglevel=error >&2 && touch node_modules/.package-lock.json
     fi
+    bin=node_modules/.bin
+    [ -x $bin/eslint ] && [ -x $bin/prettier ] || { missing "ESLint and Prettier are not installed (make format does it)" JavaScript; return; }
+
+    if [ -z "$check" ]; then
+        $bin/eslint --fix . && $bin/prettier --log-level warn --write "**/*.{js,mjs}" || failed=1
+        return
+    fi
+    $bin/prettier --list-different "**/*.{js,mjs}" >"$output" 2>&1 || bad_js=1
+    if ! $bin/eslint . >"$output.eslint" 2>&1; then
+        bad_js=1
+        # Only the names, or everything when ESLint itself has a problem
+        sed -n "s|^$(pwd -P)/||p" "$output.eslint" | grep . >>"$output" || cat "$output.eslint" >>"$output"
+    fi
+    rm -f "$output.eslint"
+    [ -z "$bad_js" ] || unformatted JavaScript
 }
 
 for language in "$@"; do

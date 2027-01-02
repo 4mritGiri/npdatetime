@@ -1,0 +1,11 @@
+{
+  "name": "npdatetime-tools",
+  "private": true,
+  "description": "Only the tools that format the JavaScript. The npm package is in bindings/javascript.",
+  "type": "module",
+  "devDependencies": {
+    "@stylistic/eslint-plugin": "6.1.2",
+    "eslint": "10.17.0",
+    "prettier": "3.10.3"
+  }
+}

@@ -29,13 +29,17 @@ The code looks the same whatever editor you use. `make format` formats all of it
 | --- | --- | --- |
 | Rust, with the bindings | `cargo fmt` | its defaults |
 | Python | `ruff format` | `ruff.toml` |
-| JavaScript | Prettier | `.prettierrc.json`, `.prettierignore` |
+| JavaScript | Prettier, and ESLint for the blank lines | `.prettierrc.json`, `.prettierignore`, `eslint.config.mjs` |
 | Everything else | your editor | indentation from `.editorconfig` |
 
-- **Zed** and **JetBrains** read `.editorconfig` on their own. In JetBrains, switch on Prettier and Ruff in the settings.
-- **VS Code** offers the extensions it needs when you open the folder.
-- The versions of Ruff and Prettier are fixed in `format.sh`, as another version can format a little differently. You need
+- Run `make format` once after cloning. It also installs ESLint and Prettier, which the editors use.
+- **Zed** is ready after that. If it asks whether you trust the project, say yes, as ESLint runs from it.
+- **VS Code** offers the extensions it needs when you open the folder. It formats JavaScript when you save.
+- **JetBrains** needs Prettier, ESLint and Ruff switched on in the settings.
+- The versions are fixed in `package.json` and `format.sh`, as another version can format a little differently. You need
   [uv](https://docs.astral.sh/uv/) and Node for them. A missing tool is only a message, CI still checks that code.
+- JavaScript gets a blank line after the comment of the file and after the imports, and around functions, blocks and every
+  statement of more than one line. Short statements that belong together stay together.
 - CSS, HTML, JSON and Markdown have no formatter, please keep the layout that is there.
 
 ## 🤝 How to Contribute

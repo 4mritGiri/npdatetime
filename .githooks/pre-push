@@ -18,6 +18,7 @@ while read -r _ commit target _; do
     mkdir "$folder/tree"
     git archive "$commit" | tar -x -C "$folder/tree" || exit 1
     [ -f "$folder/tree/format.sh" ] || continue # an older commit, from before the rules
+    [ -d node_modules ] && ln -s "$PWD/node_modules" "$folder/tree/node_modules" # the tools for JavaScript
 
     # shellcheck disable=SC2086 # one word for each language
     if ! sh "$folder/tree/format.sh" --check $languages </dev/null; then

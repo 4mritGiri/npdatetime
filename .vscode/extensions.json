@@ -1,3 +1,3 @@
 {
-  "recommendations": ["EditorConfig.EditorConfig", "esbenp.prettier-vscode", "charliermarsh.ruff", "rust-lang.rust-analyzer"]
+  "recommendations": ["EditorConfig.EditorConfig", "esbenp.prettier-vscode", "dbaeumer.vscode-eslint", "charliermarsh.ruff", "rust-lang.rust-analyzer"]
 }

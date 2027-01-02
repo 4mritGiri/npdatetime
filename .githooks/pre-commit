@@ -11,6 +11,7 @@ folder=$(mktemp -d)
 trap 'rm -rf "$folder"' EXIT
 git checkout-index --all --prefix="$folder/" || exit 1
 [ -f "$folder/format.sh" ] || exit 0
+[ -d node_modules ] && ln -s "$PWD/node_modules" "$folder/node_modules" # the tools for JavaScript
 
 # shellcheck disable=SC2086 # one word for each language
 sh "$folder/format.sh" --check $languages && exit 0
