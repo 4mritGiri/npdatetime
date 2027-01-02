@@ -5,7 +5,7 @@ import { MONTHS, SHORT, WEEKDAYS, drawMonth, el, isOfficial, keepDay, keptDay, l
 import { wayOf } from "./curve.js";
 import { drawMoon, face, moonMonth } from "./moon.js";
 import { copy, picture, save } from "./picture.js";
-import { SKY, clock, dayOf, events as eventsOf, panchang } from "./panchang.js";
+import { SKY, clock, dayOf, events as eventsOf, panchang, partAt } from "./panchang.js";
 
 const $ = (id) => document.getElementById(id);
 const two = (x) => String(x).padStart(2, "0");
@@ -30,15 +30,6 @@ const PARTS = [
   ["Karana", "karana"],
 ];
 
-/** What is there at a moment after the sunrise of `from`, and what comes after it. */
-function at(part, moment, from) {
-  const runs = [];
-  // A tithi or nakshatra can last from before one sunrise until after the next.
-  for (let d = from; d < from + 3; d++) runs.push(...panchang(d)[part].filter((x) => x.name !== runs.at(-1)?.name));
-  const i = runs.findIndex((x) => x.end > moment);
-  return [runs[i], runs[i + 1]];
-}
-
 /** The five parts under the day: of this minute for today, and at sunrise for other days. */
 function drawNow() {
   const live = day === today();
@@ -52,7 +43,7 @@ function drawNow() {
     el("h2", {}, live ? "Panchang now" : "Panchang at sunrise", " ", el("small", {}, `${time(moment, day)}${live ? " in Nepal" : ""}`)),
     list([
       ...PARTS.map(([title, part]) => {
-        const [now, next] = at(part, moment, from);
+        const [now, next] = partAt(part, moment, from);
         return [title, el("span", { className: "np-run" }, ...both(now)), el("small", {}, `until ${time(now.end, day)}, then ${next.name}`)];
       }),
       ["Bar", el("span", { className: "np-run" }, `${WEEKDAYS[weekday(day)]} `, el("span", { lang: "ne" }, `${SHORT[weekday(day)]}बार`))],

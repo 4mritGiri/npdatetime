@@ -37,6 +37,15 @@ export const sunDay = kept((day) => {
 /** { name: "Krishna Navami", nameNp: "नवमी" }: the tithi at sunrise, which a printed calendar gives for the day. */
 export const tithi = (day) => panchang(day).tithi[0];
 
+/** What is there at a moment after the sunrise of `from`, and what comes after it. */
+export function partAt(part, moment, from) {
+  const runs = [];
+  // A tithi or nakshatra can last from before one sunrise until after the next.
+  for (let d = from; d < from + 3; d++) runs.push(...panchang(d)[part].filter((x) => x.name !== runs.at(-1)?.name));
+  const i = runs.findIndex((x) => x.end > moment);
+  return [runs[i], runs[i + 1]];
+}
+
 /** Sunrise and sunset in Kathmandu: ["6:55 AM", "5:20 PM"]. */
 export const sun = (day) => [panchang(day).sunrise, panchang(day).sunset].map(clock);
 
