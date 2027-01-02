@@ -1,0 +1,144 @@
+/* Colours of a printed Nepali wall calendar: ink, paper, and red for the days off. */
+:root, [data-md-color-scheme=default] {
+  --np-ink: #17252c; --np-muted: #56666e; --np-paper: #fff; --np-band: #eef3f5; --np-line: #cfd7db;
+  --np-accent: #1f5671; --np-accent-ink: #fff; --np-red: #b3202c; --np-hover: #e4ecf0; --np-code: #f6f8f9;
+}
+[data-md-color-scheme=slate] {
+  --np-ink: #e8eff2; --np-muted: #a3b3bb; --np-paper: #111a1f; --np-band: #18242a; --np-line: #35464f;
+  --np-accent: #8cc3dc; --np-accent-ink: #0c2029; --np-red: #ff9d8f; --np-hover: #26353d; --np-code: #18242a;
+}
+[data-md-color-scheme=default], [data-md-color-scheme=slate] {
+  --md-primary-fg-color: var(--np-paper); --md-primary-fg-color--light: var(--np-paper); --md-primary-fg-color--dark: var(--np-band);
+  --md-primary-bg-color: var(--np-ink); --md-primary-bg-color--light: var(--np-muted);
+  --md-accent-fg-color: var(--np-accent); --md-typeset-a-color: var(--np-accent);
+  --md-default-bg-color: var(--np-paper); --md-default-fg-color: var(--np-ink); --md-typeset-color: var(--np-ink);
+  --md-code-bg-color: var(--np-code); --md-footer-bg-color: #17252c; --md-footer-bg-color--dark: #101b20;
+}
+.md-header, .md-tabs { border-bottom: 1px solid var(--np-line); box-shadow: none !important; }
+.md-header { border-bottom-color: transparent; }
+.md-search__form { background: var(--np-band); }
+.md-header__button.md-logo img { height: 1.5rem; }
+.md-typeset h1 { color: var(--np-ink); font-weight: 700; letter-spacing: -.01em; }
+.md-typeset h2, .md-typeset h3 { font-weight: 700; letter-spacing: 0; }
+.md-typeset a:not(.md-button, .headerlink) { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.md-typeset .md-button { color: var(--np-accent); border: 1px solid var(--np-accent); font-weight: 600; }
+.md-typeset .md-button:is(:hover, :focus) { color: var(--np-paper); background: var(--np-accent); border-color: var(--np-accent); }
+.md-typeset code { font-variant-ligatures: none; }
+.md-typeset table:not([class]) { font-size: .72rem; }
+.md-typeset table:not([class]) td:first-child code { white-space: nowrap; }
+
+/* ---- home and converter ---- */
+.md-main__inner:has(.np-page) { display: block; max-width: none; margin: 0; }
+.np-page { color: var(--np-ink); font-size: 17px; line-height: 1.55; }
+.np-page *, .np-page ::before, .np-page ::after { box-sizing: border-box; }
+.np-in, .np-hero { max-width: 61rem; margin: 0 auto; padding: 0 16px; }
+.np-page section { padding-block: 64px; }
+.np-page h1 { margin: 0 0 16px; font-size: clamp(36px, 5vw, 58px); line-height: 1.08; font-weight: 700; letter-spacing: -.02em; text-wrap: balance; }
+.np-page h2 { margin: 0 0 6px; font-size: clamp(25px, 3vw, 33px); line-height: 1.2; font-weight: 700; letter-spacing: -.01em; }
+.np-page p { margin: 0 0 18px; max-width: 62ch; }
+.np-page a { color: var(--np-accent); text-decoration: underline; text-underline-offset: 3px; }
+.np-page label { display: block; font-weight: 700; margin-bottom: 5px; }
+.np-page .np-sub { font-size: 20px; color: var(--np-muted); max-width: 34em; margin-bottom: 28px; }
+.np-page :focus-visible { outline: 2px solid var(--np-accent); outline-offset: 2px; }
+.np-band { background: var(--np-band); }
+
+.np-hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 470px); gap: 64px; align-items: center; }
+.np-hero .npd { max-width: 460px; }
+.np-tries { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 15px; color: var(--np-muted); }
+.np-tries button { padding: 0; color: var(--np-accent); text-decoration: underline dotted; text-underline-offset: 4px; cursor: pointer; }
+.np-page .np-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; margin: 30px 0 0; }
+.np-page .np-main { display: inline-block; padding: 9px 20px; border-radius: 5px; background: var(--np-accent); color: var(--np-accent-ink); font-weight: 700; text-decoration: none; cursor: pointer; }
+.np-page .np-main:hover { filter: brightness(1.12); }
+.np-page .np-main:disabled { opacity: .6; }
+.np-plain { color: var(--np-accent); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+
+/* The wall calendar. It is a printed thing, so it stays paper and ink in the dark theme. */
+.np-month { --np-ink: #1c2327; --np-muted: #5d666b; --np-line: #c9c8c1; --np-red: #c0141f; --np-pen: #1b3f9c; position: relative; min-height: 556px; padding-top: 48px; color: var(--np-ink); perspective: 1400px; }
+.np-month::before { content: ""; position: absolute; z-index: 0; top: 0; left: calc(50% - 75px); width: 150px; height: 40px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='40' fill='none'%3E%3Cpath d='M3 38h22L75 9l50 29h22' stroke='%238a9297' stroke-width='2.4' stroke-linejoin='round'/%3E%3Ccircle cx='75' cy='8' r='5.5' fill='%23656d72'/%3E%3Ccircle cx='73.5' cy='6.5' r='2' fill='%23dfe4e6'/%3E%3C/svg%3E"); }
+.np-wire { position: absolute; z-index: 3; top: 36px; left: 14px; right: 14px; height: 30px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='30'%3E%3Cdefs%3E%3ClinearGradient id='m'%3E%3Cstop stop-color='%23596064'/%3E%3Cstop offset='.45' stop-color='%23f4f6f7'/%3E%3Cstop offset='1' stop-color='%23767d82'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='5' y='19' width='12' height='8' rx='2' fill='%23202629'/%3E%3Cg fill='url(%23m)'%3E%3Crect x='6.8' y='2' width='3' height='22' rx='1.5'/%3E%3Crect x='12.2' y='2' width='3' height='22' rx='1.5'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 22px 30px round no-repeat; pointer-events: none; }
+.np-paper { position: relative; z-index: 1; padding: 26px 14px 12px; border-radius: 2px 2px 3px 3px; background: linear-gradient(#0000 88%, #5a4a2012), #fdfcf7;
+  box-shadow: 0 0 0 1px #0000001f, 0 4px 0 -1px #f0eee5, 0 4px 0 0 #b9b7ae, 0 8px 0 -2px #e9e7dd, 0 8px 0 -1px #aeaca3, 0 12px 0 -3px #e2e0d6, 0 12px 0 -2px #a3a198, 0 30px 34px -16px #0000008c; }
+.np-turning { position: absolute; z-index: 2; inset: 48px 0 auto; transform-origin: 50% 0; animation: np-turn .5s ease-in forwards; pointer-events: none; }
+@keyframes np-turn { 60% { opacity: 1; } to { transform: rotateX(100deg); opacity: 0; } }
+.np-month-head { display: grid; grid-template-columns: 36px 1fr auto 36px; align-items: center; gap: 6px; padding: 4px 0 10px; }
+.np-month-head strong { font-size: 54px; line-height: 1.15; font-weight: 800; color: var(--np-red); }
+.np-month-head div { text-align: right; }
+.np-month-head b { display: block; font-size: 29px; line-height: 1.1; font-weight: 700; }
+.np-month-head span { font-size: 14px; color: var(--np-muted); }
+.np-turn { width: 36px; height: 44px; font-size: 28px; line-height: 1; border-radius: 4px; color: var(--np-muted); cursor: pointer; }
+.np-turn:hover { background: #0000000f; color: var(--np-ink); }
+.np-turn:disabled { opacity: .3; }
+.np-month table { width: 100%; height: 394px; border-collapse: collapse; table-layout: fixed; border: 1px solid var(--np-line); }
+.np-month th { height: 42px; padding: 4px 0 3px; font-size: 15px; line-height: 1.15; font-weight: 700; color: #fff; background: #1d3c6e; }
+.np-month th.off { background: var(--np-red); color: #fff; }
+.np-month th small { display: block; font-size: 10.5px; font-weight: 400; }
+.np-month td { position: relative; padding: 0; border: 1px solid var(--np-line); }
+.np-month td button, .np-pale { position: absolute; inset: 0; display: grid; justify-items: center; align-content: center; padding-bottom: 12px; }
+.np-month td button { width: 100%; height: 100%; color: var(--np-ink); cursor: pointer; }
+.np-month td b { font-size: 32px; line-height: 1; font-weight: 700; }
+.np-pale { font-size: 21px; line-height: 1; color: #b9b8b1; }
+.np-month td :is(i, small) { position: absolute; bottom: 2px; font-size: 11px; line-height: 1.25; font-style: normal; color: var(--np-muted); }
+.np-month td i { left: 4px; }
+.np-month td small { right: 4px; }
+.np-month td button.off { color: var(--np-red); }
+.np-month td button:hover { background: #0000000d; }
+.np-month td .today { background: #ffedab; }
+.np-month td .chosen::after { content: ""; position: absolute; inset: 0 7px 11px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 52' fill='none' stroke='%231b3f9c' stroke-width='2.6' stroke-linecap='round'%3E%3Cpath d='M41 5C26 0 7 7 4 23c-3 17 13 26 29 25 16-2 25-14 23-27C54 9 41 3 27 5'/%3E%3C/svg%3E") center / 100% 100% no-repeat; }
+.np-page .np-month :focus-visible { outline-color: var(--np-pen); outline-offset: -2px; }
+
+.np-tabs, .np-cases { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.np-tabs button, .np-cases button { padding: 4px 13px; border: 1px solid var(--np-line); border-radius: 5px; background: var(--np-paper); font-size: 15.5px; cursor: pointer; }
+.np-tabs button:hover, .np-cases button:hover { background: var(--np-hover); }
+.np-tabs [aria-pressed=true], .np-cases [aria-pressed=true] { background: var(--np-accent) !important; border-color: var(--np-accent); color: var(--np-accent-ink); }
+.np-code { position: relative; }
+.np-code pre { margin: 0; padding: 18px 20px; overflow: auto; max-height: 460px; background: #17252c; color: #e8eff2; border-radius: 6px; border: 1px solid #2b3d46; font-variant-ligatures: none; font: 14px/1.65 var(--md-code-font-family, monospace), monospace; tab-size: 4; }
+.np-code code { font: inherit; }
+.np-copy { position: absolute; top: 9px; right: 9px; padding: 2px 11px; border: 1px solid #56666e; border-radius: 4px; background: #17252c; color: #e8eff2; font-size: 14px; cursor: pointer; }
+.np-copy:hover { background: #2b3d46; }
+
+.np-cases { margin-top: 22px; }
+.np-case { display: grid; grid-template-columns: minmax(0, 400px) minmax(0, 1fr); gap: 24px 48px; margin: 24px 0; }
+#np-about { margin-top: 10px; color: var(--np-muted); }
+.np-check { display: grid; grid-template-columns: 1fr 1fr; gap: 40px 72px; }
+.np-check p { margin-top: 8px; }
+#np-result { margin-left: 10px; font-weight: 700; }
+
+.np-scroll { overflow-x: auto; }
+.np-install { width: 100%; margin: 14px 0 26px; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.np-install th, .np-install td { padding: 10px 24px 10px 0; text-align: left; border-bottom: 1px solid var(--np-line); vertical-align: top; }
+.np-install code { font-size: 14.5px; white-space: nowrap; }
+.np-install .now { background: var(--np-band); }
+.np-page .np-last { margin: 0; }
+
+.np-converter { padding-top: 44px; }
+.np-two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 470px); gap: 32px 64px; align-items: start; }
+.np-converter section { padding-block: 44px 0; }
+.np-converter section:last-child { padding-bottom: 64px; }
+.np-answers { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0; margin: 24px 0 18px; }
+.np-answers dt, .np-answers dd { margin: 0; padding: 9px 0; border-bottom: 1px solid var(--np-line); }
+.np-answers dt { padding-right: 24px; color: var(--np-muted); }
+.np-answers dd { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 20px; font-weight: 700; }
+.np-answers code { font-weight: 400; font-size: 15px; user-select: all; }
+.np-between { display: grid; grid-template-columns: minmax(0, 460px) minmax(0, 1fr); gap: 14px 32px; align-items: end; margin-top: 12px; }
+.np-between p { margin: 0 0 8px; font-weight: 700; font-size: 20px; }
+.np-words.md-typeset { font-size: 17px; max-width: 75ch; }
+
+@media (max-width: 920px) {
+  .np-page section { padding-block: 44px; }
+  .np-hero, .np-two, .np-case, .np-check, .np-between { grid-template-columns: minmax(0, 1fr); }
+  .np-hero { gap: 40px; }
+  .np-in, .np-hero { padding-inline: 18px; }
+  .np-month { max-width: 500px; width: 100%; margin-inline: auto; }
+}
+@media (max-width: 640px) {
+  .np-paper { padding-inline: 8px; }
+  .np-month-head strong { font-size: 40px; }
+  .np-month-head b { font-size: 24px; }
+  .np-month td b { font-size: 26px; }
+  .np-month td :is(i, small) { font-size: 9.5px; }
+  .np-month td i { left: 2px; }
+  .np-month td small { right: 2px; }
+  .np-packages thead { display: none; }
+  .np-packages :is(tr, th, td) { display: block; padding: 0; border: 0; }
+  .np-packages tr { padding: 12px 0; border-bottom: 1px solid var(--np-line); }
+}

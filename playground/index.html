@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>npdatetime playground</title>
+<meta name="description" content="Try every setting of the npdatetime Nepali date picker and copy the code for HTML, React, Vue, Django and PHP.">
+<link rel="icon" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../picker.css">
+<style>
+:root{
+  --accent:#1f5671; --accent-ink:#fff; --surface:#fff; --sunken:#f4f6f7; --hover:#edf2f4; --line:#cfd7db; --field:#77868e;
+  --ink:#17252c; --muted:#56666e; --error:#a92b1d; --good:#1d6b45; --page:#e9eef0;
+  color-scheme:light;
+}
+[data-theme=dark]{
+  --accent:#8cc3dc; --accent-ink:#0c2029; --surface:#18242a; --sunken:#121c21; --hover:#26353d; --line:#35464f; --field:#7f929c;
+  --ink:#e8eff2; --muted:#a3b3bb; --error:#ff9d8f; --good:#7fd1a3; --page:#0d1519;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--page);color:var(--ink);font:15px/1.5 system-ui,"Segoe UI",Roboto,"Noto Sans","Noto Sans Devanagari",sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+a{color:var(--accent)}
+code,pre,.mono{font-family:ui-monospace,Consolas,monospace;font-size:13px}
+
+.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:6px 20px;flex-wrap:wrap;padding:9px 20px;background:var(--surface);border-bottom:1px solid var(--line)}
+.top h1{font-size:17px;margin:0}
+.top nav{display:flex;gap:2px 16px;flex-wrap:wrap;flex:1;font-size:14px}
+.btn{border:1px solid var(--field);background:var(--surface);border-radius:4px;padding:4px 11px;font-size:13.5px;cursor:pointer}
+.btn:hover{background:var(--hover)}
+.btn.main{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+
+.layout{display:grid;grid-template-columns:320px minmax(0,1fr);align-items:start;max-width:1400px;margin:auto}
+#settings{position:sticky;top:49px;height:calc(100vh - 49px);overflow-y:auto;padding:14px 16px 40px;border-right:1px solid var(--line);background:var(--surface)}
+#settings .bar{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+#settings .bar b{flex:1}
+#settings details{border-top:1px solid var(--line)}
+#settings summary{padding:9px 0;font-weight:650;cursor:pointer}
+#settings .count{font-weight:400;color:var(--muted);font-size:13px}
+#settings .rows{padding:0 0 14px;display:grid;gap:11px}
+.set label,.set .name{display:block;font-size:13px;color:var(--muted)}
+.set.changed label,.set.changed .name{color:var(--ink);font-weight:600}
+.set.check label{display:flex;gap:8px;align-items:flex-start}
+.set.check input{margin:3px 0 0;flex:none}
+.set select,.set textarea,.set input:not([type=checkbox],[type=color]),.in{display:block;width:100%;min-height:34px;margin-top:2px;padding:4px 8px;font-size:14px;background:var(--surface);border:1px solid var(--field);border-radius:4px}
+.set textarea{resize:vertical}
+.set [aria-invalid=true]{border-color:var(--error)}
+.set .help,.set .wrong{font-size:12px;color:var(--muted);margin-top:2px}
+.set .wrong{color:var(--error)}
+.set .wrong:empty{display:none}
+.days{display:flex;gap:3px;margin-top:3px}
+.days label{flex:1;text-align:center;border:1px solid var(--field);border-radius:4px;font-size:12px;padding:4px 0;cursor:pointer;font-weight:400!important}
+.days input{position:absolute;opacity:0;width:1px;height:1px}
+.days label:has(:checked){background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.days label:has(:focus-visible){outline:2px solid var(--accent);outline-offset:1px}
+.colour{display:flex;gap:6px;margin-top:2px}
+.colour input{flex:1;height:34px;padding:3px;background:var(--surface);border:1px solid var(--field);border-radius:4px;cursor:pointer}
+
+main{padding:20px 28px 80px;min-width:0}
+section{margin-bottom:44px}
+h2{font-size:19px;margin:0 0 2px}
+h3{font-size:14.5px;margin:0}
+.lead{margin:0 0 14px;max-width:75ch;color:var(--muted)}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:18px 20px}
+.try{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px 32px}
+#preview{max-width:100%}
+.label{display:block;font-weight:600;margin-bottom:4px}
+#preview .base{margin-bottom:14px}
+.under{border-top:1px dashed var(--line);margin-top:0;padding-top:6px;font-size:12px;color:var(--muted)}
+.tools{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px;align-items:center}
+.tools label{font-size:13.5px;display:flex;gap:5px;align-items:center}
+.tools .in{width:auto;flex:1 1 150px;margin:0}
+.facts{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;font-size:14px}
+.facts dt{color:var(--muted)}
+.facts dd{margin:0;overflow-wrap:anywhere}
+#log{margin:12px 0 0;padding:8px 10px;height:150px;overflow:auto;background:var(--sunken);border:1px solid var(--line);border-radius:4px;white-space:pre-wrap;overflow-wrap:anywhere}
+
+.tabs{display:flex;flex-wrap:wrap;gap:8px 24px;margin-bottom:12px}
+.tabs .name{display:block;font-size:12.5px;color:var(--muted);margin-bottom:3px}
+.tabs .group{display:flex;flex-wrap:wrap;gap:4px}
+.tabs button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.file{margin-top:12px;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--surface)}
+.file header{display:flex;align-items:center;justify-content:space-between;padding:5px 8px 5px 14px;background:var(--sunken);border-bottom:1px solid var(--line)}
+.file pre{margin:0;padding:12px 14px;overflow-x:auto;line-height:1.55;tab-size:4}
+
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:7px 14px 7px 0;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child>*{border-bottom:0}
+.bad{color:var(--error)}
+.good{color:var(--good)}
+.link{border:0;background:none;padding:0;cursor:pointer;color:var(--accent);text-decoration:underline;text-underline-offset:2px;text-align:left}
+.line{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px;align-items:end}
+.line label{font-size:13px;color:var(--muted);flex:1 1 200px}
+.line label.small{flex:0 1 110px}
+kbd{font:13px ui-monospace,Consolas,monospace;background:var(--sunken);border:1px solid var(--line);border-radius:3px;padding:1px 5px;white-space:nowrap}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:16px}
+.cards .panel{display:flex;flex-direction:column;gap:8px;padding:16px 18px}
+.cards p{margin:0;font-size:13.5px;color:var(--muted);flex:1}
+.cards .btn{align-self:flex-start}
+#server{margin:24px;padding:16px 20px;border:1px solid var(--error);border-radius:6px;background:var(--surface)}
+@media (max-width:900px){
+  .layout{grid-template-columns:minmax(0,1fr)}
+  .top{position:static}
+  #settings{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line)}
+  main{padding:18px 14px 60px}
+  .try{grid-template-columns:minmax(0,1fr)}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1><a href="../">npdatetime</a> playground</h1>
+  <nav aria-label="Page">
+    <a href="#field">Field</a><a href="#code">Code</a><a href="#ready">Ready-made</a><a href="#typing">Typing</a><a href="#convert">Convert</a><a href="#keys">Keyboard</a>
+  </nav>
+  <button type="button" class="btn" id="page-theme">Dark page</button>
+  <button type="button" class="btn" id="share">Copy link</button>
+</header>
+<div id="server">
+  <b>The playground needs a web server.</b> Browsers do not load JavaScript modules from a file. Run
+  <code>make playground</code> in the repository, or <code>python3 -m http.server 8081</code> in
+  <code>bindings/javascript</code>, and open <code>http://localhost:8081/demo/playground.html</code>.
+</div>
+<div class="layout" id="app" hidden>
+  <form id="settings" aria-label="Settings" autocomplete="off">
+    <div class="bar"><b>Settings</b><button type="button" class="btn" id="reset">Reset</button></div>
+    <div id="groups"></div>
+  </form>
+  <main>
+    <section id="field">
+      <h2>Your field</h2>
+      <p class="lead">This is the real picker, with the settings beside it. Click the calendar icon, or type a date.</p>
+      <div class="panel try">
+        <div>
+          <div id="preview"></div>
+          <div class="under">Whatever follows the field starts here</div>
+          <div class="tools">
+            <label>Width <input type="range" id="width" min="180" max="640" value="440"></label>
+            <label><input type="checkbox" data-state="required"> Required</label>
+            <label><input type="checkbox" data-state="readOnly"> Read only</label>
+            <label><input type="checkbox" data-state="disabled"> Disabled</label>
+          </div>
+          <div class="tools" id="methods">
+            <button type="button" class="btn" data-call="open">open()</button>
+            <button type="button" class="btn" data-call="close">close()</button>
+            <button type="button" class="btn" data-call="selectToday">selectToday()</button>
+            <button type="button" class="btn" data-call="clear">clear()</button>
+          </div>
+          <div class="tools">
+            <input class="in" id="set-value" aria-label="Value for setValue" placeholder="2083-09-16">
+            <button type="button" class="btn" data-call="setValue">setValue()</button>
+          </div>
+        </div>
+        <div>
+          <dl class="facts" id="facts"></dl>
+          <pre id="log" tabindex="0" aria-label="Events"></pre>
+        </div>
+      </div>
+    </section>
+
+    <section id="code">
+      <h2>Copy the settings</h2>
+      <p class="lead">Only what differs from the defaults. The second group reads the submitted value on the server or in the page.</p>
+      <div class="tabs" id="tabs"></div>
+      <div id="files"></div>
+    </section>
+
+    <section id="ready">
+      <h2>Ready-made fields</h2>
+      <p class="lead">Common fields for banking, government and accounts. Load one into the settings to change it or copy its code.</p>
+      <div class="cards" id="cards"></div>
+    </section>
+
+    <section id="typing">
+      <h2>How typed text is read</h2>
+      <p class="lead">Uses the language, format and calendars from the settings.</p>
+      <div class="panel">
+        <div class="line">
+          <label>Type anything<input class="in" id="typed" value="17 poush 2083"></label>
+          <label class="small">In a field for<select class="in" id="typed-calendar"><option>BS</option><option>AD</option></select></label>
+        </div>
+        <dl class="facts" id="typed-result" aria-live="polite"></dl>
+      </div>
+      <div class="panel scroll" style="margin-top:14px"><table><thead><tr><th>Text</th><th>BS</th><th>AD</th></tr></thead><tbody id="examples"></tbody></table></div>
+    </section>
+
+    <section id="convert">
+      <h2>Convert and check</h2>
+      <p class="lead">The same date in the picker and in the Rust library (WASM), which the other languages use.</p>
+      <div class="panel">
+        <div class="line">
+          <label>Date, YYYY-MM-DD<input class="in" id="from" value="2083-09-16"></label>
+          <label class="small">Calendar<select class="in" id="from-calendar"><option>BS</option><option>AD</option></select></label>
+          <label class="small">Add days<input class="in" id="add" type="number" value="0"></label>
+          <label>Format<input class="in" id="pattern" value="%d %B %Y"></label>
+        </div>
+        <div class="scroll"><table><thead><tr><th></th><th>Picker</th><th>Rust library</th></tr></thead><tbody id="converted"></tbody></table></div>
+        <div class="tools"><button type="button" class="btn" id="check-all">Check every day, BS 1975 to 2100</button><span id="check-result" role="status"></span></div>
+      </div>
+    </section>
+
+    <section id="keys">
+      <h2>Keyboard</h2>
+      <div class="panel scroll"><table><tbody>
+        <tr><th>In the field</th><td><kbd>↓</kbd> opens the calendar, <kbd>Enter</kbd> accepts what was typed</td></tr>
+        <tr><th>Day or week</th><td><kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd>, and <kbd>Home</kbd> <kbd>End</kbd> for the ends of the week</td></tr>
+        <tr><th>Month or year</th><td><kbd>PgUp</kbd> <kbd>PgDn</kbd>, with <kbd>Shift</kbd> for a year</td></tr>
+        <tr><th>Month and year grids</th><td>Arrow keys move, <kbd>Enter</kbd> chooses, <kbd>Esc</kbd> goes back to the days</td></tr>
+        <tr><th>Choose or leave</th><td><kbd>Enter</kbd> or <kbd>Space</kbd> selects, <kbd>Esc</kbd> closes</td></tr>
+      </tbody></table></div>
+    </section>
+  </main>
+</div>
+<script type="module" src="playground.js"></script>
+</body>
+</html>
