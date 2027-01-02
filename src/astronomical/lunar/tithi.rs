@@ -6,6 +6,7 @@
 use super::elp2000::Elp2000Calculator;
 use crate::astronomical::core::{
     JulianDay, constants::SYNODIC_MONTH, newton_raphson::NewtonRaphsonSolver,
+    time::utc_to_dynamical,
 };
 use crate::astronomical::solar::position::SolarCalculator;
 use crate::astronomical::solar::sunrise::kathmandu_sunrise;
@@ -93,9 +94,6 @@ impl Tithi {
 
 pub struct TithiCalculator;
 
-/// The positions are for dynamical time, which is about 70 seconds ahead of UTC
-const DELTA_T_DAYS: f64 = 70.0 / 86400.0;
-
 impl TithiCalculator {
     /// The Tithi of an AD date: the one at sunrise in Kathmandu, as in a printed calendar
     pub fn of_day(year: i32, month: u8, day: u8) -> Tithi {
@@ -104,7 +102,7 @@ impl TithiCalculator {
 
     /// Calculate the current Tithi at a given Julian Day (UTC)
     pub fn get_tithi(jd: JulianDay) -> Tithi {
-        let jd = jd.add_days(DELTA_T_DAYS);
+        let jd = utc_to_dynamical(jd);
         let sun_long = SolarCalculator::apparent_longitude(jd);
         let moon_long = Elp2000Calculator::apparent_longitude(jd);
 

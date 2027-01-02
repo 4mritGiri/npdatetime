@@ -35,7 +35,9 @@ pub mod prelude {
     pub use crate::core::error::{NpdatetimeError, Result};
 
     #[cfg(feature = "astronomical")]
-    pub use crate::astronomical::{AstronomicalCalendar, SankrantiFinder, TithiCalculator};
+    pub use crate::astronomical::{
+        AstronomicalCalendar, BsYear, Panchang, SankrantiFinder, TithiCalculator, festivals,
+    };
 }
 
 /// Library version

@@ -6,7 +6,9 @@
 use super::vsop87::Vsop87Calculator;
 use crate::astronomical::calendar::BsDate;
 use crate::astronomical::core::{
-    JulianDay, newton_raphson::NewtonRaphsonSolver, time::get_ayanamsha,
+    JulianDay,
+    newton_raphson::NewtonRaphsonSolver,
+    time::{get_ayanamsha, utc_to_dynamical},
 };
 
 /// Information about a Sankranti event
@@ -61,7 +63,7 @@ impl SankrantiFinder {
 
         // Function to find root for: nirayana_sun_longitude(jd) - target_long = 0
         let f = |jd: f64| {
-            let julian_day = JulianDay(jd);
+            let julian_day = utc_to_dynamical(JulianDay(jd));
             let sayana_long = Vsop87Calculator::sun_apparent_longitude(julian_day);
             let ayanamsha = get_ayanamsha(julian_day);
             let nirayana_long = (sayana_long - ayanamsha).rem_euclid(360.0);
@@ -104,5 +106,24 @@ impl SankrantiFinder {
         }
 
         Ok(results)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_sankranti_times() {
+        // (BS year, sign, Julian Day in UTC), from the Swiss Ephemeris with the Lahiri ayanamsha
+        for (year, sign, expected) in [
+            (2081, 0, 2460414.1489),
+            (2083, 3, 2461238.2565),
+            (2083, 9, 2461420.1531),
+            (1999, 6, 2430649.5660),
+        ] {
+            let found = SankrantiFinder::find_all_in_year(year).unwrap()[sign].julian_day;
+            assert!((found.0 - expected).abs() * 1440.0 < 5.0, "{year} {sign}");
+        }
     }
 }

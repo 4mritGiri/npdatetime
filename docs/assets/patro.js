@@ -1,21 +1,19 @@
 /** The patro: a month on the wall, the panchang of a day and of a month, and the whole year with its festivals. */
 import { CALENDARS, fiscalQuarter, fiscalYear, toSerial } from "../picker.js";
 import { MONTHS, SHORT, WEEKDAYS, drawMonth, el, isOfficial, keepDay, keptDay, longAD, longBS, nepali, today, weekday } from "./calendar.js";
-import { festivals } from "./festivals.js";
-import { SKY, clock, dayOf, panchang } from "./panchang.js";
+import { SKY, clock, dayOf, events as eventsOf, panchang } from "./panchang.js";
 
 const $ = (id) => document.getElementById(id);
 const two = (x) => String(x).padStart(2, "0");
 /** The calendar that is shown: the official one, or that of the sky. */
 let BS = CALENDARS.BS;
-let marks = () => [];
-const events = (day) => marks(day, BS);
+const events = (day) => eventsOf(day, BS);
 
 /** "Dec 31, 2026" without its year. */
 const short = (text) => text.replace(/,.*/, "");
 /** The time on that day, or with the date when it is on another one. */
 const time = (t, day) => `${clock(t)}${dayOf(t) === day ? "" : `, ${short(longAD(dayOf(t)))}`}`;
-const both = (x) => [x.en, " ", el("span", { lang: "ne" }, x.ne)];
+const both = (x) => [x.name, " ", el("span", { lang: "ne" }, x.nameNp)];
 const list = (rows) => el("dl", { className: "np-answers" }, ...rows.flatMap(([name, ...value]) => [el("dt", {}, name), el("dd", {}, el("span", {}, ...value.flat()))]));
 
 /* ---- one day ---- */
@@ -36,14 +34,14 @@ function drawDay(sky) {
   const away = day - today();
   const [now] = sky.tithi;
   $("np-day").replaceChildren(
-    el("div", { className: "np-day-head" }, el("div", {}, el("p", { className: "np-big", lang: "ne" }, short(longBS(day, BS, 1))), el("p", { lang: "ne" }, `${nepali.n(y)}, ${now.ne}`)), moonPicture(sky.angle)),
-    ...events(day).map((x) => el("p", { className: `np-feast${x.holiday ? " holiday" : ""}` }, el("b", { lang: "ne" }, x.ne), ` ${x.en}`)),
+    el("div", { className: "np-day-head" }, el("div", {}, el("p", { className: "np-big", lang: "ne" }, short(longBS(day, BS, 1))), el("p", { lang: "ne" }, `${nepali.n(y)}, ${now.nameNp}`)), moonPicture(sky.elongation)),
+    ...events(day).map((x) => el("p", { className: `np-feast${x.holiday ? " holiday" : ""}` }, el("b", { lang: "ne" }, x.nameNp), ` ${x.name}`)),
     list([
       ["AD", longAD(day)],
       ...(BS === SKY && isOfficial(day) ? [["Official BS", longBS(day)]] : []),
       ["Day", `${WEEKDAYS[weekday(day)]}${away ? `, ${Math.abs(away).toLocaleString("en")} ${Math.abs(away) === 1 ? "day" : "days"} ${away > 0 ? "from now" : "ago"}` : ", today"}`],
-      ["Tithi", `${now.en}, until ${time(now.until, day)}`],
-      ["Moon", `${Math.round(50 - 50 * Math.cos((sky.angle * Math.PI) / 180))}% lit`],
+      ["Tithi", `${now.name}, until ${time(now.end, day)}`],
+      ["Moon", `${sky.moonLit}% lit`],
       ["Sun", `Rises ${clock(sky.sunrise)}, sets ${clock(sky.sunset)}`],
       ...(fy ? [["Fiscal year", `${fy}/${two((fy + 1) % 100)}, quarter ${fiscalQuarter(day)}`]] : []),
     ]),
@@ -51,15 +49,15 @@ function drawDay(sky) {
 }
 
 function drawPanchang(sky) {
-  const runs = (parts, more = "") => parts.map((x, i) => el("span", { className: "np-run" }, ...both(x), i ? " " : `${more} `, el("small", {}, `until ${time(x.until, day)}`)));
-  const period = ([from, to]) => `${clock(from)} to ${clock(to)}`;
-  const minutes = Math.round((sky.sunset - sky.sunrise) * 1440);
+  const runs = (parts, more = "") => parts.map((x, i) => el("span", { className: "np-run" }, ...both(x), i ? " " : `${more} `, el("small", {}, `until ${time(x.end, day)}`)));
+  const period = ({ start, end }) => `${clock(start)} to ${clock(end)}`;
+  const minutes = Math.round((sky.sunset - sky.sunrise) / 60000);
   const group = (title, rows) => el("div", {}, el("h3", {}, title), list(rows));
   $("np-panchang-title").textContent = `Panchang of ${longBS(day, BS)}`;
   $("np-panchang").replaceChildren(
     group("The five parts", [
       ["Tithi", runs(sky.tithi)],
-      ["Nakshatra", runs(sky.nakshatra, `, quarter ${sky.quarter}`)],
+      ["Nakshatra", runs(sky.nakshatra, `, quarter ${sky.nakshatraQuarter}`)],
       ["Yoga", runs(sky.yoga)],
       ["Karana", runs(sky.karana)],
       ["Bar", `${WEEKDAYS[weekday(day)]} `, el("span", { lang: "ne" }, `${SHORT[weekday(day)]}बार`)],
@@ -68,27 +66,27 @@ function drawPanchang(sky) {
       ["Sunrise", clock(sky.sunrise)],
       ["Sunset", clock(sky.sunset)],
       ["Day length", `${Math.floor(minutes / 60)} h ${minutes % 60} min`],
-      ["Moonrise", sky.moonrise ? clock(sky.moonrise) : "None on this day"],
-      ["Moonset", sky.moonset ? clock(sky.moonset) : "None on this day"],
-      ["Sun in", both(sky.sun)],
-      ["Moon in", runs(sky.moon)],
+      ["Moonrise", sky.moonrise ? time(sky.moonrise, day) : "None on this day"],
+      ["Moonset", sky.moonset ? time(sky.moonset, day) : "None on this day"],
+      ["Sun in", both(sky.sunRashi)],
+      ["Moon in", runs(sky.moonRashi)],
     ]),
     group("Month and year", [
-      ["Lunar month", sky.leap ? "Leap month (adhik) of " : "", both(sky.month)],
-      ["Paksha", both(sky.paksha)],
+      ["Lunar month", sky.leapMonth ? "Leap month (adhik) of " : "", both(sky.lunarMonth)],
+      ["Paksha", both(sky.paksha), sky.paksha.name === "Shukla" ? ", the moon grows" : ", the moon shrinks"],
       ...(sky.sankranti ? [["Sankranti", both(sky.sankranti), ` at ${time(sky.sankranti.at, day)}`]] : []),
-      ["Ritu", both(sky.season)],
-      ["Ayana", both(sky.north ? { en: "Uttarayana", ne: "उत्तरायण" } : { en: "Dakshinayana", ne: "दक्षिणायन" })],
+      ["Ritu", both(sky.ritu)],
+      ["Ayana", both(sky.ayana)],
       ["Nepal Sambat", sky.nepalSambat > 0 ? String(sky.nepalSambat) : "Not yet begun"],
-      ["Shaka Sambat", sky.shaka > 0 ? String(sky.shaka) : "Not yet begun"],
-      ["Kali year", String(sky.kali)],
+      ["Shaka Sambat", sky.shakaSambat > 0 ? String(sky.shakaSambat) : "Not yet begun"],
+      ["Kali year", String(sky.kaliYear)],
     ]),
     group("Times of the day", [
-      ["Brahma muhurta", period(sky.brahma)],
-      ["Abhijit muhurta", period(sky.abhijit)],
-      ["Rahu kaal", period(sky.rahu)],
-      ["Yamaganda", period(sky.yama)],
-      ["Gulika kaal", period(sky.gulika)],
+      ["Brahma muhurta", period(sky.brahmaMuhurta)],
+      ["Abhijit muhurta", period(sky.abhijitMuhurta)],
+      ["Rahu kaal", period(sky.rahuKaal)],
+      ["Yamaganda", period(sky.yamaganda)],
+      ["Gulika kaal", period(sky.gulikaKaal)],
     ]),
   );
 }
@@ -108,14 +106,14 @@ function drawTable() {
     // what ends before the next sunrise, or the one that is there all day
     const ends = (parts) => {
       const some = parts.slice(0, -1);
-      return el("td", {}, ...(some.length ? some : parts).map((x) => el("span", { className: "np-run" }, el("span", { lang: "ne" }, x.ne), " ", el("small", {}, time(x.until, at)))));
+      return el("td", {}, ...(some.length ? some : parts).map((x) => el("span", { className: "np-run" }, el("span", { lang: "ne" }, x.nameNp), " ", el("small", {}, time(x.end, at)))));
     };
-    const plain = (t) => el("td", {}, t ? clock(t) : "–");
+    const plain = (t) => el("td", {}, t ? time(t, at) : "–");
     return el(
       "tr",
       { className: weekday(at) % 6 ? "" : "off" },
       el("th", { scope: "row" }, el("b", { lang: "ne" }, nepali.n(i + 1)), ` ${WEEKDAYS[weekday(at)].slice(0, 3)}`, el("small", {}, short(longAD(at)))),
-      ...[sky.tithi, sky.nakshatra, sky.yoga, sky.karana, sky.moon].map(ends),
+      ...[sky.tithi, sky.nakshatra, sky.yoga, sky.karana, sky.moonRashi].map(ends),
       ...[sky.sunrise, sky.sunset, sky.moonrise, sky.moonset].map(plain),
     );
   });
@@ -135,7 +133,7 @@ function mini(y, m) {
         const at = first + i + k;
         const printed = events(at).filter((x) => x.holiday);
         const cell = el("td", { className: [(k % 6 === 0 || printed.length) && "off", printed.length && "feast", at === today() && "today"].filter(Boolean).join(" ") }, nepali.n(i + k + 1));
-        if (printed.length) cell.title = printed.map((x) => x.en).join(", ");
+        if (printed.length) cell.title = printed.map((x) => x.name).join(", ");
         return cell;
       })),
     );
@@ -162,7 +160,7 @@ function drawYear(y) {
   const rows = [];
   for (let at = BS.serial(y, 1, 1), end = BS.serial(y, 12, BS.len(y, 12)); at <= end; at++) {
     for (const x of events(at)) {
-      const open = el("button", { type: "button", className: x.holiday ? "holiday" : "" }, el("span", {}, short(longBS(at, BS))), el("b", {}, x.en), el("small", {}, `${WEEKDAYS[weekday(at)]}, ${longAD(at)}`));
+      const open = el("button", { type: "button", className: x.holiday ? "holiday" : "" }, el("span", {}, short(longBS(at, BS))), el("b", {}, x.name), el("small", {}, `${WEEKDAYS[weekday(at)]}, ${longAD(at)}`));
       open.addEventListener("click", () => goTo(at));
       rows.push(el("li", {}, open));
     }
@@ -251,12 +249,3 @@ function start() {
   return kept;
 }
 choose(start());
-
-fetch(new URL("festivals.json", import.meta.url))
-  .then((response) => response.json())
-  .then((rules) => {
-    marks = festivals(rules);
-    drawnYear = "";
-    draw();
-  })
-  .catch(() => ($("np-feasts-note").textContent = "The festivals could not be loaded."));

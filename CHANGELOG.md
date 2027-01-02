@@ -19,8 +19,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The website comes in four designs, each light and dark: Poster, Bahi-Khata, Night Desk and Lokta. Choose with the
   Design button. `Ctrl+K` opens the search, which also takes commands.
 - A full patro on the website: the whole panchang of a day or a month, festivals, the year at a glance, and printing.
-  It shows the official calendar for BS 1975 to 2100 or the astronomical one for any year. Everything is calculated from
-  the sun and the moon; `make holidays` writes the festival rules from `django-npdt`.
+  It shows the official calendar for BS 1975 to 2100 or the astronomical one for any year. Everything on it comes
+  from the library.
+- **Panchang and festivals** in Rust, JavaScript, Python and PHP. `panchang()` of a date has the tithi, nakshatra, yoga, karana,
+  sunrise, moonrise, lunar month, Rahu kaal and more. `festivals(year)` has the holidays and festivals of any BS year from 1 to
+  9999, calculated from their tithi. In Rust: `Panchang` and `festivals` with the `astronomical` feature.
+- `BsDate.monthStarts(year)` in JavaScript, `kathmandu_sunset` in Rust.
 - `update_version.py` also updates the READMEs, the documentation and the changelogs.
 
 ### Changed
@@ -38,6 +42,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the months began a day early or late in `BsDate`, and no leap month was ever found. Month starts now agree with the
   official calendar for 74% of months (44% before) and the others differ by a day. `NepaliDate` uses the official month
   lengths and was not affected.
+- Sankranti times are within about 5 minutes of the Swiss Ephemeris from 1918 to 2044. They were up to 17 minutes off.
+- `JulianDay` and `BsDate` use the Gregorian calendar before 1582 in both directions. They mixed it with the Julian one.
+- A start or end time in `tithi_details()` in the last half second of a day had the wrong date.
 
 ## 0.2.14 - 2027-01-01
 

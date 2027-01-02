@@ -9,4 +9,4 @@ crate-type = ["cdylib"]
 
 [dependencies]
 ext-php-rs = "0.11"
-npdatetime = { path = "../.." }
+npdatetime = { path = "../..", features = ["astronomical"] }

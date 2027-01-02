@@ -48,6 +48,23 @@ bs < NepaliDate(2084, 1, 1)                                    # True
 NepaliDate(2084, 1, 1).to_ordinal() - bs.to_ordinal()          # days between
 ```
 
+## Panchang and festivals
+
+```python
+from npdatetime import festivals
+
+day = NepaliDate(2083, 9, 18).panchang()
+day["tithi"][0]["name"]        # Krishna Dashami, and it can change during the day
+day["nakshatra"][0]["end"]     # 2027-01-02 19:34:40, Nepal time
+day["sunrise"]                 # 2027-01-02 06:54:42
+
+for x in festivals(2083):      # also for years before 1975 and after 2100
+    if x["holiday"]:
+        print(x["ad"], x["name"], x["name_np"])   # (2026, 4, 14) New Year नयाँ वर्ष
+```
+
+Festivals are calculated from their tithi. The government can announce the neighbouring day. See the [patro](patro.md).
+
 ## Your own calendar
 
 ```python

@@ -1,6 +1,7 @@
-use crate::astronomical::calendar::BsCalendar;
+use crate::astronomical::calendar::SolarMonthCalculator;
 use crate::astronomical::core::JulianDay;
-use crate::astronomical::core::time::utc_to_npt;
+use crate::astronomical::core::time::{npt_to_utc, utc_to_npt};
+use crate::core::date::{days_to_gregorian, gregorian_to_days};
 use crate::core::error::{NpdatetimeError, Result};
 use std::fmt;
 
@@ -16,9 +17,8 @@ pub struct BsDate {
     pub day: u8,
 }
 
-/// Number of the civil day. A Julian Day begins at noon, a date at midnight.
-fn day_number(npt: JulianDay) -> f64 {
-    (npt.0 + 0.5).floor()
+fn month_starts(year: i32) -> Result<[i64; 13]> {
+    SolarMonthCalculator::month_starts(year).map_err(NpdatetimeError::CalculationError)
 }
 
 impl BsDate {
@@ -31,8 +31,8 @@ impl BsDate {
             )));
         }
 
-        let cal = BsCalendar::new();
-        let max_day = cal.calculate_month_days(year, month);
+        let starts = month_starts(year)?;
+        let max_day = (starts[month as usize] - starts[month as usize - 1]) as u8;
         if day < 1 || day > max_day {
             return Err(NpdatetimeError::InvalidDate(format!(
                 "Day must be between 1 and {}, got {}",
@@ -45,105 +45,43 @@ impl BsDate {
 
     /// Convert Julian Day to BS Date
     pub fn from_julian_day(jd: JulianDay) -> Result<Self> {
-        // Convert to Nepal Local Time
-        let npt_jd = utc_to_npt(jd);
-        let (g_year, _g_month, _g_day, _) = npt_jd.to_gregorian();
+        Self::from_day(utc_to_npt(jd).day())
+    }
 
-        // Approximate BS year. Most of the year, BS = G + 57.
-        // Baisakh usually starts in April (4).
-        let mut bs_year = g_year + 57;
-        let cal = BsCalendar::new();
-
-        use crate::astronomical::solar::sankranti::SankrantiFinder;
-        // Search for Mesh Sankranti in the current Gregorian year
-        let mesh_sankranti =
-            SankrantiFinder::find_sankranti(0, JulianDay::from_gregorian(g_year, 4, 1, 0.0))
-                .map_err(NpdatetimeError::CalculationError)?;
-
-        let mut npt_mesh_jd = utc_to_npt(mesh_sankranti.julian_day);
-
-        if day_number(npt_jd) < day_number(npt_mesh_jd) {
-            bs_year -= 1;
-            let prev_mesh = SankrantiFinder::find_sankranti(
-                0,
-                JulianDay::from_gregorian(g_year - 1, 4, 1, 0.0),
-            )
-            .map_err(NpdatetimeError::CalculationError)?;
-            npt_mesh_jd = utc_to_npt(prev_mesh.julian_day);
+    /// The date of a day that has its number from `gregorian_to_days`
+    pub(crate) fn from_day(day: i64) -> Result<Self> {
+        // BS is 57 years ahead from Baisakh, which begins in April in our time
+        let mut year = days_to_gregorian(day).0 + 57;
+        let mut starts = month_starts(year)?;
+        if day < starts[0] {
+            year -= 1;
+            starts = month_starts(year)?;
         }
-
-        let mut remaining_days = (day_number(npt_jd) - day_number(npt_mesh_jd)) as i64;
-        let mut bs_month = 1u8;
-
-        let info = cal
-            .get_year_info(bs_year)
-            .map_err(NpdatetimeError::CalculationError)?;
-
-        while bs_month <= 12 {
-            let month_days = info.month_lengths[bs_month as usize - 1] as i64;
-            if remaining_days >= month_days {
-                remaining_days -= month_days;
-                bs_month += 1;
-            } else {
-                break;
-            }
-        }
-
-        if bs_month > 12 {
-            // This case should theoretically not be hit if month_lengths are correct
-            bs_year += 1;
-            bs_month = 1;
-        }
-
+        let month = starts.partition_point(|&start| start <= day).min(12);
         Ok(BsDate {
-            year: bs_year,
-            month: bs_month,
-            day: (remaining_days + 1) as u8,
+            year,
+            month: month as u8,
+            day: (day - starts[month - 1] + 1) as u8,
         })
     }
 
     /// Convert BS Date to Julian Day (noon in NPT)
     pub fn to_julian_day(&self) -> Result<JulianDay> {
-        use crate::astronomical::solar::sankranti::SankrantiFinder;
-
-        // CONSISTENCY: We use the same anchor logic as from_julian_day
-        let mesh_sankranti = SankrantiFinder::find_sankranti(
-            0,
-            JulianDay::from_gregorian(self.year - 57, 4, 1, 0.0),
-        )
-        .map_err(NpdatetimeError::CalculationError)?;
-
-        let npt_mesh_jd = utc_to_npt(mesh_sankranti.julian_day);
-        let mut total_days = 0i64;
-
-        let cal = BsCalendar::new();
-        let info = cal
-            .get_year_info(self.year)
-            .map_err(NpdatetimeError::CalculationError)?;
-
-        for m in 1..self.month {
-            total_days += info.month_lengths[m as usize - 1] as i64;
-        }
-
-        total_days += (self.day - 1) as i64;
-
-        // Noon of the day in NPT
-        let jd_npt = JulianDay(day_number(npt_mesh_jd) + total_days as f64);
-
-        // Convert back to UTC
-        use crate::astronomical::core::time::npt_to_utc;
-        Ok(npt_to_utc(jd_npt))
+        let first = month_starts(self.year)?[self.month as usize - 1];
+        Ok(npt_to_utc(JulianDay::from_day(
+            first + i64::from(self.day) - 1,
+            12.0,
+        )))
     }
 
     pub fn to_gregorian(&self) -> Result<(i32, u8, u8)> {
         let jd = self.to_julian_day()?;
-        let (y, m, d, _) = jd.to_gregorian();
+        let (y, m, d, _) = utc_to_npt(jd).to_gregorian();
         Ok((y, m, d))
     }
 
     pub fn from_gregorian(year: i32, month: u8, day: u8) -> Result<Self> {
-        let jd = JulianDay::from_gregorian(year, month, day, 12.0); // Midday
-        Self::from_julian_day(jd)
+        Self::from_day(gregorian_to_days(year, month, day))
     }
 }
 
@@ -194,5 +132,27 @@ mod tests {
         assert_eq!(date.year, 2081);
         assert_eq!(date.month, 1);
         assert_eq!(date.day, 1);
+    }
+
+    #[test]
+    fn test_any_year_has_every_day_once() {
+        for year in [1, 57, 500, 1639, 1974, 2101, 5000, 9999] {
+            let mut day = month_starts(year).unwrap()[0];
+            for (i, length) in SolarMonthCalculator::calculate_month_lengths(year)
+                .unwrap()
+                .into_iter()
+                .enumerate()
+            {
+                assert!((29..=32).contains(&length));
+                for d in [1, length] {
+                    let date = BsDate::new(year, i as u8 + 1, d).unwrap();
+                    assert_eq!(BsDate::from_day(day + i64::from(d) - 1).unwrap(), date);
+                    let (y, m, d) = date.to_gregorian().unwrap();
+                    assert_eq!(BsDate::from_gregorian(y, m, d).unwrap(), date);
+                }
+                day += i64::from(length);
+            }
+            assert_eq!(day, month_starts(year + 1).unwrap()[0]);
+        }
     }
 }

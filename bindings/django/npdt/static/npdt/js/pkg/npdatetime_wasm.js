@@ -56,6 +56,30 @@ export class BsDate {
         return ret;
     }
     /**
+     * The day on which each month of a year begins, and the next year: 13 numbers, in days from
+     * 1 January 1970. With them any date of the year is found without asking again.
+     * @param {number} year
+     * @returns {Int32Array}
+     */
+    static monthStarts(year) {
+        try {
+            const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+            wasm.bsdate_monthStarts(retptr, year);
+            var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
+            var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
+            var r2 = getDataViewMemory0().getInt32(retptr + 4 * 2, true);
+            var r3 = getDataViewMemory0().getInt32(retptr + 4 * 3, true);
+            if (r3) {
+                throw takeObject(r2);
+            }
+            var v1 = getArrayI32FromWasm0(r0, r1).slice();
+            wasm.__wbindgen_export3(r0, r1 * 4, 4);
+            return v1;
+        } finally {
+            wasm.__wbindgen_add_to_stack_pointer(16);
+        }
+    }
+    /**
      * Create a new astronomical BS date
      * @param {number} year
      * @param {number} month
@@ -74,6 +98,34 @@ export class BsDate {
             this.__wbg_ptr = r0;
             BsDateFinalization.register(this, this.__wbg_ptr, this);
             return this;
+        } finally {
+            wasm.__wbindgen_add_to_stack_pointer(16);
+        }
+    }
+    /**
+     * The panchang of the day in Kathmandu, from sunrise to the next sunrise
+     *
+     * @returns {object} tithi, nakshatra, yoga, karana and moonRashi are lists of
+     *   {index, name, nameNp, start, end}; the first one is there at sunrise. All moments are
+     *   milliseconds for `new Date()`. moonrise and moonset can be null.
+     *
+     * @example
+     * const day = new BsDate(2083, 9, 18).panchang();
+     * day.tithi[0].name;              // "Krishna Dashami"
+     * new Date(day.sunrise);
+     * @returns {any}
+     */
+    panchang() {
+        try {
+            const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+            wasm.bsdate_panchang(retptr, this.__wbg_ptr);
+            var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
+            var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
+            var r2 = getDataViewMemory0().getInt32(retptr + 4 * 2, true);
+            if (r2) {
+                throw takeObject(r1);
+            }
+            return takeObject(r0);
         } finally {
             wasm.__wbindgen_add_to_stack_pointer(16);
         }
@@ -397,6 +449,34 @@ export class NepaliDate {
         }
     }
     /**
+     * The panchang of the day in Kathmandu, from sunrise to the next sunrise
+     *
+     * @returns {object} tithi, nakshatra, yoga, karana and moonRashi are lists of
+     *   {index, name, nameNp, start, end}; the first one is there at sunrise. All moments are
+     *   milliseconds for `new Date()`. moonrise and moonset can be null.
+     *
+     * @example
+     * const day = new NepaliDate(2083, 9, 18).panchang();
+     * day.tithi[0].name;              // "Krishna Dashami"
+     * new Date(day.sunrise);
+     * @returns {any}
+     */
+    panchang() {
+        try {
+            const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+            wasm.nepalidate_panchang(retptr, this.__wbg_ptr);
+            var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
+            var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
+            var r2 = getDataViewMemory0().getInt32(retptr + 4 * 2, true);
+            if (r2) {
+                throw takeObject(r1);
+            }
+            return takeObject(r0);
+        } finally {
+            wasm.__wbindgen_add_to_stack_pointer(16);
+        }
+    }
+    /**
      * Get the tithi of the day: the one at sunrise in Kathmandu, as in a printed calendar
      *
      * @returns {string} Tithi name (e.g., "Shukla Pratipada")
@@ -535,10 +615,62 @@ export class NepaliDate {
 if (Symbol.dispose) NepaliDate.prototype[Symbol.dispose] = NepaliDate.prototype.free;
 
 /**
+ * The holidays and festivals of a BS year, in the order of their days
+ *
+ * @param {number} bsYear - 1 to 9999
+ * @param {boolean} [astronomical] - Take the year of the astronomical calendar. Years outside 1975-2100 always are.
+ * @returns {Array} [{name, nameNp, holiday, bs: [year, month, day], ad: [year, month, day]}]
+ *
+ * @example
+ * festivals(2083).find((x) => x.name === "Tihar (Bhai Tika)").ad; // [2026, 11, 11]
+ * @param {number} bs_year
+ * @param {boolean | null} [astronomical]
+ * @returns {Array<any>}
+ */
+export function festivals(bs_year, astronomical) {
+    try {
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        wasm.festivals(retptr, bs_year, isLikeNone(astronomical) ? 0xFFFFFF : astronomical ? 1 : 0);
+        var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
+        var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
+        var r2 = getDataViewMemory0().getInt32(retptr + 4 * 2, true);
+        if (r2) {
+            throw takeObject(r1);
+        }
+        return takeObject(r0);
+    } finally {
+        wasm.__wbindgen_add_to_stack_pointer(16);
+    }
+}
+
+/**
  * Initialize WASM module
  */
 export function init() {
     wasm.init();
+}
+
+/**
+ * The panchang of an AD date. See `NepaliDate.panchang()`.
+ * @param {number} year
+ * @param {number} month
+ * @param {number} day
+ * @returns {any}
+ */
+export function panchang(year, month, day) {
+    try {
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        wasm.panchang(retptr, year, month, day);
+        var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
+        var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
+        var r2 = getDataViewMemory0().getInt32(retptr + 4 * 2, true);
+        if (r2) {
+            throw takeObject(r1);
+        }
+        return takeObject(r0);
+    } finally {
+        wasm.__wbindgen_add_to_stack_pointer(16);
+    }
 }
 
 /**
@@ -628,13 +760,25 @@ function __wbg_get_imports() {
             const ret = new Error();
             return addHeapObject(ret);
         },
+        __wbg_new_32b398fb48b6d94a: function() {
+            const ret = new Array();
+            return addHeapObject(ret);
+        },
         __wbg_new_da52cf8fe3429cb2: function() {
             const ret = new Object();
             return addHeapObject(ret);
         },
+        __wbg_push_d2ae3af0c1217ae6: function(arg0, arg1) {
+            const ret = getObject(arg0).push(getObject(arg1));
+            return ret;
+        },
         __wbg_set_6be42768c690e380: function(arg0, arg1, arg2) {
             getObject(arg0)[takeObject(arg1)] = takeObject(arg2);
         },
+        __wbg_set_8535240470bf2500: function() { return handleError(function (arg0, arg1, arg2) {
+            const ret = Reflect.set(getObject(arg0), getObject(arg1), getObject(arg2));
+            return ret;
+        }, arguments); },
         __wbg_stack_3b0d974bbf31e44f: function(arg0, arg1) {
             const ret = getObject(arg1).stack;
             const ptr1 = passStringToWasm0(ret, wasm.__wbindgen_export, wasm.__wbindgen_export2);
@@ -723,10 +867,22 @@ function getUint8ArrayMemory0() {
 
 function getObject(idx) { return heap[idx]; }
 
+function handleError(f, args) {
+    try {
+        return f.apply(this, args);
+    } catch (e) {
+        wasm.__wbindgen_export4(addHeapObject(e));
+    }
+}
+
 let heap = new Array(1024).fill(undefined);
 heap.push(undefined, null, true, false);
 
 let heap_next = heap.length;
+
+function isLikeNone(x) {
+    return x === undefined || x === null;
+}
 
 function passStringToWasm0(arg, malloc, realloc) {
     if (realloc === undefined) {

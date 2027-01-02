@@ -237,7 +237,8 @@ class HolidayProviderTest(TestCase):
 
     def test_festivals_fall_on_the_published_days(self):
         provider = NepalPublicHolidays()
-        self.assertEqual(set(self.PUBLISHED_FESTIVALS), {f[3] for f in provider.FESTIVALS})
+        fixed = {"New Year", "Constitution Day", "Maghe Sankranti", "Labour Day"}
+        self.assertEqual(set(self.PUBLISHED_FESTIVALS) | fixed, {h.name for year in (2082, 2083) for h in provider.get_holidays(year)})
         for name, published in self.PUBLISHED_FESTIVALS.items():
             for text in published:
                 ad = datetime.date.fromisoformat(text)
@@ -246,13 +247,16 @@ class HolidayProviderTest(TestCase):
                     holidays = [(h.date, h.name) for h in provider.get_holidays(bs.year, bs.month)]
                     self.assertIn((f"{bs.year}-{bs.month:02d}-{bs.day:02d}", name), holidays)
 
-    def test_each_festival_comes_once_a_year_and_in_order(self):
+    def test_each_holiday_comes_once_a_year_and_in_order(self):
         for year in range(2050, 2100):
             with self.subTest(year=year):
-                festivals = NepalPublicHolidays._festivals(year)
-                self.assertEqual(len(festivals), len(NepalPublicHolidays.FESTIVALS))
-                days = [f[0] for f in festivals]
-                self.assertEqual(days, sorted(days))
+                holidays = NepalPublicHolidays().get_holidays(year)
+                dates = [h.date for h in holidays]
+                self.assertEqual(dates, sorted(dates))
+                # Chaitra Dashain and Ram Nawami can move over New Year
+                names = [h.name for h in holidays if h.name not in ("Chaitra Dashain", "Ram Nawami")]
+                self.assertEqual(len(names), 25 if year >= 2072 else 24)
+                self.assertEqual(len(set(names)), len(names))
 
     def test_no_holidays_outside_the_calendar(self):
         provider = NepalPublicHolidays()
@@ -679,20 +683,3 @@ class EmptyFieldOptionsTest(SimpleTestCase):
         self.assertIs(options(show_input_today=False)["showInputToday"], False)
         with override_settings(NPDT_DEFAULTS={"show_placeholder": False}):
             self.assertIs(options()["showPlaceholder"], False)
-
-
-PATRO = Path(__file__).parents[3] / "docs/assets/festivals.json"
-
-
-@skipUnless(PATRO.exists(), "only in the repository")
-class PatroHolidayTest(SimpleTestCase):
-    """The patro on the website has the holiday rules of this package. If not: make holidays"""
-
-    def test_the_file_is_up_to_date(self):
-        data = json.loads(PATRO.read_text(encoding="utf-8"))
-        holidays = {key: [row[:-1] for row in data[key] if row[-1]] for key in ("tithi", "bs", "ad")}
-        self.assertEqual(holidays["tithi"], [list(row) for row in NepalPublicHolidays.FESTIVALS])
-        for key, rules in (("bs", NepalPublicHolidays.FIXED_HOLIDAYS), ("ad", NepalPublicHolidays.FIXED_AD_HOLIDAYS)):
-            self.assertEqual([[m, d, *names] for m, d, _, *names in holidays[key]], [[*day, *names] for day, names in rules.items()])
-        published = {(year, name): datetime.date(1970, 1, 1) + datetime.timedelta(days=day) for year, name, day in data["published"]}
-        self.assertEqual(published, NepalPublicHolidays.PUBLISHED)

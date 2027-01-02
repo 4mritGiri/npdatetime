@@ -1,5 +1,8 @@
 use std::collections::BTreeMap;
 
+use npdatetime_core::astronomical::core::time::npt_text;
+use npdatetime_core::astronomical::fields::{Fields, Value};
+use pyo3::IntoPyObjectExt;
 use pyo3::prelude::*;
 use pyo3::exceptions::PyValueError;
 use pyo3::types::PyDict;
@@ -221,7 +224,6 @@ impl NepaliDate {
         let (y, m, d) = self.inner.to_gregorian()
             .map_err(|e| PyValueError::new_err(e.to_string()))?;
 
-        use npdatetime_core::astronomical::core::constants::NEPAL_TZ_OFFSET;
         use npdatetime_core::astronomical::solar::sunrise::kathmandu_sunrise;
         use npdatetime_core::astronomical::TithiCalculator;
 
@@ -233,28 +235,29 @@ impl NepaliDate {
         let end_jd = TithiCalculator::find_tithi_end(tithi.index, sunrise)
             .unwrap_or(sunrise);
 
-        let start_npt = start_jd.add_days(NEPAL_TZ_OFFSET / 24.0);
-        let end_npt = end_jd.add_days(NEPAL_TZ_OFFSET / 24.0);
-
-        let (sy, sm, sd, shour) = start_npt.to_gregorian();
-        let (ey, em, ed, ehour) = end_npt.to_gregorian();
-
-        fn format_time(y: i32, m: u8, d: u8, hour_float: f64) -> String {
-            let total_secs = (hour_float * 3600.0).round() as u32;
-            let h = (total_secs / 3600) % 24;
-            let min = (total_secs % 3600) / 60;
-            let sec = total_secs % 60;
-            format!("{:04}-{:02}-{:02} {:02}:{:02}:{:02}", y, m, d, h, min, sec)
-        }
-
         let dict = PyDict::new(py);
         dict.set_item("name", format!("{} {}", tithi.paksha, tithi.name()))?;
         dict.set_item("paksha", format!("{}", tithi.paksha))?;
         dict.set_item("index", tithi.index)?;
-        dict.set_item("start_time", format_time(sy, sm, sd, shour))?;
-        dict.set_item("end_time", format_time(ey, em, ed, ehour))?;
+        dict.set_item("start_time", npt_text(start_jd))?;
+        dict.set_item("end_time", npt_text(end_jd))?;
 
         Ok(dict)
+    }
+
+    /// The panchang of the day in Kathmandu, from sunrise to the next sunrise
+    ///
+    /// Returns:
+    ///     dict: "tithi", "nakshatra", "yoga", "karana" and "moon_rashi" are lists of
+    ///         {"index", "name", "name_np", "start", "end"}; the first one is there at sunrise.
+    ///         Moments are text in Nepal time ("2027-01-02 14:40:12"), "moonrise" and
+    ///         "moonset" can be None.
+    fn panchang<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyDict>> {
+        let (y, m, d) = self.inner.to_gregorian()
+            .map_err(|e| PyValueError::new_err(e.to_string()))?;
+        let day = npdatetime_core::astronomical::Panchang::of_day(y, m as u8, d as u8)
+            .map_err(|e| PyValueError::new_err(e.to_string()))?;
+        dict(py, day.fields())
     }
 }
 
@@ -325,7 +328,6 @@ impl BsDate {
         let (y, m, d) = self.inner.to_gregorian()
             .map_err(|e| PyValueError::new_err(e.to_string()))?;
 
-        use npdatetime_core::astronomical::core::constants::NEPAL_TZ_OFFSET;
         use npdatetime_core::astronomical::solar::sunrise::kathmandu_sunrise;
         use npdatetime_core::astronomical::TithiCalculator;
 
@@ -337,28 +339,29 @@ impl BsDate {
         let end_jd = TithiCalculator::find_tithi_end(tithi.index, sunrise)
             .unwrap_or(sunrise);
 
-        let start_npt = start_jd.add_days(NEPAL_TZ_OFFSET / 24.0);
-        let end_npt = end_jd.add_days(NEPAL_TZ_OFFSET / 24.0);
-
-        let (sy, sm, sd, shour) = start_npt.to_gregorian();
-        let (ey, em, ed, ehour) = end_npt.to_gregorian();
-
-        fn format_time(y: i32, m: u8, d: u8, hour_float: f64) -> String {
-            let total_secs = (hour_float * 3600.0).round() as u32;
-            let h = (total_secs / 3600) % 24;
-            let min = (total_secs % 3600) / 60;
-            let sec = total_secs % 60;
-            format!("{:04}-{:02}-{:02} {:02}:{:02}:{:02}", y, m, d, h, min, sec)
-        }
-
         let dict = PyDict::new(py);
         dict.set_item("name", format!("{} {}", tithi.paksha, tithi.name()))?;
         dict.set_item("paksha", format!("{}", tithi.paksha))?;
         dict.set_item("index", tithi.index)?;
-        dict.set_item("start_time", format_time(sy, sm, sd, shour))?;
-        dict.set_item("end_time", format_time(ey, em, ed, ehour))?;
+        dict.set_item("start_time", npt_text(start_jd))?;
+        dict.set_item("end_time", npt_text(end_jd))?;
 
         Ok(dict)
+    }
+
+    /// The panchang of the day in Kathmandu, from sunrise to the next sunrise
+    ///
+    /// Returns:
+    ///     dict: "tithi", "nakshatra", "yoga", "karana" and "moon_rashi" are lists of
+    ///         {"index", "name", "name_np", "start", "end"}; the first one is there at sunrise.
+    ///         Moments are text in Nepal time ("2027-01-02 14:40:12"), "moonrise" and
+    ///         "moonset" can be None.
+    fn panchang<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyDict>> {
+        let (y, m, d) = self.inner.to_gregorian()
+            .map_err(|e| PyValueError::new_err(e.to_string()))?;
+        let day = npdatetime_core::astronomical::Panchang::of_day(y, m as u8, d as u8)
+            .map_err(|e| PyValueError::new_err(e.to_string()))?;
+        dict(py, day.fields())
     }
 
     fn __str__(&self) -> String {
@@ -367,6 +370,56 @@ impl BsDate {
 
     fn __repr__(&self) -> String {
         format!("BsDate({}, {}, {})", self.inner.year, self.inner.month, self.inner.day)
+    }
+}
+
+/// The holidays and festivals of a BS year, in the order of their days
+///
+/// Args:
+///     bs_year (int): 1 to 9999
+///     astronomical (bool): Take the year of the astronomical calendar. Years outside
+///         1975-2100 always are.
+///
+/// Returns:
+///     list[dict]: [{"name": str, "name_np": str, "holiday": bool, "bs": (year, month, day), "ad": (year, month, day)}]
+///
+/// Example:
+///     >>> from npdatetime import festivals
+///     >>> [x["ad"] for x in festivals(2083) if x["name"] == "Tihar (Bhai Tika)"]
+///     [(2026, 11, 11)]
+#[pyfunction]
+#[pyo3(signature = (bs_year, astronomical = false))]
+fn festivals(py: Python<'_>, bs_year: i32, astronomical: bool) -> PyResult<Vec<Bound<'_, PyDict>>> {
+    use npdatetime_core::astronomical::BsYear;
+    let calendar = if astronomical { BsYear::Astronomical } else { BsYear::Official };
+    npdatetime_core::astronomical::festivals(bs_year, calendar)
+        .map_err(|e| PyValueError::new_err(e.to_string()))?
+        .iter()
+        .map(|x| dict(py, x.fields()))
+        .collect()
+}
+
+fn dict(py: Python<'_>, fields: Fields) -> PyResult<Bound<'_, PyDict>> {
+    let dict = PyDict::new(py);
+    for (name, value) in fields {
+        dict.set_item(name, python_value(py, value)?)?;
+    }
+    Ok(dict)
+}
+
+fn python_value(py: Python<'_>, value: Value) -> PyResult<Py<PyAny>> {
+    match value {
+        Value::None => Ok(py.None()),
+        Value::Flag(x) => x.into_py_any(py),
+        Value::Number(x) => x.into_py_any(py),
+        Value::Text(x) => x.into_py_any(py),
+        Value::Time(x) => npt_text(x).into_py_any(py),
+        Value::Date(y, m, d) => (y, m, d).into_py_any(py),
+        Value::Map(x) => dict(py, x)?.into_py_any(py),
+        Value::List(x) => {
+            let items = x.into_iter().map(|x| python_value(py, x)).collect::<PyResult<Vec<_>>>()?;
+            items.into_py_any(py)
+        }
     }
 }
 
@@ -429,6 +482,7 @@ fn calendar_changes() -> Changes {
 fn npdatetime(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_class::<NepaliDate>()?;
     m.add_class::<BsDate>()?;
+    m.add_function(wrap_pyfunction!(festivals, m)?)?;
     m.add_function(wrap_pyfunction!(set_calendar, m)?)?;
     m.add_function(wrap_pyfunction!(check_calendar, m)?)?;
     m.add_function(wrap_pyfunction!(reset_calendar, m)?)?;
@@ -437,6 +491,7 @@ fn npdatetime(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add("__all__", vec![
         "NepaliDate",
         "BsDate",
+        "festivals",
         "set_calendar",
         "check_calendar",
         "reset_calendar",

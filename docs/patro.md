@@ -21,4 +21,4 @@ hide:
 
 **Is every holiday here?** No. These are the main national holidays and festivals. Local holidays, and days that the government adds during a year, are not included. Saturdays and Sundays are red, as on the other calendars of this site. Your office can have other days off.
 
-**Can I use this in my software?** The [date picker](picker.md) shows BS dates and the tithi, the [Django package](django.md) has the holidays, and the [Rust library](rust.md) has the astronomical calendar.
+**Can I use this in my software?** The [date picker](picker.md) shows BS dates and the tithi, and this page uses nothing else than the library. It gives the same panchang and festivals in [JavaScript](javascript.md), [Python](python.md), [Rust](rust.md) and [PHP](php.md), and the holidays in [Django](django.md).

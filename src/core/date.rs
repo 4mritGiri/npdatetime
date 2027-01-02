@@ -303,7 +303,7 @@ pub fn gregorian_days_since_epoch(
 }
 
 /// Number of the first day of the BS calendar table, counted as in `gregorian_to_days`
-fn epoch_day() -> i64 {
+pub(crate) fn epoch_day() -> i64 {
     gregorian_to_days(BS_EPOCH_AD.0, BS_EPOCH_AD.1, BS_EPOCH_AD.2)
 }
 

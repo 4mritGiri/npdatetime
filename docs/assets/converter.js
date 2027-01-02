@@ -32,7 +32,7 @@ function draw() {
     ["नेपाली", nepali.long(day, "BS"), nepali.n(iso(day, "BS"))],
     ["Day", WEEKDAYS[weekday(day)], ""],
     ["Fiscal year", `${english.fiscalYearName(fiscalYear(day)).replace("FY ", "")}, quarter ${fiscalQuarter(day)}`, ""],
-    ["Tithi at sunrise", `${moon.en}, ${moon.ne}`, ""],
+    ["Tithi at sunrise", `${moon.name}, ${moon.nameNp}`, ""],
     ["Sun in Kathmandu", `Rises ${sunrise}, sets ${sunset}`, ""],
   ];
   $("np-answers").replaceChildren(

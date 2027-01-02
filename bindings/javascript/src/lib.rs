@@ -13,6 +13,8 @@
 //  You should have received a copy of the MIT License
 //  along with npdatetime(Rust).  If not, see <https://opensource.org/licenses/MIT>.
 // 
+use npdatetime::astronomical::fields::{Fields, Value};
+use npdatetime::core::date::gregorian_to_days;
 use wasm_bindgen::prelude::*;
 use serde::{Deserialize, Serialize};
 
@@ -200,7 +202,7 @@ impl NepaliDate {
     pub fn tithi_details(&self) -> Result<JsValue, JsValue> {
         let (y, m, d) = self.inner.to_gregorian().map_err(|e| JsValue::from_str(&e.to_string()))?;
         
-        use npdatetime::astronomical::core::constants::NEPAL_TZ_OFFSET;
+        use npdatetime::astronomical::core::time::npt_text;
         use npdatetime::astronomical::solar::sunrise::kathmandu_sunrise;
         use npdatetime::astronomical::TithiCalculator;
         
@@ -209,20 +211,6 @@ impl NepaliDate {
         
         let start_jd = TithiCalculator::find_tithi_end(tithi.index - 1, sunrise).unwrap_or(sunrise);
         let end_jd = TithiCalculator::find_tithi_end(tithi.index, sunrise).unwrap_or(sunrise);
-        
-        let start_npt = start_jd.add_days(NEPAL_TZ_OFFSET / 24.0);
-        let end_npt = end_jd.add_days(NEPAL_TZ_OFFSET / 24.0);
-        
-        let (sy, sm, sd, shour) = start_npt.to_gregorian();
-        let (ey, em, ed, ehour) = end_npt.to_gregorian();
-        
-        fn format_time(y: i32, m: u8, d: u8, hour_float: f64) -> String {
-            let total_secs = (hour_float * 3600.0).round() as u32;
-            let h = (total_secs / 3600) % 24;
-            let min = (total_secs % 3600) / 60;
-            let sec = total_secs % 60;
-            format!("{:04}-{:02}-{:02} {:02}:{:02}:{:02}", y, m, d, h, min, sec)
-        }
         
         #[derive(Serialize)]
         struct TithiInfo {
@@ -237,11 +225,27 @@ impl NepaliDate {
             name: format!("{} {}", tithi.paksha, tithi.name()),
             paksha: format!("{}", tithi.paksha),
             index: tithi.index,
-            start_time: format_time(sy, sm, sd, shour),
-            end_time: format_time(ey, em, ed, ehour),
+            start_time: npt_text(start_jd),
+            end_time: npt_text(end_jd),
         };
         
         serde_wasm_bindgen::to_value(&info).map_err(|e| JsValue::from_str(&e.to_string()))
+    }
+
+    /// The panchang of the day in Kathmandu, from sunrise to the next sunrise
+    ///
+    /// @returns {object} tithi, nakshatra, yoga, karana and moonRashi are lists of
+    ///   {index, name, nameNp, start, end}; the first one is there at sunrise. All moments are
+    ///   milliseconds for `new Date()`. moonrise and moonset can be null.
+    ///
+    /// @example
+    /// const day = new NepaliDate(2083, 9, 18).panchang();
+    /// day.tithi[0].name;              // "Krishna Dashami"
+    /// new Date(day.sunrise);
+    #[wasm_bindgen]
+    pub fn panchang(&self) -> Result<JsValue, JsValue> {
+        let (y, m, d) = self.inner.to_gregorian().map_err(|e| JsValue::from_str(&e.to_string()))?;
+        panchang(y, m, d)
     }
 }
 
@@ -289,6 +293,32 @@ impl BsDate {
         format!("{}", self.inner)
     }
 
+    /// The day on which each month of a year begins, and the next year: 13 numbers, in days from
+    /// 1 January 1970. With them any date of the year is found without asking again.
+    #[wasm_bindgen(js_name = monthStarts)]
+    pub fn month_starts(year: i32) -> Result<Vec<i32>, JsValue> {
+        let epoch = gregorian_to_days(1970, 1, 1);
+        npdatetime::astronomical::calendar::SolarMonthCalculator::month_starts(year)
+            .map(|starts| starts.iter().map(|day| (day - epoch) as i32).collect())
+            .map_err(|e| JsValue::from_str(&e))
+    }
+
+    /// The panchang of the day in Kathmandu, from sunrise to the next sunrise
+    ///
+    /// @returns {object} tithi, nakshatra, yoga, karana and moonRashi are lists of
+    ///   {index, name, nameNp, start, end}; the first one is there at sunrise. All moments are
+    ///   milliseconds for `new Date()`. moonrise and moonset can be null.
+    ///
+    /// @example
+    /// const day = new BsDate(2083, 9, 18).panchang();
+    /// day.tithi[0].name;              // "Krishna Dashami"
+    /// new Date(day.sunrise);
+    #[wasm_bindgen]
+    pub fn panchang(&self) -> Result<JsValue, JsValue> {
+        let (y, m, d) = self.inner.to_gregorian().map_err(|e| JsValue::from_str(&e.to_string()))?;
+        panchang(y, m, d)
+    }
+
     /// Get the tithi of the day: the one at sunrise in Kathmandu, as in a printed calendar
     #[wasm_bindgen]
     pub fn tithi(&self) -> Result<String, JsValue> {
@@ -299,6 +329,59 @@ impl BsDate {
         let tithi = TithiCalculator::of_day(y, m, d);
         
         Ok(format!("{} {}", tithi.paksha, tithi.name()))
+    }
+}
+
+/// The panchang of an AD date. See `NepaliDate.panchang()`.
+#[wasm_bindgen]
+pub fn panchang(year: i32, month: u8, day: u8) -> Result<JsValue, JsValue> {
+    npdatetime::astronomical::Panchang::of_day(year, month, day)
+        .map(|day| object(day.fields()))
+        .map_err(|e| JsValue::from_str(&e.to_string()))
+}
+
+/// The holidays and festivals of a BS year, in the order of their days
+///
+/// @param {number} bsYear - 1 to 9999
+/// @param {boolean} [astronomical] - Take the year of the astronomical calendar. Years outside 1975-2100 always are.
+/// @returns {Array} [{name, nameNp, holiday, bs: [year, month, day], ad: [year, month, day]}]
+///
+/// @example
+/// festivals(2083).find((x) => x.name === "Tihar (Bhai Tika)").ad; // [2026, 11, 11]
+#[wasm_bindgen]
+pub fn festivals(bs_year: i32, astronomical: Option<bool>) -> Result<js_sys::Array, JsValue> {
+    use npdatetime::astronomical::BsYear;
+    let calendar = if astronomical.unwrap_or(false) { BsYear::Astronomical } else { BsYear::Official };
+    npdatetime::astronomical::festivals(bs_year, calendar)
+        .map(|all| all.iter().map(|x| object(x.fields())).collect())
+        .map_err(|e| JsValue::from_str(&e.to_string()))
+}
+
+/// Names are camelCase, moments are milliseconds since 1970
+fn object(fields: Fields) -> JsValue {
+    let object = js_sys::Object::new();
+    for (name, value) in fields {
+        let mut words = name.split('_');
+        let mut key = words.next().unwrap_or_default().to_string();
+        for word in words {
+            key.push_str(&word[..1].to_uppercase());
+            key.push_str(&word[1..]);
+        }
+        let _ = js_sys::Reflect::set(&object, &JsValue::from_str(&key), &js_value(value));
+    }
+    object.into()
+}
+
+fn js_value(value: Value) -> JsValue {
+    match value {
+        Value::None => JsValue::NULL,
+        Value::Flag(x) => x.into(),
+        Value::Number(x) => (x as f64).into(),
+        Value::Text(x) => x.into(),
+        Value::Time(x) => ((x.0 - 2440587.5) * 86_400_000.0).round().into(),
+        Value::Date(y, m, d) => [y, m.into(), d.into()].into_iter().map(JsValue::from).collect::<js_sys::Array>().into(),
+        Value::Map(x) => object(x),
+        Value::List(x) => x.into_iter().map(js_value).collect::<js_sys::Array>().into(),
     }
 }
 

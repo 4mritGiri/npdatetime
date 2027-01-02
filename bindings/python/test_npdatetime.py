@@ -111,3 +111,38 @@ if __name__ == "__main__":
     test_today_conversion()
     test_calendar_data()
     print("All Python tests passed!")
+
+
+def test_panchang():
+    from npdatetime import BsDate, NepaliDate
+
+    day = NepaliDate(2083, 9, 18).panchang()
+    assert day["ad"] == (2027, 1, 2)
+    assert [x["name"] for x in day["tithi"]] == ["Krishna Dashami", "Krishna Ekadashi"]
+    assert day["tithi"][0]["end"].startswith("2027-01-02 14:4")
+    assert day["nakshatra"][0]["name_np"] == "स्वाती"
+    assert day["leap_month"] is False
+    assert day["sankranti"] is None
+    # the moon does not set on this day
+    assert NepaliDate(2083, 10, 1).panchang()["moonset"] is None
+    assert BsDate(3000, 1, 1).panchang()["sankranti"]["name"] == "Mesh"
+
+
+def test_festivals():
+    import pytest
+
+    from npdatetime import festivals
+
+    year = {x["name"]: x for x in festivals(2083)}
+    assert year["Tihar (Bhai Tika)"] == {
+        "name": "Tihar (Bhai Tika)",
+        "name_np": "तिहार (भाई टीका)",
+        "holiday": True,
+        "bs": (2083, 7, 25),
+        "ad": (2026, 11, 11),
+    }
+    assert not year["Kukur Tihar"]["holiday"]
+    assert festivals(5000)[0]["name"] == "New Year"
+    assert {x["ad"] for x in festivals(2083, astronomical=True) if x["name"] == "Chhath"} == {(2026, 11, 15)}
+    with pytest.raises(ValueError):
+        festivals(0)

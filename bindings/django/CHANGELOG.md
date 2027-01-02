@@ -11,6 +11,10 @@
 - Festivals in `NepalPublicHolidays` are calculated from more accurate tithi times. All days
   compared with published calendars (2075-2083) stay as they were; of the later forecasts some move by a day,
   for example Maha Nawami 2084.
+- `NepalPublicHolidays` takes the festivals from `npdatetime.festivals()`, so all languages have the same days. Constitution
+  Day is there from 2072, the year of the constitution, and no longer in earlier years. Shree Panchami 2042 moves by a day.
+  The rules themselves (`FIXED_HOLIDAYS`, `FIXED_AD_HOLIDAYS`, `FESTIVALS`, `PUBLISHED`) are now in the Rust library. Add
+  or correct a day with a provider of your own in a `CompositeHolidayProvider`.
 
 ### Fixed
 - With `show_fiscal_quarter=False`, the field no longer keeps an empty line under it.

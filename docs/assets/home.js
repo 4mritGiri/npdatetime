@@ -34,7 +34,7 @@ function drawFacts() {
     ["nepali", "In Nepali", nepali.long(day, "BS")],
     ["weekday", "Day", WEEKDAYS[weekday(day)]],
     ["fiscal", "Fiscal year", `FY ${year}/${two((year + 1) % 100)}, Q${fiscalQuarter(day)}`],
-    ["tithi", "Tithi", moon.en],
+    ["tithi", "Tithi", moon.name],
     ["sunrise", "Sunrise in Kathmandu", sunrise],
     ["sunset", "Sunset", sunset],
   ];

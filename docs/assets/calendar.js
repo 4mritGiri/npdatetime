@@ -122,7 +122,7 @@ function turnSheet(pad, old, leaf, forward) {
 
 /**
  * Draw the BS month of `day` into `box`. `pick(day)` is called for another day.
- * `events(day)` gives what the patro prints on a day: [{ en, ne, holiday }]. `BS` is the official calendar or SKY of panchang.js.
+ * `events(day)` gives what the patro prints on a day: [{ name, nameNp, holiday }]. `BS` is the official calendar or SKY of panchang.js.
  */
 export function drawMonth(box, day, today, pick, events = () => [], BS = CALENDARS.BS) {
   const [from, to] = [BS.serial(BS.min, 1, 1), BS.serial(BS.max, 12, BS.len(BS.max, 12))];
@@ -159,10 +159,10 @@ export function drawMonth(box, day, today, pick, events = () => [], BS = CALENDA
       const printed = events(at);
       const button = el(
         "button",
-        { type: "button", tabIndex: at === day ? 0 : -1, ariaLabel: [longBS(at, BS), longAD(at), ...printed.map((x) => x.en)].join(", ") },
+        { type: "button", tabIndex: at === day ? 0 : -1, ariaLabel: [longBS(at, BS), longAD(at), ...printed.map((x) => x.name)].join(", ") },
         el("b", { lang: "ne" }, nepali.n(k + 1)),
-        ...printed.map((x) => el("em", { lang: "ne", className: x.holiday ? "holiday" : "" }, x.ne)),
-        el("i", { lang: "ne", className: { Purnima: "full", Aunsi: "new" }[moon.en] || "" }, moon.ne),
+        ...printed.map((x) => el("em", { lang: "ne", className: x.holiday ? "holiday" : "" }, x.nameNp)),
+        el("i", { lang: "ne", className: { Purnima: "full", Aunsi: "new" }[moon.name] || "" }, moon.nameNp),
         el("small", {}, ad.d === 1 ? english.shortMonth("AD", ad.m) : String(ad.d)),
       );
       button.dataset.day = at;

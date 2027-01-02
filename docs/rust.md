@@ -67,6 +67,30 @@ fn main() {
 This is the tithi at sunrise in Kathmandu, as in a printed calendar. For another moment, give `get_tithi` a
 `JulianDay` in UTC.
 
+## Panchang and festivals
+
+```rust
+use npdatetime::NepaliDate;
+use npdatetime::astronomical::core::time::npt_text;
+use npdatetime::astronomical::{BsYear, Panchang, festivals};
+
+fn main() -> npdatetime::Result<()> {
+    let day = Panchang::of_nepali_date(&NepaliDate::new(2083, 9, 18)?)?;
+    for part in &day.nakshatra {
+        println!("{} until {}", part.name.en, npt_text(part.end)); // Swati until 2027-01-02 19:34:40
+    }
+
+    for x in festivals(2083, BsYear::Official)?.iter().filter(|x| x.holiday) {
+        println!("{:?} {}", x.ad, x.name.en); // (2026, 4, 14) New Year
+    }
+    Ok(())
+}
+```
+
+`Panchang` has the tithi, nakshatra, yoga, karana, sunrise, moonrise, lunar month, Rahu kaal and more for a day from
+sunrise to sunrise. `festivals` works for BS 1 to 9999. It calculates them from their tithi, and the government can
+announce the neighbouring day. See the [patro](patro.md).
+
 `AstronomicalCalendar` and `BsDate` calculate the months from the sun. About a quarter of their months begin a day
 before or after the official calendar, so use `NepaliDate` for dates on documents.
 

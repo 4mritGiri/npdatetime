@@ -32,6 +32,22 @@ Call `free()` on dates you make in large numbers. They live outside JavaScript's
 
 --8<-- "docs/includes/format.md"
 
+## Panchang and festivals
+
+```javascript
+import { festivals } from "@4mritgiri/npdatetime/pkg/npdatetime_wasm.js";
+
+const day = new NepaliDate(2083, 9, 18).panchang();
+day.tithi[0].name;                         // Krishna Dashami, and it can change during the day
+new Date(day.nakshatra[0].end);            // moments are milliseconds, as in Date
+new Date(day.sunrise);
+
+// also for years before 1975 and after 2100
+festivals(2083).filter((x) => x.holiday);  // [{ name: "New Year", nameNp: "नयाँ वर्ष", bs: [2083, 1, 1], ad: [2026, 4, 14], … }, …]
+```
+
+Festivals are calculated from their tithi. The government can announce the neighbouring day. See the [patro](patro.md).
+
 ## Your own calendar
 
 ```javascript

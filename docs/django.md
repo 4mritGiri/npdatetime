@@ -112,7 +112,8 @@ Public holidays are marked by default. `disable_holidays` also refuses them.
 
 !!! note
     Festival dates are calculated from the lunar calendar, and were compared with published calendars for BS 2075 to
-    2083. The government announces each year's list and can choose the neighbouring day. Check later years against it.
+    2083. The government announces each year's list and can choose the neighbouring day. Check later years against it,
+    and add a day that differs with a provider of your own, as above.
 
 ## Settings for the whole project
 

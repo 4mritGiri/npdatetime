@@ -48,8 +48,8 @@ impl BsCalendar {
             return 0;
         }
 
-        match self.get_year_info(year) {
-            Ok(info) => info.month_lengths[month as usize - 1],
+        match SolarMonthCalculator::month_starts(year) {
+            Ok(starts) => (starts[month as usize] - starts[month as usize - 1]) as u8,
             Err(_) => 0, // Fallback or handle error
         }
     }

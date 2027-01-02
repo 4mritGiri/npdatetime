@@ -10,7 +10,7 @@ export function drawBar(into = box) {
   if (!box) return;
   const day = keptDay();
   const [sunrise, sunset] = sun(day);
-  const facts = [["", WEEKDAYS[weekday(day)]], ["Tithi", tithi(day).en], ["Kathmandu sun", `${sunrise} – ${sunset}`]];
+  const facts = [["", WEEKDAYS[weekday(day)]], ["Tithi", tithi(day).name], ["Kathmandu sun", `${sunrise} – ${sunset}`]];
   if (isOfficial(day)) {
     const year = fiscalYear(day);
     facts.unshift(["BS", iso(day, "BS")], ["AD", iso(day, "AD")]);

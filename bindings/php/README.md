@@ -96,10 +96,12 @@ echo $date->format("%Y-%m-%d"); // Output: 2077-05-19
 #### Static Methods
 - `NepaliDate::from_gregorian(int $year, int $month, int $day)` - Create from Gregorian date
 - `NepaliDate::today()` - Get today's Nepali date
+- `NepaliDate::festivals(int $bs_year, bool $astronomical = false)` - Holidays and festivals of a year, each with `name`, `name_np`, `holiday`, `bs` and `ad`
 
 #### Instance Methods
 - `to_gregorian()` - Convert to Gregorian, returns array `[year, month, day]`
 - `format(string $format)` - Format the date
+- `panchang()` - Tithi, nakshatra, yoga, karana, sunrise, moonrise and more of the day, as an array. Times are in Nepal time.
 - `get_year()` - Get the year
 - `get_month()` - Get the month (1-12)
 - `get_day()` - Get the day

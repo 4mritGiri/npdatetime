@@ -18,6 +18,8 @@ from django.conf import settings
 from django.core.cache import cache
 from django.utils.module_loading import import_string
 
+from .holidays import _holidays
+
 logger = logging.getLogger(__name__)
 
 URL_TIMEOUT = 5  # seconds
@@ -124,5 +126,6 @@ def sync(**kwargs):
             changed = npdatetime.set_calendar(data)
             logger.info("BS calendar corrected for: %s", ", ".join(map(str, changed)) or "no year")
         _used = data
+        _holidays.cache_clear()
     except Exception:
         logger.exception("NPDT_CALENDAR could not be used; the calendar stays as it was")

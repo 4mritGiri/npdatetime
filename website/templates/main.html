@@ -34,6 +34,11 @@
   </script>
 {% endblock %}
 {% block extrahead %}
+  {%- if page and page.meta and page.meta.template in ("home.html", "converter.html", "patro.html") %}
+  {#- The Rust library draws the calendar of these pages. -#}
+  <link rel="modulepreload" href="{{ 'pkg/npdatetime_wasm.js' | url }}">
+  <link rel="preload" href="{{ 'pkg/npdatetime_wasm_bg.wasm' | url }}" as="fetch" type="application/wasm" crossorigin>
+  {%- endif %}
   {% set title = page.meta.title or (page.title ~ " - " ~ config.site_name) if page else config.site_name %}
   {% set description = page.meta.description if page and page.meta and page.meta.description else config.site_description %}
   <meta property="og:type" content="website">

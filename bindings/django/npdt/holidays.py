@@ -6,7 +6,6 @@ Nepal public holiday support and a base class for custom providers.
 """
 
 from abc import ABC, abstractmethod
-from datetime import date, datetime, time, timedelta
 from functools import lru_cache
 
 
@@ -96,74 +95,27 @@ class HolidayDate:
         return hash(self.date)
 
 
+@lru_cache(maxsize=32)
+def _holidays(year):
+    """Date and names of each holiday. Kept, as a page with many fields asks for the same years."""
+    from npdatetime import festivals
+
+    return [(x["bs"], x["name"], x["name_np"]) for x in festivals(year) if x["holiday"]]
+
+
 class NepalPublicHolidays(HolidayProvider):
     """Nepal's public holidays: fixed dates plus the festivals of the lunar calendar.
 
-    A festival belongs to a lunar month, not to a BS month, so it moves by up to
-    a month from year to year. Its lunar month is the one, from new moon to new
-    moon, that holds the morning of the 1st of a given BS month; that rule also
-    passes over leap months. The festival is the day on which its tithi prevails
-    at a set hour.
-
-    The government's calendar committee has the last word, and when a tithi
-    changes close to that hour it may choose the neighbouring day. The years
-    2075-2083 were compared with published calendars and the days that differ are
-    in ``PUBLISHED``. Treat later years as a forecast until they are announced.
+    They come from ``npdatetime.festivals()``, which calculates them from the sun
+    and the moon. The government's calendar committee has the last word and may
+    choose the neighbouring day. The years 2075-2083 were compared with published
+    calendars; treat later years as a forecast until they are announced. To add
+    or correct a day, join this with a provider of your own in a
+    ``CompositeHolidayProvider``.
     """
 
     # The BS years the calendar has data for.
     YEARS = range(1975, 2101)
-
-    # Fixed solar BS-date holidays (month, day) -> (name_en, name_np)
-    FIXED_HOLIDAYS = {
-        (1, 1): ("New Year", "नयाँ वर्ष"),
-        (6, 3): ("Constitution Day", "संविधान दिवस"),
-        (10, 1): ("Maghe Sankranti", "माघे सक्रान्ति"),
-    }
-
-    # Holidays fixed in the Gregorian calendar; their BS date moves by a day.
-    FIXED_AD_HOLIDAYS = {
-        (5, 1): ("Labour Day", "श्रम दिवस"),
-    }
-
-    # (BS month that begins in the lunar month, tithi, hour, name, Nepali name).
-    # Tithi 1-15 are Shukla 1 to Purnima, 16-30 are Krishna 1 to Aunsi. Hour 6 is
-    # sunrise and 24 the midnight that ends the day. Month 13 is the next Baisakh.
-    FESTIVALS = (
-        (2, 15, 6, "Buddha Jayanti", "बुद्ध जयन्ती"),
-        (5, 15, 6, "Janai Purnima", "जनै पूर्णिमा"),
-        (5, 16, 8, "Gai Jatra", "गाई जात्रा"),
-        (5, 23, 18, "Krishna Janmashtami", "कृष्ण जन्माष्टमी"),
-        (5, 30, 6, "Kushe Aushi (Father's Day)", "कुशे औंशी (बुबाको मुख हेर्ने दिन)"),
-        (6, 3, 4, "Haritalika Teej", "हरितालिका तीज"),
-        (6, 5, 14, "Rishi Panchami", "ऋषि पञ्चमी"),
-        (6, 14, 6, "Indra Jatra", "इन्द्र जात्रा"),
-        (7, 1, 6, "Dashain (Ghatasthapana)", "दशैं (घटस्थापना)"),
-        (7, 7, 7, "Phulpati", "फूलपाती"),
-        (7, 8, 6, "Maha Ashtami", "महाष्टमी"),
-        (7, 9, 6, "Maha Nawami", "महानवमी"),
-        (7, 10, 11, "Vijaya Dashami", "विजया दशमी"),
-        (7, 15, 22, "Kojagrat Purnima", "कोजाग्रत पूर्णिमा"),
-        (7, 30, 18, "Tihar (Laxmi Puja)", "तिहार (लक्ष्मी पूजा)"),
-        (8, 1, 12, "Tihar (Mha Puja)", "तिहार (म्ह पूजा)"),
-        (8, 2, 9, "Tihar (Bhai Tika)", "तिहार (भाई टीका)"),
-        (8, 6, 7, "Chhath", "छठ"),
-        (11, 5, 6, "Shree Panchami", "श्रीपञ्चमी (सरस्वती पूजा)"),
-        (11, 29, 24, "Shivaratri", "शिवरात्रि"),
-        (12, 15, 18, "Fagu Purnima (Holi)", "फागु पूर्णिमा (होली)"),
-        (13, 8, 6, "Chaitra Dashain", "चैत्र दशैं"),
-        (13, 9, 6, "Ram Nawami", "राम नवमी"),
-    )
-
-    # (BS year, name) -> AD date, where the published day is not the calculated one.
-    PUBLISHED = {
-        (2075, "Krishna Janmashtami"): date(2018, 9, 2),
-        (2075, "Ram Nawami"): date(2019, 4, 13),
-        (2076, "Indra Jatra"): date(2019, 9, 13),
-        (2077, "Vijaya Dashami"): date(2020, 10, 26),
-        (2081, "Maha Nawami"): date(2024, 10, 11),
-        (2083, "Maha Ashtami"): date(2026, 10, 18),
-    }
 
     def get_holidays(self, year, month=None):
         """Return Nepal's public holidays for a BS year.
@@ -175,100 +127,13 @@ class NepalPublicHolidays(HolidayProvider):
         Returns:
             list[HolidayDate]: List of holidays, in date order.
         """
-        months = [month] if month is not None else range(1, 13)
-        return [HolidayDate(*entry) for m in months for entry in self._month(year, m)]
-
-    @classmethod
-    @lru_cache(maxsize=256)
-    def _month(cls, year, month):
-        """(date, name, Nepali name, type) of every holiday in one BS month."""
-        from npdatetime import NepaliDate
-
-        if year not in cls.YEARS or not 1 <= month <= 12:
-            return ()
-
-        # Chaitra's festivals can fall in the first weeks of the next BS year.
-        festivals = {}
-        for festival_day, *names in cls._festivals(year - 1) + cls._festivals(year):
-            festivals.setdefault(festival_day, []).append(names)
-
-        holidays = []
-        day = NepaliDate(year, month, 1)
-        while day.month == month:
-            ad = date(*day.to_gregorian())
-            names = [
-                cls.FIXED_HOLIDAYS.get((month, day.day)),
-                cls.FIXED_AD_HOLIDAYS.get((ad.month, ad.day)),
-                *festivals.get(ad, ()),
-            ]
-            date_str = f"{year}-{month:02d}-{day.day:02d}"
-            holidays.extend((date_str, *name, "public") for name in names if name)
-            day = day.add_days(1)
-        return tuple(holidays)
-
-    @classmethod
-    @lru_cache(maxsize=64)
-    def _festivals(cls, year):
-        """(AD date, name, Nepali name) of the festivals of one BS year."""
-        from npdatetime import NepaliDate
-
-        if year not in cls.YEARS:
-            return ()
-
-        festivals = []
-        for month, tithi, hour, name_en, name_np in cls.FESTIVALS:
-            day = cls.PUBLISHED.get((year, name_en))
-            if day is None:
-                first = (
-                    NepaliDate(year, month, 1)
-                    if month < 13
-                    else NepaliDate(year + 1, 1, 1)
-                )
-                day = cls._day_at(*cls._tithi_span(first, tithi), hour)
-            festivals.append((day, name_en, name_np))
-        return tuple(festivals)
-
-    @staticmethod
-    def _tithi_span(first, tithi):
-        """Start and end of a tithi in the lunar month of the morning of ``first``."""
-
-        def details(day):
-            found = day.tithi_details()
-            return (
-                found["index"],
-                datetime.fromisoformat(found["start_time"]),
-                datetime.fromisoformat(found["end_time"]),
-            )
-
-        index, _, end = details(first)  # at sunrise
-        if end <= datetime(*first.to_gregorian(), 8):
-            index = index % 30 + 1  # the next one began that morning
-
-        # Thirty tithis take about 29.53 days, so this lands within a day or two.
-        ahead = round((tithi - index) * 29.53 / 30)
-        day = first.add_days(ahead - 4)
-        previous_end = None
-        for _ in range(9):
-            index, start, end = details(day)
-            if index == tithi:
-                return start, end
-            if index == tithi % 30 + 1 and previous_end:
-                # The tithi began and ended between two readings.
-                return previous_end, start
-            previous_end = end
-            day = day.add_days(1)
-        raise ValueError(f"tithi {tithi} not found")
-
-    @staticmethod
-    def _day_at(start, end, hour):
-        """The first day on which the tithi prevails at ``hour``."""
-        midnight = datetime.combine(start.date(), time())
-        for ahead in (-1, 0, 1):
-            moment = midnight + timedelta(days=ahead, hours=hour)
-            if start <= moment < end:
-                return (midnight + timedelta(days=ahead)).date()
-        # A short tithi can miss that hour on both days: take the day it begins.
-        return start.date()
+        if year not in self.YEARS:
+            return []
+        return [
+            HolidayDate("{}-{:02d}-{:02d}".format(*bs), name, name_np)
+            for bs, name, name_np in _holidays(year)
+            if month in (None, bs[1])
+        ]
 
 
 class CompositeHolidayProvider(HolidayProvider):

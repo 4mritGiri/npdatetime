@@ -32,4 +32,15 @@ echo "Today (AD): " . $today_ad[0] . "-" . $today_ad[1] . "-" . $today_ad[2] . "
 echo "Test 5: Format date\n";
 echo "Formatted: " . $date->format("%Y-%m-%d") . "\n\n";
 
+// Test 6: Panchang and festivals
+echo "Test 6: Panchang and festivals\n";
+$day = (new NepaliDate(2083, 9, 18))->panchang();
+echo "Tithi: " . $day['tithi'][0]['name'] . " until " . $day['tithi'][0]['end'] . "\n";
+$tika = array_values(array_filter(NepaliDate::festivals(2083), fn($x) => $x['name'] === 'Tihar (Bhai Tika)'))[0];
+if ($day['ad'] !== [2027, 1, 2] || $tika['ad'] !== [2026, 11, 11]) {
+    echo "FAILED\n";
+    exit(1);
+}
+echo "Bhai Tika: " . implode("-", $tika['ad']) . "\n\n";
+
 echo "All tests passed!\n";

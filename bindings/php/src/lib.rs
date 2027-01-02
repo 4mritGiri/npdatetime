@@ -1,4 +1,9 @@
+use ext_php_rs::convert::IntoZval;
 use ext_php_rs::prelude::*;
+use ext_php_rs::types::{ZendHashTable, Zval};
+use npdatetime::astronomical::core::time::npt_text;
+use npdatetime::astronomical::fields::{Fields, Value};
+use npdatetime::astronomical::{BsYear, Panchang};
 use npdatetime::NepaliDate as CoreNepaliDate;
 
 #[php_class]
@@ -61,10 +66,59 @@ impl NepaliDate {
         self.inner.day as i64
     }
 
+    /// The panchang of the day in Kathmandu, from sunrise to the next sunrise
+    /// Returns an array. Moments are text in Nepal time, "2027-01-02 14:40:12".
+    pub fn panchang(&self) -> PhpResult<Zval> {
+        let day = Panchang::of_nepali_date(&self.inner)
+            .map_err(|e| PhpException::default(e.to_string()))?;
+        array(day.fields())
+    }
+
+    /// The holidays and festivals of a BS year, in the order of their days
+    /// Returns a list of arrays with the keys name, name_np, holiday, bs and ad
+    #[php_static_method]
+    pub fn festivals(bs_year: i32, astronomical: Option<bool>) -> PhpResult<Vec<Zval>> {
+        let calendar = if astronomical.unwrap_or(false) {
+            BsYear::Astronomical
+        } else {
+            BsYear::Official
+        };
+        npdatetime::astronomical::festivals(bs_year, calendar)
+            .map_err(|e| PhpException::default(e.to_string()))?
+            .iter()
+            .map(|x| array(x.fields()))
+            .collect()
+    }
+
     /// String representation
     pub fn __to_string(&self) -> String {
         format!("{}", self.inner)
     }
+}
+
+fn array(fields: Fields) -> PhpResult<Zval> {
+    let mut table = ZendHashTable::new();
+    for (name, value) in fields {
+        table.insert(name, php_value(value)?)?;
+    }
+    zval(table)
+}
+
+fn php_value(value: Value) -> PhpResult<Zval> {
+    match value {
+        Value::None => Ok(Zval::new()),
+        Value::Flag(x) => zval(x),
+        Value::Number(x) => zval(x),
+        Value::Text(x) => zval(x),
+        Value::Time(x) => zval(npt_text(x)),
+        Value::Date(y, m, d) => zval(vec![i64::from(y), i64::from(m), i64::from(d)]),
+        Value::Map(x) => array(x),
+        Value::List(x) => zval(x.into_iter().map(php_value).collect::<PhpResult<Vec<_>>>()?),
+    }
+}
+
+fn zval(value: impl IntoZval) -> PhpResult<Zval> {
+    Ok(value.into_zval(false)?)
 }
 
 #[php_module]

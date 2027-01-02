@@ -9,9 +9,27 @@ export class BsDate {
     [Symbol.dispose](): void;
     static fromGregorian(year: number, month: number, day: number): BsDate;
     /**
+     * The day on which each month of a year begins, and the next year: 13 numbers, in days from
+     * 1 January 1970. With them any date of the year is found without asking again.
+     */
+    static monthStarts(year: number): Int32Array;
+    /**
      * Create a new astronomical BS date
      */
     constructor(year: number, month: number, day: number);
+    /**
+     * The panchang of the day in Kathmandu, from sunrise to the next sunrise
+     *
+     * @returns {object} tithi, nakshatra, yoga, karana and moonRashi are lists of
+     *   {index, name, nameNp, start, end}; the first one is there at sunrise. All moments are
+     *   milliseconds for `new Date()`. moonrise and moonset can be null.
+     *
+     * @example
+     * const day = new BsDate(2083, 9, 18).panchang();
+     * day.tithi[0].name;              // "Krishna Dashami"
+     * new Date(day.sunrise);
+     */
+    panchang(): any;
     /**
      * Get the tithi of the day: the one at sunrise in Kathmandu, as in a printed calendar
      */
@@ -86,6 +104,19 @@ export class NepaliDate {
      */
     constructor(year: number, month: number, day: number);
     /**
+     * The panchang of the day in Kathmandu, from sunrise to the next sunrise
+     *
+     * @returns {object} tithi, nakshatra, yoga, karana and moonRashi are lists of
+     *   {index, name, nameNp, start, end}; the first one is there at sunrise. All moments are
+     *   milliseconds for `new Date()`. moonrise and moonset can be null.
+     *
+     * @example
+     * const day = new NepaliDate(2083, 9, 18).panchang();
+     * day.tithi[0].name;              // "Krishna Dashami"
+     * new Date(day.sunrise);
+     */
+    panchang(): any;
+    /**
      * Get the tithi of the day: the one at sunrise in Kathmandu, as in a printed calendar
      *
      * @returns {string} Tithi name (e.g., "Shukla Pratipada")
@@ -143,9 +174,26 @@ export class NepaliDate {
 }
 
 /**
+ * The holidays and festivals of a BS year, in the order of their days
+ *
+ * @param {number} bsYear - 1 to 9999
+ * @param {boolean} [astronomical] - Take the year of the astronomical calendar. Years outside 1975-2100 always are.
+ * @returns {Array} [{name, nameNp, holiday, bs: [year, month, day], ad: [year, month, day]}]
+ *
+ * @example
+ * festivals(2083).find((x) => x.name === "Tihar (Bhai Tika)").ad; // [2026, 11, 11]
+ */
+export function festivals(bs_year: number, astronomical?: boolean | null): Array<any>;
+
+/**
  * Initialize WASM module
  */
 export function init(): void;
+
+/**
+ * The panchang of an AD date. See `NepaliDate.panchang()`.
+ */
+export function panchang(year: number, month: number, day: number): any;
 
 /**
  * Go back to the built-in calendar.
@@ -170,11 +218,14 @@ export interface InitOutput {
     readonly bsdate_day: (a: number) => number;
     readonly bsdate_fromGregorian: (a: number, b: number, c: number, d: number) => void;
     readonly bsdate_month: (a: number) => number;
+    readonly bsdate_monthStarts: (a: number, b: number) => void;
     readonly bsdate_new: (a: number, b: number, c: number, d: number) => void;
+    readonly bsdate_panchang: (a: number, b: number) => void;
     readonly bsdate_tithi: (a: number, b: number) => void;
     readonly bsdate_toGregorian: (a: number, b: number) => void;
     readonly bsdate_toString: (a: number, b: number) => void;
     readonly bsdate_year: (a: number) => number;
+    readonly festivals: (a: number, b: number, c: number) => void;
     readonly init: () => void;
     readonly nepalidate_addDays: (a: number, b: number, c: number) => void;
     readonly nepalidate_fiscalQuarter: (a: number) => number;
@@ -185,12 +236,14 @@ export interface InitOutput {
     readonly nepalidate_fromOrdinal: (a: number, b: number) => void;
     readonly nepalidate_monthCalendar: (a: number, b: number) => void;
     readonly nepalidate_new: (a: number, b: number, c: number, d: number) => void;
+    readonly nepalidate_panchang: (a: number, b: number) => void;
     readonly nepalidate_tithi: (a: number, b: number) => void;
     readonly nepalidate_tithiDetails: (a: number, b: number) => void;
     readonly nepalidate_toGregorian: (a: number, b: number) => void;
     readonly nepalidate_toOrdinal: (a: number) => number;
     readonly nepalidate_toString: (a: number, b: number) => void;
     readonly nepalidate_today: (a: number) => void;
+    readonly panchang: (a: number, b: number, c: number, d: number) => void;
     readonly resetCalendar: () => void;
     readonly setCalendar: (a: number, b: number, c: number) => void;
     readonly __wbg_nepalidate_free: (a: number, b: number) => void;
@@ -200,6 +253,7 @@ export interface InitOutput {
     readonly __wbindgen_export: (a: number, b: number) => number;
     readonly __wbindgen_export2: (a: number, b: number, c: number, d: number) => number;
     readonly __wbindgen_export3: (a: number, b: number, c: number) => void;
+    readonly __wbindgen_export4: (a: number) => void;
     readonly __wbindgen_add_to_stack_pointer: (a: number) => number;
     readonly __wbindgen_start: () => void;
 }

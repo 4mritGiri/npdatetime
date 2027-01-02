@@ -74,6 +74,17 @@ const LONG_TERMS: &[LunarTerm] = &[
     LunarTerm::new(0, 0, 2, 2, -11.10),
 ];
 
+/// Periodic terms for Moon's latitude (unit: degrees), the largest of table 47.B
+const LAT_TERMS: &[LunarTerm] = &[
+    LunarTerm::new(0, 0, 0, 1, 5.128122),
+    LunarTerm::new(0, 0, 1, 1, 0.280602),
+    LunarTerm::new(0, 0, 1, -1, 0.277693),
+    LunarTerm::new(2, 0, 0, -1, 0.173237),
+    LunarTerm::new(2, 0, -1, 1, 0.055413),
+    LunarTerm::new(2, 0, -1, -1, 0.046271),
+    LunarTerm::new(2, 0, 0, 1, 0.032573),
+];
+
 /// Periodic terms for Moon's distance (unit: km)
 const DIST_TERMS: &[LunarTerm] = &[
     LunarTerm::new(0, 0, 1, 0, -20905.355),
@@ -161,6 +172,20 @@ impl Elp2000Calculator {
         (args.l_prime + delta_l / 10000.0).rem_euclid(360.0)
     }
 
+    /// Calculate Moon's latitude (in degrees), good to about 0.03
+    pub fn latitude(jd: JulianDay) -> f64 {
+        let args = FundamentalArgs::calculate(jd);
+        LAT_TERMS
+            .iter()
+            .map(|term| {
+                let arg = term.d as f64 * args.d
+                    + term.m_prime as f64 * args.m_prime
+                    + term.f as f64 * args.f;
+                term.amplitude * (arg * DEG_TO_RAD).sin()
+            })
+            .sum()
+    }
+
     /// Calculate Moon's distance from Earth (in km)
     pub fn distance(jd: JulianDay) -> f64 {
         let args = FundamentalArgs::calculate(jd);
@@ -226,5 +251,6 @@ mod tests {
         let jd = JulianDay(2448724.5);
         assert!((Elp2000Calculator::geocentric_longitude(jd) - 133.162655).abs() < 0.005);
         assert!((Elp2000Calculator::apparent_longitude(jd) - 133.167265).abs() < 0.006);
+        assert!((Elp2000Calculator::latitude(jd) + 3.229126).abs() < 0.03);
     }
 }
