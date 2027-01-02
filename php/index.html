@@ -87,12 +87,16 @@
     
     
   
-  
   <meta property="og:type" content="website">
+  <meta property="og:site_name" content="npdatetime">
   <meta property="og:title" content="Nepali dates in PHP and Symfony">
   <meta property="og:description" content="Use the npdatetime date picker in PHP, and build the PHP extension and Symfony bundle for BS and AD conversion.">
   <meta property="og:url" content="https://4mritgiri.github.io/npdatetime/php/">
   <meta property="og:image" content="https://4mritgiri.github.io/npdatetime/assets/social.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Nepali dates in PHP and Symfony">
   <meta name="twitter:card" content="summary_large_image">
 
   </head>
@@ -1252,11 +1256,15 @@ a <a href="../picker/#laravel">form with validation</a>:</p>
 </code></pre></div>
 <p>If you only store AD dates, leave <code>mode</code> out. PHP then receives a normal <code>YYYY-MM-DD</code> date and you need no extension.</p>
 <h2 id="conversion-in-php">Conversion in PHP<a class="headerlink" href="#conversion-in-php" title="Permanent link">&para;</a></h2>
-<p>The extension is built from the repository. It is not on Packagist. You need Rust, and PHP 8 with its development files.</p>
+<p>For PHP 8.0 to 8.3 on Linux and Mac, download the file for your version from the
+<a href="https://github.com/4mritGiri/npdatetime/releases/latest">latest release</a>, such as <code>npdatetime_php-php8.3-linux-x86_64.so</code>. Save it as
+<code>npdatetime_php.so</code> in PHP's <code>extension_dir</code> and add <code>extension=npdatetime_php</code> to <code>php.ini</code>. These are for PHP without thread
+safety, the usual kind.</p>
+<p>Or build it from the repository. You need Rust, and PHP 8 with its development files. It is not on Packagist.</p>
 <div class="np-window highlight"><div class="np-window-top" data-search-exclude><span>Terminal</span><button type="button" class="np-copy">Copy</button></div><pre tabindex="0"><span></span><code>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/4mritGiri/npdatetime
 <span class="nb">cd</span><span class="w"> </span>npdatetime/bindings/php
 cargo<span class="w"> </span>build<span class="w"> </span>--release
-<span class="c1"># copy target/release/libnpdatetime_php.so to PHP's extension_dir,</span>
+<span class="c1"># copy target/release/libnpdatetime_php.so to PHP's extension_dir as npdatetime_php.so,</span>
 <span class="c1"># and add extension=npdatetime_php to php.ini</span>
 </code></pre></div>
 <div class="np-window highlight"><div class="np-window-top" data-search-exclude><span>PHP</span><button type="button" class="np-copy">Copy</button></div><pre tabindex="0"><span></span><code><span class="cp">&lt;?php</span>

@@ -87,12 +87,16 @@
     
     
   
-  
   <meta property="og:type" content="website">
+  <meta property="og:site_name" content="npdatetime">
   <meta property="og:title" content="Nepali dates in Java and Kotlin">
   <meta property="og:description" content="Convert Bikram Sambat and AD dates in Java, Kotlin and Spring with npdatetime. Fiscal years, panchang and festivals.">
   <meta property="og:url" content="https://4mritgiri.github.io/npdatetime/java/">
   <meta property="og:image" content="https://4mritgiri.github.io/npdatetime/assets/social.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Nepali dates in Java and Kotlin">
   <meta name="twitter:card" content="summary_large_image">
 
   </head>
@@ -1322,7 +1326,8 @@ it is made, can be compared and can be a key of a map. <code>NepaliDate.today()<
 <h2 id="spring">Spring<a class="headerlink" href="#spring" title="Permanent link">&para;</a></h2>
 <p>A form with the date picker, and the controller that reads it: <a href="../picker/#spring-with-thymeleaf">Spring with Thymeleaf</a>.</p>
 <h2 id="other-computers">Other computers<a class="headerlink" href="#other-computers" title="Permanent link">&para;</a></h2>
-<p><code>build.sh</code> adds the library for the computer it runs on. For a jar that also works elsewhere, run it there too and
+<p><code>build.sh</code> adds the library for the computer it runs on. The jar of a
+<a href="https://github.com/4mritGiri/npdatetime/releases/latest">release</a> has Linux, Mac and Windows. To make such a jar yourself, run it there too and
 copy the file into <code>src/main/resources/npdatetime/native/</code>, in a folder such as <code>linux-x86_64</code>, <code>macos-aarch64</code> or
 <code>windows-x86_64</code>. On Android, put the library in <code>jniLibs</code>. To use a file from elsewhere, start Java with
 <code>-Dnpdatetime.library=/path/to/file</code>.</p>
