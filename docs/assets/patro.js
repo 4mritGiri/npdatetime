@@ -71,56 +71,124 @@ function drawDay(sky) {
       ["AD", longAD(day)],
       ...(BS === SKY && isOfficial(day) ? [["Official BS", longBS(day)]] : []),
       ["Day", `${WEEKDAYS[weekday(day)]}${away ? `, ${Math.abs(away).toLocaleString("en")} ${Math.abs(away) === 1 ? "day" : "days"} ${away > 0 ? "from now" : "ago"}` : ", today"}`],
-      ["Moon", `${sky.moonLit}% lit`],
+      ["Moon", el("span", { className: "np-run" }, ...both(sky.moonPhase)), el("small", {}, `${sky.moonLit}% lit`)],
       ["Sun", `Rises ${clock(sky.sunrise)}, sets ${clock(sky.sunset)}`],
       ...(fy ? [["Fiscal year", `${fy}/${two((fy + 1) % 100)}, quarter ${fiscalQuarter(day)}`]] : []),
     ]),
     // changes each minute, so a screen reader must not read it out each time
     el("div", { id: "np-now-parts", ariaLive: "off" }),
   );
+}
+
+/* ---- the sun of the day, and its eight parts ---- */
+const SVG = "http://www.w3.org/2000/svg";
+const shape = (name, attributes) => {
+  const node = document.createElementNS(SVG, name);
+  for (const [key, value] of Object.entries(attributes)) node.setAttribute(key, value);
+  return node;
+};
+/** Where the sun is on the curve, `t` from 0 at sunrise to 1 at sunset. */
+const onCurve = (t) => [24 + 432 * t, 124 - 96 * Math.sin(Math.PI * t)];
+const curve = (to) => Array.from({ length: 61 }, (_, i) => onCurve((to * i) / 60).map((x) => x.toFixed(1)).join(" ")).join("L");
+
+function drawSun() {
+  const { sunrise, sunset } = panchang(day);
+  const minutes = Math.round((sunset - sunrise) / 60000);
+  const gone = day === today() ? (Date.now() - sunrise) / (sunset - sunrise) : 0;
+  const part = Math.max(0, Math.min(1, gone));
+  const svg = shape("svg", { viewBox: "0 0 480 146", "aria-hidden": "true" });
+  svg.append(shape("path", { class: "all", d: `M${curve(1)}Z` }));
+  if (part > 0) svg.append(shape("path", { class: "gone", d: `M${curve(part)}L${onCurve(part)[0].toFixed(1)} 124L24 124Z` }));
+  svg.append(shape("path", { class: "ground", d: "M6 124H474" }), shape("path", { class: "way", d: `M${curve(1)}` }));
+  if (gone > 0 && gone < 1) {
+    const [cx, cy] = onCurve(part);
+    svg.append(shape("circle", { class: "glow", cx, cy, r: 17 }), shape("circle", { class: "sun", cx, cy, r: 9 }));
+  }
+  const at = (name, moment) => el("span", {}, `${name} `, el("b", {}, clock(moment)));
+  const left = Math.ceil((sunset - Date.now()) / 60000);
+  const length = (m) => `${m >= 60 ? `${Math.floor(m / 60)} h ` : ""}${m % 60} min`;
+  const now = gone > 0 && gone < 1 ? `, ${length(left)} left` : "";
+  $("np-sun").replaceChildren(
+    el("figcaption", {}, `${length(minutes)} of daylight${now}`),
+    svg,
+    el("div", {}, at("Sunrise", sunrise), at("Midday", (sunrise + sunset) / 2), at("Sunset", sunset)),
+  );
+}
+
+/** Choghadiya: eight parts of the day or the night. The one of this minute is marked. */
+function drawEight(id, parts) {
+  const now = day === today() ? Date.now() : 0;
+  const rows = parts.map((x, i) => {
+    const current = now >= x.start && now < x.end;
+    return el(
+      "tr",
+      { className: [x.good && "good", current && "now"].filter(Boolean).join(" ") },
+      el("td", {}, String(i + 1)),
+      el("td", {}, clock(x.start)),
+      el("td", {}, clock(x.end)),
+      el("th", { scope: "row" }, ...both(x), ...(current ? [" ", el("small", {}, "now")] : [])),
+      el("td", {}, x.good ? "Good" : ""),
+    );
+  });
+  const heads = ["Part", "From", "To", "Name", "Result"].map((x) => el("th", { scope: "col" }, x));
+  $(id).replaceChildren(el("table", {}, el("thead", {}, el("tr", {}, ...heads)), el("tbody", {}, ...rows)));
+}
+function drawClock() {
+  const sky = panchang(day);
   drawNow();
+  drawSun();
+  drawEight("np-eight-day", sky.dayChoghadiya);
+  drawEight("np-eight-night", sky.nightChoghadiya);
 }
 
 function drawPanchang(sky) {
   const runs = (parts, more = "") => parts.map((x, i) => el("span", { className: "np-run" }, ...both(x), i ? " " : `${more} `, el("small", {}, `until ${time(x.end, day)}`)));
   const period = ({ start, end }) => `${clock(start)} to ${clock(end)}`;
   const minutes = Math.round((sky.sunset - sky.sunrise) / 60000);
-  const group = (title, rows) => el("div", {}, el("h3", {}, title), list(rows));
+  const group = (title, rows, ...more) => el("div", {}, el("h3", {}, title), list(rows), ...more);
+  const eight = (id, title, titleNp) => el("div", {}, el("h3", {}, title, " ", el("span", { lang: "ne" }, titleNp)), el("div", { id, className: "np-eight" }));
   $("np-panchang-title").textContent = `Panchang of ${longBS(day, BS)}`;
   $("np-panchang").replaceChildren(
-    group("The five parts", [
-      ["Tithi", runs(sky.tithi)],
-      ["Nakshatra", runs(sky.nakshatra, `, quarter ${sky.nakshatraQuarter}`)],
-      ["Yoga", runs(sky.yoga)],
-      ["Karana", runs(sky.karana)],
-      ["Bar", `${WEEKDAYS[weekday(day)]} `, el("span", { lang: "ne" }, `${SHORT[weekday(day)]}बार`)],
-    ]),
-    group("Sun and moon", [
-      ["Sunrise", clock(sky.sunrise)],
-      ["Sunset", clock(sky.sunset)],
-      ["Day length", `${Math.floor(minutes / 60)} h ${minutes % 60} min`],
-      ["Moonrise", sky.moonrise ? time(sky.moonrise, day) : "None on this day"],
-      ["Moonset", sky.moonset ? time(sky.moonset, day) : "None on this day"],
-      ["Sun in", both(sky.sunRashi)],
-      ["Moon in", runs(sky.moonRashi)],
-    ]),
-    group("Month and year", [
-      ["Lunar month", sky.leapMonth ? "Leap month (adhik) of " : "", both(sky.lunarMonth)],
-      ["Paksha", both(sky.paksha), sky.paksha.name === "Shukla" ? ", the moon grows" : ", the moon shrinks"],
-      ...(sky.sankranti ? [["Sankranti", both(sky.sankranti), ` at ${time(sky.sankranti.at, day)}`]] : []),
-      ["Ritu", both(sky.ritu)],
-      ["Ayana", both(sky.ayana)],
-      ["Nepal Sambat", sky.nepalSambat > 0 ? String(sky.nepalSambat) : "Not yet begun"],
-      ["Shaka Sambat", sky.shakaSambat > 0 ? String(sky.shakaSambat) : "Not yet begun"],
-      ["Kali year", String(sky.kaliYear)],
-    ]),
-    group("Times of the day", [
-      ["Brahma muhurta", period(sky.brahmaMuhurta)],
-      ["Abhijit muhurta", period(sky.abhijitMuhurta)],
-      ["Rahu kaal", period(sky.rahuKaal)],
-      ["Yamaganda", period(sky.yamaganda)],
-      ["Gulika kaal", period(sky.gulikaKaal)],
-    ]),
+    el("div", {},
+      group("The five parts", [
+        ["Tithi", runs(sky.tithi)],
+        ["Nakshatra", runs(sky.nakshatra, `, quarter ${sky.nakshatraQuarter}`)],
+        ["Yoga", runs(sky.yoga)],
+        ["Karana", runs(sky.karana)],
+        ["Bar", `${WEEKDAYS[weekday(day)]} `, el("span", { lang: "ne" }, `${SHORT[weekday(day)]}बार`)],
+      ], el("figure", { id: "np-sun", className: "np-sun" })),
+      group("Times of the day", [
+        ["Brahma muhurta", period(sky.brahmaMuhurta)],
+        ["Abhijit muhurta", period(sky.abhijitMuhurta)],
+        ["Rahu kaal", period(sky.rahuKaal)],
+        ["Yamaganda", period(sky.yamaganda)],
+        ["Gulika kaal", period(sky.gulikaKaal)],
+      ]),
+    ),
+    el("div", {},
+      group("Sun and moon", [
+        ["Sunrise", clock(sky.sunrise)],
+        ["Sunset", clock(sky.sunset)],
+        ["Day length", `${Math.floor(minutes / 60)} h ${minutes % 60} min`],
+        ["Moonrise", sky.moonrise ? time(sky.moonrise, day) : "None on this day"],
+        ["Moonset", sky.moonset ? time(sky.moonset, day) : "None on this day"],
+        ["Moon phase", both(sky.moonPhase), ` ${sky.moonLit}% lit`],
+        ["Sun in", both(sky.sunRashi)],
+        ["Moon in", runs(sky.moonRashi)],
+      ]),
+      group("Month and year", [
+        ["Lunar month", sky.leapMonth ? "Leap month (adhik) of " : "", both(sky.lunarMonth)],
+        ["Paksha", both(sky.paksha), sky.paksha.name === "Shukla" ? ", the moon grows" : ", the moon shrinks"],
+        ...(sky.sankranti ? [["Sankranti", both(sky.sankranti), ` at ${time(sky.sankranti.at, day)}`]] : []),
+        ["Ritu", both(sky.ritu)],
+        ["Ayana", both(sky.ayana)],
+        ["Nepal Sambat", sky.nepalSambat > 0 ? String(sky.nepalSambat) : "Not yet begun"],
+        ["Shaka Sambat", sky.shakaSambat > 0 ? String(sky.shakaSambat) : "Not yet begun"],
+        ["Kali year", String(sky.kaliYear)],
+      ]),
+    ),
+    eight("np-eight-day", "Choghadiya of the day", "दिन फल"),
+    eight("np-eight-night", "Choghadiya of the night", "रात्रि फल"),
   );
 }
 
@@ -237,6 +305,7 @@ function draw() {
   keepDay(day);
   drawDay(sky);
   drawPanchang(sky);
+  drawClock();
   drawTable();
   drawYear(y);
 }
@@ -377,7 +446,7 @@ function tick() {
     drawnYear = "";
     if (follow) choose(date);
     else draw();
-  } else if (day === date) drawNow();
+  } else if (day === date) drawClock();
 }
 (function wait() {
   setTimeout(() => {

@@ -59,6 +59,8 @@ day = NepaliDate(2083, 9, 18).panchang()
 day["tithi"][0]["name"]        # Krishna Dashami, and it can change during the day
 day["nakshatra"][0]["end"]     # 2027-01-02 19:34:40, Nepal time
 day["sunrise"]                 # 2027-01-02 06:54:42
+day["moon_phase"]["name_np"]   # घट्दो अर्धचन्द्र
+[x["name"] for x in day["day_choghadiya"] if x["good"]]   # Shubh, Labh and Amrit, each with start and end
 
 for x in festivals(2083):      # also for years before 1975 and after 2100
     if x["holiday"]:

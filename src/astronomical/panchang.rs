@@ -168,6 +168,29 @@ const LUNAR_MONTHS: [Name; 12] = [
     name("Falgun", "फाल्गुन"),
 ];
 
+/// The choghadiya in the order of the day, and whether work begun in it is said to go well.
+/// A night goes through them backwards, by twos.
+const CHOGHADIYAS: [(Name, bool); 7] = [
+    (name("Udveg", "उद्वेग"), false),
+    (name("Char", "चर"), false),
+    (name("Labh", "लाभ"), true),
+    (name("Amrit", "अमृत"), true),
+    (name("Kaal", "काल"), false),
+    (name("Shubh", "शुभ"), true),
+    (name("Rog", "रोग"), false),
+];
+/// The days of the new, half and full moon, each followed by the days until the next
+const MOON_PHASES: [Name; 8] = [
+    name("New moon", "औंसी"),
+    name("Waxing crescent", "बढ्दो अर्धचन्द्र"),
+    name("First quarter", "पहिलो चौथाइ"),
+    name("Waxing gibbous", "बढ्दो चन्द्र"),
+    name("Full moon", "पूर्णिमा"),
+    name("Waning gibbous", "घट्दो चन्द्र"),
+    name("Last quarter", "अन्तिम चौथाइ"),
+    name("Waning crescent", "घट्दो अर्धचन्द्र"),
+];
+
 /// The angles that a panchang divides. They only ever grow.
 #[derive(Debug, Clone, Copy)]
 pub(crate) enum Angle {
@@ -262,6 +285,16 @@ pub struct Part {
 /// A stretch of time
 pub type Period = (JulianDay, JulianDay);
 
+/// One of the eight equal parts of a day or a night
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Choghadiya {
+    pub name: Name,
+    /// Amrit, Shubh and Labh. The others are not, though Char is used for journeys.
+    pub good: bool,
+    pub start: JulianDay,
+    pub end: JulianDay,
+}
+
 /// The panchang of a day, which lasts from sunrise to the next sunrise. All moments are in UTC.
 ///
 /// # Examples
@@ -284,6 +317,8 @@ pub struct Panchang {
     pub moonset: Option<JulianDay>,
     /// How much of the moon is lit at sunrise, from 0 to 100
     pub moon_lit: u8,
+    /// The moon is new, half or full on the day, until the next sunrise, on which it is exactly that
+    pub moon_phase: Name,
     /// From the sun to the moon at sunrise, 0 to 360 degrees
     pub elongation: f64,
     /// The first is there at sunrise and gives the day its tithi
@@ -313,6 +348,10 @@ pub struct Panchang {
     pub rahu_kaal: Period,
     pub yamaganda: Period,
     pub gulika_kaal: Period,
+    /// From sunrise to sunset
+    pub day_choghadiya: [Choghadiya; 8],
+    /// From sunset to the next sunrise
+    pub night_choghadiya: [Choghadiya; 8],
 }
 
 impl Panchang {
@@ -360,6 +399,22 @@ impl Panchang {
             let at = |n: f64| sunrise.add_days(light * n / 8.0);
             (at(n - 1.0), at(n))
         };
+        // Each weekday begins three further on
+        let weekday = day.rem_euclid(7) as usize;
+        let choghadiyas = |first: usize, step: usize, from: JulianDay, length: f64| {
+            std::array::from_fn(|i| {
+                let (name, good) = CHOGHADIYAS[(first + 3 * weekday + step * i) % 7];
+                let at = |n: usize| from.add_days(length * n as f64 / 8.0);
+                Choghadiya {
+                    name,
+                    good,
+                    start: at(i),
+                    end: at(i + 1),
+                }
+            })
+        };
+        let quarter = (elongation / 90.0) as usize % 4;
+        let next_quarter = (Angle::Elongation.at(next_sunrise) / 90.0) as usize % 4;
         let (moonrise, moonset) = moon_times(day);
 
         Ok(Panchang {
@@ -369,6 +424,11 @@ impl Panchang {
             moonrise,
             moonset,
             moon_lit: (50.0 - 50.0 * (elongation * DEG_TO_RAD).cos()).round() as u8,
+            moon_phase: MOON_PHASES[if quarter == next_quarter {
+                quarter * 2 + 1
+            } else {
+                next_quarter * 2
+            }],
             elongation,
             tithi: parts(Angle::Elongation, 30, |i| TITHIS[i as usize]),
             nakshatra: parts(Angle::Moon, 27, |i| NAKSHATRAS[i as usize]),
@@ -406,6 +466,8 @@ impl Panchang {
             rahu_kaal: eighth([8, 2, 7, 5, 6, 4, 3]),
             yamaganda: eighth([5, 4, 3, 2, 1, 7, 6]),
             gulika_kaal: eighth([7, 6, 5, 4, 3, 2, 1]),
+            day_choghadiya: choghadiyas(0, 1, sunrise, light),
+            night_choghadiya: choghadiyas(5, 5, sunset, night),
         })
     }
 
@@ -442,6 +504,18 @@ impl Panchang {
                 ("end", Value::Time(end)),
             ])
         };
+        let choghadiyas = |eight: &[Choghadiya; 8]| {
+            let map = |x: &Choghadiya| {
+                Value::Map(vec![
+                    ("name", Value::Text(x.name.en)),
+                    ("name_np", Value::Text(x.name.np)),
+                    ("good", Value::Flag(x.good)),
+                    ("start", Value::Time(x.start)),
+                    ("end", Value::Time(x.end)),
+                ])
+            };
+            Value::List(eight.iter().map(map).collect())
+        };
         let (year, month, day) = days_to_gregorian(self.day());
         vec![
             ("ad", Value::Date(year, month, day)),
@@ -462,6 +536,7 @@ impl Panchang {
             ("moonrise", moment(self.moonrise)),
             ("moonset", moment(self.moonset)),
             ("moon_lit", Value::Number(self.moon_lit.into())),
+            ("moon_phase", named(self.moon_phase)),
             ("elongation", Value::Number(self.elongation.round() as i64)),
             ("sun_rashi", named(self.sun_rashi)),
             ("moon_rashi", list(&self.moon_rashi)),
@@ -488,6 +563,8 @@ impl Panchang {
             ("rahu_kaal", period(self.rahu_kaal)),
             ("yamaganda", period(self.yamaganda)),
             ("gulika_kaal", period(self.gulika_kaal)),
+            ("day_choghadiya", choghadiyas(&self.day_choghadiya)),
+            ("night_choghadiya", choghadiyas(&self.night_choghadiya)),
         ]
     }
 
@@ -597,6 +674,62 @@ mod tests {
         let (rashi, at) = first.sankranti.unwrap();
         assert_eq!((rashi.en, &clock(at)[..2]), ("Makar", "21"));
         assert_eq!(first.sun_rashi.en, "Dhanu");
+    }
+
+    #[test]
+    fn test_choghadiya() {
+        let names = |eight: &[Choghadiya; 8]| eight.map(|x| x.name.en).join(" ");
+        // As printed for Poush 18, 2083, a Saturday
+        let day = Panchang::of_day(2027, 1, 2).unwrap();
+        assert_eq!(
+            names(&day.day_choghadiya),
+            "Kaal Shubh Rog Udveg Char Labh Amrit Kaal"
+        );
+        assert_eq!(
+            names(&day.night_choghadiya),
+            "Labh Udveg Shubh Amrit Char Rog Kaal Labh"
+        );
+        let good = day.day_choghadiya.iter().filter(|x| x.good).count();
+        assert_eq!(good, 3);
+        assert_eq!(clock(day.day_choghadiya[1].start), "08:13");
+        assert_eq!(clock(day.night_choghadiya[4].start), "00:08");
+        assert_eq!(day.day_choghadiya[0].start, day.sunrise);
+        assert_eq!(day.night_choghadiya[0].start, day.sunset);
+        // The first of the day and of the night, from Sunday
+        let first: Vec<_> = (3..10)
+            .map(|d| Panchang::of_day(2027, 1, d).unwrap())
+            .map(|x| (x.day_choghadiya[0].name.en, x.night_choghadiya[0].name.en))
+            .collect();
+        assert_eq!(
+            first,
+            [
+                ("Udveg", "Shubh"),
+                ("Amrit", "Char"),
+                ("Rog", "Kaal"),
+                ("Labh", "Udveg"),
+                ("Shubh", "Amrit"),
+                ("Char", "Rog"),
+                ("Kaal", "Labh")
+            ]
+        );
+    }
+
+    #[test]
+    fn test_moon_phases() {
+        // New moon on January 7, 2027 at 20:24 UTC, half on the 15th at 20:34, full on the 22nd at 12:17,
+        // half on the 29th at 10:55. In Nepal it is 5:45 later, and a day begins at sunrise.
+        let days = |phase| -> Vec<u8> {
+            (1..=31)
+                .filter(|d| Panchang::of_day(2027, 1, *d).unwrap().moon_phase.en == phase)
+                .collect()
+        };
+        assert_eq!(days("New moon"), [7]);
+        assert_eq!(days("Waxing crescent"), (8..15).collect::<Vec<_>>());
+        assert_eq!(days("First quarter"), [15]);
+        assert_eq!(days("Full moon"), [22]);
+        assert_eq!(days("Last quarter"), [29]);
+        let day = Panchang::of_day(2027, 1, 2).unwrap();
+        assert_eq!(day.moon_phase.np, "घट्दो अर्धचन्द्र");
     }
 
     #[test]

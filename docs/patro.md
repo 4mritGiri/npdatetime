@@ -1,7 +1,7 @@
 ---
 template: patro.html
 title: Nepali patro - calendar with panchang, festivals and holidays
-description: The Nepali calendar with the whole panchang of every day - tithi, nakshatra, yoga, karana, sunrise, moonrise and Rahu kaal - and festivals. From a table of months for BS 1975 to 2100, astronomical for any year.
+description: The Nepali calendar with the whole panchang of every day - tithi, nakshatra, yoga, karana, sunrise, moonrise, Rahu kaal and choghadiya - and festivals. From a table of months for BS 1975 to 2100, astronomical for any year.
 hide:
   - navigation
   - toc
@@ -14,6 +14,8 @@ hide:
 **What is the astronomical calendar?** A Nepali month begins when the sun enters a new sign, its sankranti. The official calendar follows that with its own rules. Its table here goes up to 2100, but Nepal finalizes each year only shortly before it begins, so [later years can change](accuracy.md#future-years). The astronomical one begins each month on the day of the sankranti itself, so it works for any year from BS 1 to 9999. Between 1975 and 2100 it agrees with the official calendar for 74% of months, and the others differ by one day. Use the official one for papers and payments.
 
 **How exact are the times?** From 1975 to 2100 they are within about two minutes of the Swiss Ephemeris, a standard used by astronomers and astrologers. Other patros can differ by more, as some use older methods. In far years the times can be off by many minutes, because nobody knows exactly how fast the Earth turned or will turn. Then a tithi or a month can also fall on the neighbouring day. AD dates before 1582 are in today's calendar, not in the Julian one of that time.
+
+**What is choghadiya (दिन फल, रात्रि फल)?** The time from sunrise to sunset has eight equal parts, and so has the night. The weekday decides which of seven names comes first. By tradition Amrit, Shubh and Labh are good for beginning something, and Char is used for journeys. Between midnight and sunrise the night still belongs to the day before.
 
 **How are festivals found?** Most depend on a tithi. Dashain's Tika, for example, is on the tenth tithi of the bright half of Ashwin. Each has a rule: the lunar month, the tithi, and the hour at which that tithi must be there. Leap months are passed over. National days have a fixed date.
 

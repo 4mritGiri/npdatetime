@@ -14,6 +14,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The patro can be copied as a picture, alone or with the chosen day, and saved as a wallpaper in the size of the screen.
 - The patro shows the tithi, nakshatra, yoga, karana and bar of this minute beside the calendar, with when each ends and what
   comes next. It changes by itself. Other days show what is there at sunrise.
+- `panchang()` has the choghadiya in every language: `day_choghadiya` (दिन फल) and `night_choghadiya` (रात्रि फल), eight parts each with
+  name, start, end and whether it is a good one. `moon_phase` is the phase in words, such as Waning crescent, घट्दो अर्धचन्द्र.
+- The patro shows both tables with the part of this minute marked, the phase of the moon, and the way of the sun from sunrise to sunset.
 - A date knows whether the calendar of its year is final: `is_confirmed` in Python, and the same in every language. The calendar is
   published up to BS 2083. When the next one is out, `{"confirmed": 2084}` in your calendar data says so before you update.
 - `warnUnconfirmed` of the picker, `warn_unconfirmed` in Django: under a date in a later year the field says that the date can still
