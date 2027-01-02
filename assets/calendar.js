@@ -27,15 +27,83 @@ function months(first, last) {
   return `${a[0]}${a[2] === b[2] ? "" : ` ${a[2]}`} – ${b[0]} ${b[2]}`;
 }
 
-/** The sheet on the wall is turned up over the wire, and the next one is under it. */
-function turnSheet(box, old) {
-  if (!old || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  box.querySelector(".np-turning")?.remove();
-  old.classList.add("np-turning");
+/* ---- the chosen day, the same on every page of this visit ---- */
+const KEY = "np-day";
+
+/** Today, by the clock of the device. */
+export function today() {
+  const now = new Date();
+  return Math.round(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86400000);
+}
+export function chosenDay() {
+  let kept = null;
+  try {
+    kept = sessionStorage.getItem(KEY);
+  } catch {
+    // no storage: today
+  }
+  const day = kept === null ? today() : Number(kept);
+  return Number.isInteger(day) ? Math.max(FIRST, Math.min(LAST, day)) : today();
+}
+export function keepDay(day) {
+  try {
+    sessionStorage.setItem(KEY, day);
+  } catch {
+    // only this page knows it
+  }
+  document.dispatchEvent(new CustomEvent(KEY));
+}
+
+const SVG = "http://www.w3.org/2000/svg";
+function svg(className, viewBox, ...parts) {
+  const node = document.createElementNS(SVG, "svg");
+  node.setAttribute("class", className);
+  node.setAttribute("viewBox", viewBox);
+  node.setAttribute("aria-hidden", "true");
+  for (const [tag, attributes] of parts) {
+    const part = document.createElementNS(SVG, tag);
+    for (const [name, value] of Object.entries(attributes)) part.setAttribute(name, value);
+    node.append(part);
+  }
+  return node;
+}
+/** A circle drawn by hand, in one stroke that ends past its start. */
+const ring = (draw) => svg(`np-ring${draw ? " draw" : ""}`, "0 0 88 68", ["path", { pathLength: 1, d: "M58 7C34-2 8 10 5 32c-3 24 22 34 46 31 24-3 36-18 32-37C79 8 54 2 30 9" }]);
+
+function wall() {
+  const hang = svg("np-hang", "0 0 180 40", ["path", { d: "M30 40 90 9l60 31", fill: "none", stroke: "var(--np-thread, var(--np-nail))", "stroke-width": 3 }], ["circle", { cx: 90, cy: 9, r: 6.5, fill: "var(--np-nail)" }], ["circle", { cx: 88, cy: 7, r: 2.2, fill: "#fff9" }]);
+  hang.setAttribute("width", 180);
+  const wire = el("div", { className: "np-wire", ariaHidden: "true" }, ...Array.from({ length: 21 }, () => el("i")));
+  return [hang, el("div", { className: "np-pad" }), wire];
+}
+
+/** Turn from the old sheet to the new one: up over the wire, or back down from it. */
+function turnSheet(pad, old, leaf, forward) {
+  pad.querySelectorAll(".np-moving").forEach((x) => x.remove());
+  pad.classList.remove("np-shade");
+  if (!old || matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    pad.replaceChildren(leaf);
+    return;
+  }
   old.inert = true;
   old.setAttribute("aria-hidden", "true");
-  old.addEventListener("animationend", () => old.remove());
-  box.append(old);
+  if (forward) {
+    old.classList.add("np-moving", "np-up");
+    old.addEventListener("animationend", (e) => e.target === old && old.remove());
+    pad.replaceChildren(leaf, old);
+    void pad.offsetWidth; // start the shadow again
+    pad.classList.add("np-shade");
+  } else {
+    old.classList.add("np-moving");
+    old.style.zIndex = 1;
+    leaf.classList.add("np-down");
+    leaf.addEventListener("animationend", (e) => {
+      if (e.target !== leaf) return;
+      leaf.classList.remove("np-down");
+      old.remove();
+    });
+    pad.replaceChildren(old, leaf);
+  }
 }
 
 /** Draw the BS month of `day` into `box`. `pick(day)` is called for another day. */
@@ -53,7 +121,7 @@ export function drawMonth(box, day, today, pick) {
     button.disabled = year < BS.min || year > BS.max;
     button.addEventListener("click", () => {
       pick(BS.serial(year, month, Math.min(d, BS.len(year, month))));
-      box.querySelector(`[aria-label="${label}"]`)?.focus();
+      box.querySelector(`.np-leaf:not(.np-moving) [aria-label="${label}"]`)?.focus();
     });
     return button;
   };
@@ -79,7 +147,10 @@ export function drawMonth(box, day, today, pick) {
       );
       button.dataset.day = at;
       button.className = [at === day && "chosen", at === today && "today", [0, 6].includes(weekday(at)) && "off"].filter(Boolean).join(" ");
-      if (at === day) button.setAttribute("aria-current", "date");
+      if (at === day) {
+        button.setAttribute("aria-current", "date");
+        button.append(ring(Number(box.dataset.day) !== day));
+      }
       row.append(el("td", {}, button));
     }
     rows.push(row);
@@ -102,10 +173,11 @@ export function drawMonth(box, day, today, pick) {
   });
 
   const [name, , year] = nepali.long(day, "BS").split(/[ ,]+/);
-  const month = `${y}-${m}`;
-  const old = box.dataset.month && box.dataset.month !== month ? box.querySelector(".np-paper:not(.np-turning)") : null;
-  box.dataset.month = month;
-  box.replaceChildren(
+  const curl = el("button", { type: "button", className: "np-curl", title: "Next month", tabIndex: -1, ariaHidden: "true" });
+  curl.addEventListener("click", () => box.querySelector('.np-leaf:not(.np-moving) [aria-label="Next month"]').click());
+  const leaf = el(
+    "div",
+    { className: "np-leaf" },
     el(
       "div",
       { className: "np-paper" },
@@ -119,19 +191,18 @@ export function drawMonth(box, day, today, pick) {
       ),
       table,
     ),
-    el("div", { className: "np-wire", ariaHidden: "true" }),
+    curl,
   );
-  turnSheet(box, old);
-  if (hadFocus) box.querySelector(".chosen").focus({ preventScroll: true });
-}
-
-/** The pickers and the page use one theme switch. */
-export function followTheme() {
-  const sync = () => {
-    document.documentElement.dataset.theme = document.body.dataset.mdColorScheme === "slate" ? "dark" : "light";
-  };
-  sync();
-  new MutationObserver(sync).observe(document.body, { attributes: true, attributeFilter: ["data-md-color-scheme"] });
+  if (!box.querySelector(".np-pad")) box.replaceChildren(...wall());
+  const pad = box.querySelector(".np-pad");
+  const month = y * 12 + m;
+  const before = Number(box.dataset.month) || month;
+  const old = before === month ? null : [...pad.children].find((x) => !x.classList.contains("np-moving"));
+  box.dataset.month = month;
+  if (before === month && pad.querySelector(".np-up")) pad.firstChild.replaceWith(leaf); // the old sheet is still turning
+  else turnSheet(pad, old, leaf, month > before);
+  box.dataset.day = day;
+  if (hadFocus) leaf.querySelector(".chosen").focus({ preventScroll: true });
 }
 
 export async function copyText(text, button) {

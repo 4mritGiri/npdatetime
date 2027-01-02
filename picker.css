@@ -328,6 +328,18 @@
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+.npd .npd-open svg {
+  width: 24px;
+  height: 24px;
+  stroke-width: 1.6;
+}
+.npd .npd-day {
+  fill: currentColor;
+  stroke: none;
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: lining-nums;
+}
 .npd .npd-echo {
   min-height: 21px;
   margin-top: 5px;
