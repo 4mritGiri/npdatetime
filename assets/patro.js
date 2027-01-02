@@ -1,6 +1,7 @@
 /** The patro: a month on the wall, the panchang of a day and of a month, and the whole year with its festivals. */
 import { CALENDARS, fiscalQuarter, fiscalYear, toSerial } from "../picker.js";
 import { MONTHS, SHORT, WEEKDAYS, drawMonth, el, isOfficial, keepDay, keptDay, longAD, longBS, nepali, today, weekday } from "./calendar.js";
+import { copy, picture, save } from "./picture.js";
 import { SKY, clock, dayOf, events as eventsOf, panchang } from "./panchang.js";
 
 const $ = (id) => document.getElementById(id);
@@ -28,6 +29,36 @@ function moonPicture(angle) {
   return box;
 }
 
+const PARTS = [["Tithi", "tithi"], ["Nakshatra", "nakshatra"], ["Yoga", "yoga"], ["Karana", "karana"]];
+/** What is there at a moment after the sunrise of `from`, and what comes after it. */
+function at(part, moment, from) {
+  const runs = [];
+  // A tithi or nakshatra can last from before one sunrise until after the next.
+  for (let d = from; d < from + 3; d++) runs.push(...panchang(d)[part].filter((x) => x.name !== runs.at(-1)?.name));
+  const i = runs.findIndex((x) => x.end > moment);
+  return [runs[i], runs[i + 1]];
+}
+
+/** The five parts under the day: of this minute for today, and at sunrise for other days. */
+function drawNow() {
+  const live = day === today();
+  const { sunrise } = panchang(day);
+  // The middle of this minute, so that a part is over in the minute that is shown as its end.
+  const moment = live ? Math.floor(Date.now() / 60000) * 60000 + 29999 : sunrise;
+  // A day of the panchang begins at sunrise, so the early morning belongs to the day before.
+  const from = moment < sunrise ? day - 1 : day;
+  $("np-now-parts").replaceChildren(
+    el("h2", {}, live ? "Panchang now" : "Panchang at sunrise", " ", el("small", {}, `${time(moment, day)}${live ? " in Nepal" : ""}`)),
+    list([
+      ...PARTS.map(([title, part]) => {
+        const [now, next] = at(part, moment, from);
+        return [title, el("span", { className: "np-run" }, ...both(now)), el("small", {}, `until ${time(now.end, day)}, then ${next.name}`)];
+      }),
+      ["Bar", el("span", { className: "np-run" }, `${WEEKDAYS[weekday(day)]} `, el("span", { lang: "ne" }, `${SHORT[weekday(day)]}बार`))],
+    ]),
+  );
+}
+
 function drawDay(sky) {
   const { y } = BS.parts(day);
   const fy = isOfficial(day) && fiscalYear(day);
@@ -40,12 +71,14 @@ function drawDay(sky) {
       ["AD", longAD(day)],
       ...(BS === SKY && isOfficial(day) ? [["Official BS", longBS(day)]] : []),
       ["Day", `${WEEKDAYS[weekday(day)]}${away ? `, ${Math.abs(away).toLocaleString("en")} ${Math.abs(away) === 1 ? "day" : "days"} ${away > 0 ? "from now" : "ago"}` : ", today"}`],
-      ["Tithi", `${now.name}, until ${time(now.end, day)}`],
       ["Moon", `${sky.moonLit}% lit`],
       ["Sun", `Rises ${clock(sky.sunrise)}, sets ${clock(sky.sunset)}`],
       ...(fy ? [["Fiscal year", `${fy}/${two((fy + 1) % 100)}, quarter ${fiscalQuarter(day)}`]] : []),
     ]),
+    // changes each minute, so a screen reader must not read it out each time
+    el("div", { id: "np-now-parts", ariaLive: "off" }),
   );
+  drawNow();
 }
 
 function drawPanchang(sky) {
@@ -235,6 +268,80 @@ document.querySelectorAll("[data-print]").forEach((button) =>
 document.documentElement.dataset.print = "month";
 window.addEventListener("afterprint", () => (document.documentElement.dataset.print = "month"));
 
+/* ---- the calendar as a picture ---- */
+/** "patro-2083-09", or with the day. */
+function fileName(withDay) {
+  const { y, m, d } = BS.parts(day);
+  return `patro-${y}-${two(m)}${withDay ? `-${two(d)}` : ""}.png`;
+}
+const BACK = ".np-page.np-patro { background: var(--np-paper) var(--np-fibre, none); } .np-day { padding-top: 46px; }";
+const PICTURES = {
+  month: () => picture($("np-month"), { width: 1080, css: `${BACK} .np-page.np-patro { padding: 14px 40px 56px; }` }),
+  day: () => picture(document.querySelector(".np-patro-month"), { width: 1500, css: `${BACK} .np-page.np-patro { padding: 14px 44px 56px; } .np-patro-month { grid-template-columns: minmax(0, 1fr) 370px; }` }),
+  /** As large as the screen. It stays for a month, so no day is marked. */
+  wallpaper() {
+    const ratio = screen.width / screen.height;
+    const [width, height] = ratio > 1 ? [Math.round(900 * ratio), 900] : [760, Math.round(760 / ratio)];
+    return picture($("np-month"), {
+      width,
+      height,
+      scale: (screen.width * devicePixelRatio) / width,
+      css: `${BACK} .np-page.np-patro { background-color: color-mix(in srgb, var(--np-line) 50%, var(--np-paper)); display: grid; align-content: ${ratio > 1 ? "center" : "end"}; justify-content: center; padding: 0 0 ${ratio > 1 ? 24 : Math.round(height * 0.14)}px; }
+        .np-wall { width: ${ratio > 1 ? Math.min(820, width - 80) : 690}px; } .np-ring { display: none; } .np-month td .today { background: none; }`,
+    });
+  },
+};
+
+function addTools() {
+  const said = el("span", { className: "np-said", role: "status" });
+  let wait;
+  const say = (text, stay = 2500) => {
+    clearTimeout(wait);
+    said.textContent = text;
+    wait = setTimeout(() => (said.textContent = ""), stay);
+  };
+  const act = (label, title, work) => {
+    const button = el("button", { type: "button", title }, label);
+    button.addEventListener("click", async () => {
+      if (tools.getAttribute("aria-busy")) return;
+      tools.setAttribute("aria-busy", "true");
+      say("Drawing…", 60000);
+      try {
+        say(...(await work()));
+      } catch (error) {
+        console.error(error);
+        say("The picture could not be made in this browser.", 6000);
+      }
+      tools.removeAttribute("aria-busy");
+    });
+    return button;
+  };
+  const copyOf = (kind) => async () => ((await copy(PICTURES[kind], fileName(kind === "day"))) === "copied" ? ["Copied. Paste it anywhere."] : ["Saved as a picture.", 5000]);
+  const wallpaper = async () => {
+    const blob = await PICTURES.wallpaper();
+    const file = new File([blob], fileName(), { type: "image/png" });
+    if (matchMedia("(pointer: coarse)").matches && navigator.canShare?.({ files: [file] })) {
+      try {
+        await navigator.share({ files: [file] });
+        return ["", 0];
+      } catch (error) {
+        if (error.name === "AbortError") return ["", 0];
+      }
+    }
+    save(blob, file.name);
+    return ["Saved in the size of your screen. Right-click the file to set it as your background.", 9000];
+  };
+  const tools = el(
+    "div",
+    { className: "np-tools", role: "group", ariaLabel: "The calendar as a picture" },
+    act("Copy calendar", "Copy the calendar as a picture", copyOf("month")),
+    act("Copy with day", "Copy the calendar and the chosen day as a picture", copyOf("day")),
+    act("Wallpaper", "Save the month as a picture in the size of your screen", wallpaper),
+    said,
+  );
+  $("np-month").append(tools);
+}
+
 /** The day and the calendar of the link, or the day of the other pages. */
 function start() {
   const link = new URLSearchParams(location.search);
@@ -257,3 +364,26 @@ function start() {
   return kept;
 }
 choose(start());
+addTools();
+
+/* ---- the clock ---- */
+let shownToday = today();
+function tick() {
+  const date = today();
+  if (date !== shownToday) {
+    // after midnight: go on to the new day, or only move the ring
+    const follow = day === shownToday;
+    shownToday = date;
+    drawnYear = "";
+    if (follow) choose(date);
+    else draw();
+  } else if (day === date) drawNow();
+}
+(function wait() {
+  setTimeout(() => {
+    tick();
+    wait();
+  }, 60000 - (Date.now() % 60000) + 50);
+})();
+// Timers sleep in a hidden page.
+document.addEventListener("visibilitychange", () => document.hidden || tick());

@@ -123,6 +123,8 @@ body, [data-design=poster] [data-md-color-scheme=default] {
 [data-design=ledger] .np-answers { background: var(--np-band); border: 1px solid var(--np-line); border-top: 3px solid var(--np-accent); }
 [data-design=ledger] .np-answers dt { padding-left: 18px; border-right: 1px solid var(--np-accent); box-shadow: 3px 0 var(--np-band), 4px 0 var(--np-accent); }
 [data-design=ledger] .np-answers dd { padding-inline: 22px 12px; }
+[data-design=ledger] .np-day .np-answers { grid-template-columns: 7.4em minmax(0, 1fr); }
+:is([data-design=ledger], [data-design=night]) .np-day h2 { border-bottom: 0; }
 [data-design=ledger] .np-releases { border: 1px solid var(--np-line); border-top: 3px solid var(--np-accent); background: var(--np-band); }
 [data-design=ledger] .np-release { margin: 0; padding: 0; gap: 0; border-bottom: 2px solid var(--np-second); }
 [data-design=ledger] .np-release > header { padding: 22px 20px; border-right: 1px solid var(--np-accent); }

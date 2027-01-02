@@ -10,7 +10,8 @@ const dark = () => document.body.dataset.mdColorScheme === "slate";
 const followTheme = () => (root.dataset.theme = dark() ? "dark" : "light");
 followTheme();
 new MutationObserver(followTheme).observe(document.body, { attributes: true, attributeFilter: ["data-md-color-scheme"] });
-const setDark = (on) => on !== dark() && q(`[name=__palette][data-md-color-scheme=${on ? "slate" : "default"}]`)?.click();
+/** "(prefers-color-scheme)" is the setting of the system, and with ": dark" or ": light" one of the two. */
+const setTheme = (media) => q(`[name=__palette][data-md-color-media="${media}"]`)?.click();
 
 /* ---- today in BS, in the logo and on the tab ---- */
 async function showToday() {
@@ -62,8 +63,9 @@ function setDesign(name) {
   } catch {
     // not kept, for example in a private window
   }
-  // Night Desk is a dark design. It can be made light afterwards, and the others dark.
-  if (name !== before && (name === "night" || before === "night")) setDark(name === "night");
+  // Night Desk is a dark design. It can be made light afterwards. The others follow the system again.
+  if (name !== before && name === "night" && !dark()) setTheme("(prefers-color-scheme: dark)");
+  if (name !== before && before === "night" && dark()) setTheme("(prefers-color-scheme)");
   showDesign();
 }
 designs.forEach((button) => button.addEventListener("click", () => setDesign(button.dataset.npDesign)));
@@ -91,8 +93,9 @@ const openSearch = (open) => {
 const LIST = [
   ...all(".np-pages a").map((a) => [a.textContent, "Page", () => (location.href = a.href)]),
   ...designs.map((b) => [`${q("b", b).textContent} design`, "Design", () => setDesign(b.dataset.npDesign)]),
-  ["Dark mode", "Colours", () => setDark(true)],
-  ["Light mode", "Colours", () => setDark(false)],
+  ["Dark mode", "Colours", () => setTheme("(prefers-color-scheme: dark)")],
+  ["Light mode", "Colours", () => setTheme("(prefers-color-scheme: light)")],
+  ["Light or dark like the system", "Colours", () => setTheme("(prefers-color-scheme)")],
   ["GitHub repository", "Link", () => (location.href = q(".md-source").href)],
 ];
 function drawCommands() {

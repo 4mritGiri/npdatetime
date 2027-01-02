@@ -246,7 +246,9 @@ body { background: var(--np-paper); accent-color: var(--np-accent); }
 .np-day-head { display: flex; justify-content: space-between; gap: 16px; margin-bottom: 14px; } .np-day .np-big { font-size: 62px; }
 .np-moon { flex: none; width: 74px; } .np-moon circle { fill: #2a3138; stroke: var(--np-field); stroke-width: 2; } .np-moon path { fill: #f6e7b4; }
 .np-day .np-feast { padding: 7px 0; color: var(--np-second); } .np-feast.holiday { color: var(--np-red); } .np-feast b { font-size: 1.15em; margin-right: 6px; }
-.np-day .np-answers { margin: 12px 0 0; } .np-day .np-answers dd { font-weight: 600; }
+.np-day .np-answers { grid-template-columns: 6.2em minmax(0, 1fr); margin: 12px 0 0; } .np-day .np-answers dt { padding-right: 8px; white-space: nowrap; } .np-day .np-answers dd { font-weight: 600; }
+.np-day h2 { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 16px; margin: 26px 0 0; padding-bottom: 8px; border-bottom: 2px solid var(--np-second); font: 700 19px/1.4 var(--np-body); } .np-day h2 small { color: var(--np-muted); font-size: 15px; font-weight: 400; }
+#np-now-parts .np-answers { margin: 0; } #np-now-parts dd small { display: block; color: var(--np-muted); font-size: 15px; font-weight: 400; line-height: 1.4; }
 
 /* the panchang */
 .np-parts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(480px, 100%), 1fr)); gap: 34px 64px; margin-top: 24px; }
@@ -275,6 +277,14 @@ body { background: var(--np-paper); accent-color: var(--np-accent); }
   .np-wall .np-ring { top: 21px; }
 }
 
+/* the calendar as a picture: buttons between the month and the year while the mouse is over the sheet, under it on a phone */
+.np-tools { position: absolute; z-index: 4; top: calc(46px + 5.6cqi); left: 50%; display: flex; transform: translateX(-50%); border: 1px solid #0003; border-radius: 8px; background: #fffdf6; color: #1c2327; box-shadow: 0 8px 20px -8px #0007; opacity: 0; transition: opacity .15s; }
+.np-month:hover .np-tools, .np-tools:focus-within, .np-tools[aria-busy], .np-tools:has(.np-said:not(:empty)) { opacity: 1; }
+.np-tools button { padding: 7px 13px; border-radius: 7px; font: 600 14.5px/1.4 var(--np-body); white-space: nowrap; cursor: pointer; } .np-tools button + button { border-left: 1px solid #0002; border-radius: 0 7px 7px 0; } .np-tools button:nth-child(2) { border-radius: 0; } .np-tools button:hover { background: #0000000f; } .np-tools[aria-busy] button { opacity: .5; cursor: progress; }
+.np-said { position: absolute; top: calc(100% + 6px); left: 50%; width: max-content; max-width: min(430px, 88vw); transform: translateX(-50%); padding: 6px 12px; border-radius: 7px; background: #1c2327; color: #fff; font: 14.5px/1.4 var(--np-body); text-align: center; } .np-said:empty { display: none; }
+@media (hover: none) { .np-tools { opacity: 1; } }
+@container (max-width: 760px) { .np-tools { position: relative; top: 0; width: max-content; max-width: 100%; margin-top: 24px; } }
+
 .np-minis { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(270px, 100%), 1fr)); gap: 34px 44px; margin-top: 26px; }
 .np-mini > button { display: flex; align-items: baseline; gap: 10px; width: 100%; padding: 0 0 5px; text-align: left; cursor: pointer; } .np-mini > button b { font: var(--np-h2); font-size: 27px; font-family: var(--np-numeral); color: var(--np-accent); } .np-mini > button small { font-size: 14.5px; color: var(--np-muted); } .np-mini > button:hover b { text-decoration: underline; text-underline-offset: 5px; }
 .np-mini table { width: 100%; border-collapse: collapse; table-layout: fixed; border-top: 2px solid var(--np-second); font: 500 17px/31px var(--np-ne); }
@@ -289,7 +299,7 @@ body { background: var(--np-paper); accent-color: var(--np-accent); }
 @media print {
   body:has(.np-patro) { page: patro; } body:has(.np-patro) :is(.md-container, .md-main, .md-main__inner) { display: block; min-height: 0; margin: 0; padding: 0; }
   html:has(.np-patro) { background: none !important; } body:has(.np-patro) { --np-paper: #fff; --np-ink: #111; --np-muted: #444; --np-line: #bbb; --np-red: #b8141f; --np-accent: #b8141f; --np-second: #1d3c6e; background: none !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  body:has(.np-patro) :is(.md-header, .md-footer, .np-patro-top, .np-sky, .np-parts, .np-panchang h2, .np-panchang details:not([open]), .np-day, .np-words, .np-turn, .np-curl, .np-ring, .np-hang, [data-md-component=skip], .md-top) { display: none !important; }
+  body:has(.np-patro) :is(.md-header, .md-footer, .np-patro-top, .np-sky, .np-parts, .np-panchang h2, .np-panchang details:not([open]), .np-day, .np-words, .np-turn, .np-curl, .np-ring, .np-hang, .np-tools, [data-md-component=skip], .md-top) { display: none !important; }
   .np-page.np-patro { max-width: none; padding: 0; overflow: visible; } .np-patro section { padding-top: 0; }
   .np-patro-month { display: block; } .np-pad::before { box-shadow: none !important; background: none !important; } .np-wall .np-paper { clip-path: none; } .np-wall { break-inside: avoid; padding-top: 30px; } .np-wire { top: 14px; } .np-wall table { height: 132mm; } .np-wall .np-month-head strong { font-size: 13mm; } .np-wall .np-month-head b { font-size: 9mm; } .np-wall td b { font-size: 7.6mm; line-height: .9; } .np-wall td button { padding-top: 1mm; } .np-wall .np-pale { font-size: 7mm; } .np-wall td em { font-size: 3.1mm; } .np-wall td .today { background: none; } .np-mini .today { box-shadow: none; }
   [data-print=month] :is(.np-year, .np-feasts), [data-print=year] :is(.np-patro-month, .np-panchang) { display: none; }
@@ -359,4 +369,11 @@ body { background: var(--np-paper); accent-color: var(--np-accent); }
   [data-design=ledger] .np-cases button { grid-template-columns: 1fr; } [data-design=ledger] .np-cases button small { border: 0; padding: 0; }
   .np-designs { position: fixed; top: 60px; left: 12px; right: 12px; width: auto; }
 }
+/* the row at the top of a phone */
+@media (max-width: 430px) {
+  .np-top .md-header__inner { gap: 6px; padding: 0 8px; }
+  .np-logo { gap: 7px; font-size: 18px; } .np-logo svg { width: 38px; height: 38px; }
+  .np-find, .np-design summary { padding: 0 9px; }
+}
+@media (max-width: 350px) { .np-logo span { display: none; } }
 @media (prefers-reduced-motion: reduce) { .np-ring.draw path, .np-up, .np-down, .np-pad.np-shade::after { animation: none; } .np-moving { display: none; } }
