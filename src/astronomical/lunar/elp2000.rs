@@ -31,7 +31,7 @@ impl LunarTerm {
 }
 
 /// Periodic terms for Moon's longitude (unit: 1e-4 degrees)
-/// Based on Meeus/Chapront (Simplified)
+/// Meeus, Astronomical Algorithms, table 47.A, the terms above 0.001 degrees
 const LONG_TERMS: &[LunarTerm] = &[
     LunarTerm::new(0, 0, 1, 0, 62887.74),
     LunarTerm::new(2, 0, -1, 0, 12740.27),
@@ -43,22 +43,35 @@ const LONG_TERMS: &[LunarTerm] = &[
     LunarTerm::new(2, -1, -1, 0, 570.66),
     LunarTerm::new(2, 0, 1, 0, 533.22),
     LunarTerm::new(2, -1, 0, 0, 457.58),
-    LunarTerm::new(0, 1, -1, 0, -409.28),
-    LunarTerm::new(1, 0, 0, 0, -347.46),
+    LunarTerm::new(0, 1, -1, 0, -409.23),
+    LunarTerm::new(1, 0, 0, 0, -347.20),
     LunarTerm::new(0, 1, 1, 0, -303.83),
     LunarTerm::new(2, 0, 0, -2, 153.27),
-    LunarTerm::new(2, 1, -1, 0, -125.28),
-    LunarTerm::new(0, 0, 1, 2, -109.81),
-    LunarTerm::new(4, 0, -1, 0, -106.75),
-    LunarTerm::new(0, 0, 1, -2, 100.34),
-    LunarTerm::new(4, 0, 0, 0, 85.48),
-    LunarTerm::new(2, 1, 0, 0, -78.88),
-    LunarTerm::new(0, 1, 0, 2, -69.53),
-    LunarTerm::new(2, -1, -2, 0, 50.86),
-    LunarTerm::new(2, 0, -1, 2, 48.22),
-    LunarTerm::new(2, -1, 1, 0, -40.36),
-    LunarTerm::new(1, 1, 0, 0, -37.51),
-    LunarTerm::new(0, 1, 0, -2, 32.06),
+    LunarTerm::new(0, 0, 1, 2, -125.28),
+    LunarTerm::new(0, 0, 1, -2, 109.80),
+    LunarTerm::new(4, 0, -1, 0, 106.75),
+    LunarTerm::new(0, 0, 3, 0, 100.34),
+    LunarTerm::new(4, 0, -2, 0, 85.48),
+    LunarTerm::new(2, 1, -1, 0, -78.88),
+    LunarTerm::new(2, 1, 0, 0, -67.66),
+    LunarTerm::new(1, 0, -1, 0, -51.63),
+    LunarTerm::new(1, 1, 0, 0, 49.87),
+    LunarTerm::new(2, -1, 1, 0, 40.36),
+    LunarTerm::new(2, 0, 2, 0, 39.94),
+    LunarTerm::new(4, 0, 0, 0, 38.61),
+    LunarTerm::new(2, 0, -3, 0, 36.65),
+    LunarTerm::new(0, 1, -2, 0, -26.89),
+    LunarTerm::new(2, 0, -1, 2, -26.02),
+    LunarTerm::new(2, -1, -2, 0, 23.90),
+    LunarTerm::new(1, 0, 1, 0, -23.48),
+    LunarTerm::new(2, -2, 0, 0, 22.36),
+    LunarTerm::new(0, 1, 2, 0, -21.20),
+    LunarTerm::new(0, 2, 0, 0, -20.69),
+    LunarTerm::new(2, -2, -1, 0, 20.48),
+    LunarTerm::new(2, 0, 1, -2, -17.73),
+    LunarTerm::new(2, 0, 0, 2, -15.95),
+    LunarTerm::new(4, -1, -1, 0, 12.15),
+    LunarTerm::new(0, 0, 2, 2, -11.10),
 ];
 
 /// Periodic terms for Moon's distance (unit: km)
@@ -137,14 +150,13 @@ impl Elp2000Calculator {
             delta_l += coeff * arg.sin();
         }
 
-        // Add additional corrections from planetary perturbations (Meeus p. 341)
+        // Venus, Jupiter and the flattening of the Earth (Meeus p. 338)
         let a1 = (119.75 + 131.849 * t).rem_euclid(360.0) * DEG_TO_RAD;
         let a2 = (53.09 + 479264.290 * t).rem_euclid(360.0) * DEG_TO_RAD;
-        let a3 = (313.45 + 481266.484 * t).rem_euclid(360.0) * DEG_TO_RAD;
 
-        delta_l += 39.5 * a1.sin();
-        delta_l += 31.8 * a2.sin();
-        delta_l += 19.6 * a3.sin();
+        delta_l += 39.58 * a1.sin();
+        delta_l += 19.62 * ((args.l_prime - args.f) * DEG_TO_RAD).sin();
+        delta_l += 3.18 * a2.sin();
 
         (args.l_prime + delta_l / 10000.0).rem_euclid(360.0)
     }
@@ -180,11 +192,11 @@ impl Elp2000Calculator {
     pub fn apparent_longitude(jd: JulianDay) -> f64 {
         let geo_long = Self::geocentric_longitude(jd);
 
-        // Nutation in longitude (simplified, same as solar)
+        // Nutation in longitude (simplified). Aberration, -0.00569 for the Sun, is not for the Moon.
         let t = jd.centuries_since_j2000();
         let omega = 125.04 - 1934.136 * t;
         let omega_rad = omega * DEG_TO_RAD;
-        let nutation = -0.00569 - 0.00478 * omega_rad.sin();
+        let nutation = -0.00478 * omega_rad.sin();
 
         (geo_long + nutation).rem_euclid(360.0)
     }
@@ -206,5 +218,13 @@ mod tests {
             "Moon longitude at J2000.0 = {}",
             lon
         );
+    }
+
+    #[test]
+    fn test_moon_longitude_meeus_example() {
+        // Meeus, example 47.a: 1992 April 12, 0h TD
+        let jd = JulianDay(2448724.5);
+        assert!((Elp2000Calculator::geocentric_longitude(jd) - 133.162655).abs() < 0.005);
+        assert!((Elp2000Calculator::apparent_longitude(jd) - 133.167265).abs() < 0.006);
     }
 }

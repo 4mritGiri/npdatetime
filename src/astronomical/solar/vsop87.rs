@@ -53,7 +53,8 @@ const L0_TERMS: &[VsopTerm] = &[
 
 /// L1 terms for Earth's heliocentric longitude
 const L1_TERMS: &[VsopTerm] = &[
-    VsopTerm::new(6283.07584999140, 0.0, 0.0),
+    // From the equinox of date (VSOP87D). 6283.0758 is from the equinox of 2000 and drifts 1.4 degrees a century.
+    VsopTerm::new(6283.31966747491, 0.0, 0.0),
     VsopTerm::new(0.00206058863, 2.67823455584, 6283.07584999140),
     VsopTerm::new(0.00004303419, 2.63512650414, 12566.1516999828),
     VsopTerm::new(0.00000425264, 1.59046982018, 3.52311834900),

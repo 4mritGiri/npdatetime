@@ -82,17 +82,48 @@ mod tests {
     }
 
     #[test]
-    fn test_adhika_masa_2077() {
+    fn test_adhika_masa() {
+        // (BS year, month); the years around them have none
+        let expected = [
+            (2072, 3),
+            (2075, 2),
+            (2077, 6),
+            (2080, 4),
+            (2083, 2),
+            (2085, 12),
+        ];
         let cal = BsCalendar::new();
-        let info = cal.get_year_info(2077).unwrap();
+        let found: Vec<(i32, u8)> = (2070..=2086)
+            .flat_map(|year| {
+                cal.get_year_info(year)
+                    .unwrap()
+                    .leap_months
+                    .into_iter()
+                    .map(move |m| (year, m.month_index))
+            })
+            .collect();
+        assert_eq!(found, expected);
+    }
 
-        // Print detected leap months for verification
-        println!("Leap months detected in 2077: {}", info.leap_months.len());
-        for lm in &info.leap_months {
-            println!(
-                "Leap month: index {}, JD: {}-{}",
-                lm.month_index, lm.start_jd.0, lm.end_jd.0
-            );
+    #[test]
+    fn test_month_starts_stay_near_the_official_calendar() {
+        use crate::astronomical::BsDate;
+        use crate::NepaliDate;
+        let mut same = 0;
+        for year in 1975..=2100 {
+            for month in 1..=12 {
+                let (y, m, d) = NepaliDate::new(year, month, 1)
+                    .unwrap()
+                    .to_gregorian()
+                    .unwrap();
+                let date = BsDate::from_gregorian(y, m, d).unwrap();
+                let first = date.month == month && date.day == 1;
+                same += first as u32;
+                let near = first || (date.month == month && date.day == 2) || date.day >= 29;
+                assert!(near, "{}-{} is {}", year, month, date);
+            }
         }
+        // The official calendar follows the Surya Siddhanta, so not all are the same.
+        assert!(same * 100 / 1512 >= 74, "{} of 1512", same);
     }
 }

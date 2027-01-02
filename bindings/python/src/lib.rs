@@ -198,7 +198,7 @@ impl NepaliDate {
         self.inner >= other.inner
     }
 
-    /// Get Tithi for the date (Astronomical calculation)
+    /// Get the tithi of the day: the one at sunrise in Kathmandu, as in a printed calendar
     /// 
     /// Returns:
     ///     str: Tithi name (e.g., "Shukla Pratipada", "Krishna Dwitiya", "Purnima", "Amavasya")
@@ -206,16 +206,14 @@ impl NepaliDate {
         let (y, m, d) = self.inner.to_gregorian()
             .map_err(|e| PyValueError::new_err(e.to_string()))?;
 
-        use npdatetime_core::astronomical::core::JulianDay;
         use npdatetime_core::astronomical::TithiCalculator;
 
-        let jd = JulianDay::from_gregorian(y, m as u8, d as u8, 12.0);
-        let tithi = TithiCalculator::get_tithi(jd);
+        let tithi = TithiCalculator::of_day(y, m as u8, d as u8);
 
         Ok(format!("{} {}", tithi.paksha, tithi.name()))
     }
 
-    /// Get detailed Tithi information including start and end times in Nepal Standard Time (NPT)
+    /// Get the tithi at sunrise in Kathmandu with its paksha and index, start and end times in Nepal Standard Time (NPT)
     /// 
     /// Returns:
     ///     dict: { "name": str, "paksha": str, "index": int, "start_time": str, "end_time": str }
@@ -224,16 +222,16 @@ impl NepaliDate {
             .map_err(|e| PyValueError::new_err(e.to_string()))?;
 
         use npdatetime_core::astronomical::core::constants::NEPAL_TZ_OFFSET;
-        use npdatetime_core::astronomical::core::JulianDay;
+        use npdatetime_core::astronomical::solar::sunrise::kathmandu_sunrise;
         use npdatetime_core::astronomical::TithiCalculator;
 
-        let jd_mid = JulianDay::from_gregorian(y, m as u8, d as u8, 12.0);
-        let tithi = TithiCalculator::get_tithi(jd_mid);
+        let sunrise = kathmandu_sunrise(y, m as u8, d as u8);
+        let tithi = TithiCalculator::get_tithi(sunrise);
 
-        let start_jd = TithiCalculator::find_tithi_end(tithi.index - 1, jd_mid)
-            .unwrap_or(jd_mid);
-        let end_jd = TithiCalculator::find_tithi_end(tithi.index, jd_mid)
-            .unwrap_or(jd_mid);
+        let start_jd = TithiCalculator::find_tithi_end(tithi.index - 1, sunrise)
+            .unwrap_or(sunrise);
+        let end_jd = TithiCalculator::find_tithi_end(tithi.index, sunrise)
+            .unwrap_or(sunrise);
 
         let start_npt = start_jd.add_days(NEPAL_TZ_OFFSET / 24.0);
         let end_npt = end_jd.add_days(NEPAL_TZ_OFFSET / 24.0);
@@ -310,36 +308,34 @@ impl BsDate {
         self.inner.day
     }
 
-    /// Get Tithi for the date (Astronomical)
+    /// Get the tithi of the day: the one at sunrise in Kathmandu, as in a printed calendar
     fn tithi(&self) -> PyResult<String> {
         let (y, m, d) = self.inner.to_gregorian()
             .map_err(|e| PyValueError::new_err(e.to_string()))?;
 
-        use npdatetime_core::astronomical::core::JulianDay;
         use npdatetime_core::astronomical::TithiCalculator;
 
-        let jd = JulianDay::from_gregorian(y, m as u8, d as u8, 12.0);
-        let tithi = TithiCalculator::get_tithi(jd);
+        let tithi = TithiCalculator::of_day(y, m as u8, d as u8);
 
         Ok(format!("{} {}", tithi.paksha, tithi.name()))
     }
 
-    /// Get detailed Tithi information including start and end times in Nepal Standard Time (NPT)
+    /// Get the tithi at sunrise in Kathmandu with its paksha and index, start and end times in Nepal Standard Time (NPT)
     fn tithi_details<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyDict>> {
         let (y, m, d) = self.inner.to_gregorian()
             .map_err(|e| PyValueError::new_err(e.to_string()))?;
 
         use npdatetime_core::astronomical::core::constants::NEPAL_TZ_OFFSET;
-        use npdatetime_core::astronomical::core::JulianDay;
+        use npdatetime_core::astronomical::solar::sunrise::kathmandu_sunrise;
         use npdatetime_core::astronomical::TithiCalculator;
 
-        let jd_mid = JulianDay::from_gregorian(y, m as u8, d as u8, 12.0);
-        let tithi = TithiCalculator::get_tithi(jd_mid);
+        let sunrise = kathmandu_sunrise(y, m as u8, d as u8);
+        let tithi = TithiCalculator::get_tithi(sunrise);
 
-        let start_jd = TithiCalculator::find_tithi_end(tithi.index - 1, jd_mid)
-            .unwrap_or(jd_mid);
-        let end_jd = TithiCalculator::find_tithi_end(tithi.index, jd_mid)
-            .unwrap_or(jd_mid);
+        let start_jd = TithiCalculator::find_tithi_end(tithi.index - 1, sunrise)
+            .unwrap_or(sunrise);
+        let end_jd = TithiCalculator::find_tithi_end(tithi.index, sunrise)
+            .unwrap_or(sunrise);
 
         let start_npt = start_jd.add_days(NEPAL_TZ_OFFSET / 24.0);
         let end_npt = end_jd.add_days(NEPAL_TZ_OFFSET / 24.0);

@@ -25,7 +25,7 @@ bs.formatUnicode();                        // १६ पौष २०८३
 bs.addDays(90).toString();                 // 2083-12-17
 bs.fiscalYear;                             // 2083/84
 bs.fiscalQuarter;                          // 2
-bs.tithi();                                // the lunar day at 12:00 UTC
+bs.tithi();                                // Krishna Ashtami, the lunar day at sunrise in Kathmandu
 ```
 
 Call `free()` on dates you make in large numbers. They live outside JavaScript's own memory.

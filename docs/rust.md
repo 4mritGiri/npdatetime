@@ -57,14 +57,18 @@ cargo add npdatetime --features astronomical
 
 ```rust
 use npdatetime::astronomical::TithiCalculator;
-use npdatetime::astronomical::core::JulianDay;
 
 fn main() {
-    let noon = JulianDay::from_gregorian(2026, 12, 31, 12.0);
-    let tithi = TithiCalculator::get_tithi(noon);
-    println!("{} {}", tithi.paksha, tithi.name());
+    let tithi = TithiCalculator::of_day(2026, 12, 31);
+    println!("{} {}", tithi.paksha, tithi.name()); // Krishna Ashtami
 }
 ```
+
+This is the tithi at sunrise in Kathmandu, as in a printed calendar. For another moment, give `get_tithi` a
+`JulianDay` in UTC.
+
+`AstronomicalCalendar` and `BsDate` calculate the months from the sun. About a quarter of their months begin a day
+before or after the official calendar, so use `NepaliDate` for dates on documents.
 
 [How the astronomy works](ASTRONOMY.md)
 

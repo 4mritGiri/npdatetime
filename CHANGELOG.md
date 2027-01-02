@@ -18,9 +18,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   and a guide for each language. `make serve-site` shows it locally.
 - `update_version.py` also updates the READMEs, the documentation and the changelogs.
 
+### Changed
+- **The tithi of a day is the one at sunrise in Kathmandu**, as in a printed calendar. It was the one at 17:45, which
+  is a different tithi on about half of all days. This is for `tithi()`, `tithi_details()` and the picker's `showTithi`.
+  In Rust: `TithiCalculator::of_day`.
+
 ### Fixed
+- Positions of the sun and moon for the tithi. Tithis began and ended up to an hour or so too early or late; now within
+  a few minutes of an ephemeris.
 - With `showFiscalQuarter` off, the field no longer keeps an empty line under it.
 - An AD date in 1918 or 2044, the first and last years, is read as AD. It was taken for a BS date.
+- The astronomical calendar (`AstronomicalCalendar`, `BsDate`, `SankrantiFinder`): the sun drifted by up to a degree, half of
+  the months began a day early or late in `BsDate`, and no leap month was ever found. Month starts now agree with the
+  official calendar for 74% of months (44% before) and the others differ by a day. `NepaliDate` uses the official month
+  lengths and was not affected.
 
 ## 0.2.14
 

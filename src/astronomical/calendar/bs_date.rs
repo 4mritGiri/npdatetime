@@ -1,6 +1,6 @@
 use crate::astronomical::calendar::BsCalendar;
-use crate::astronomical::core::JulianDay;
 use crate::astronomical::core::time::utc_to_npt;
+use crate::astronomical::core::JulianDay;
 use crate::core::error::{NpdatetimeError, Result};
 use std::fmt;
 
@@ -14,6 +14,11 @@ pub struct BsDate {
     pub year: i32,
     pub month: u8,
     pub day: u8,
+}
+
+/// Number of the civil day. A Julian Day begins at noon, a date at midnight.
+fn day_number(npt: JulianDay) -> f64 {
+    (npt.0 + 0.5).floor()
 }
 
 impl BsDate {
@@ -57,7 +62,7 @@ impl BsDate {
 
         let mut npt_mesh_jd = utc_to_npt(mesh_sankranti.julian_day);
 
-        if npt_jd.0.floor() < npt_mesh_jd.0.floor() {
+        if day_number(npt_jd) < day_number(npt_mesh_jd) {
             bs_year -= 1;
             let prev_mesh = SankrantiFinder::find_sankranti(
                 0,
@@ -67,7 +72,7 @@ impl BsDate {
             npt_mesh_jd = utc_to_npt(prev_mesh.julian_day);
         }
 
-        let mut remaining_days = (npt_jd.0.floor() - npt_mesh_jd.0.floor()) as i64;
+        let mut remaining_days = (day_number(npt_jd) - day_number(npt_mesh_jd)) as i64;
         let mut bs_month = 1u8;
 
         let info = cal
@@ -97,7 +102,7 @@ impl BsDate {
         })
     }
 
-    /// Convert BS Date to Julian Day (approximate to start of day in NPT)
+    /// Convert BS Date to Julian Day (noon in NPT)
     pub fn to_julian_day(&self) -> Result<JulianDay> {
         use crate::astronomical::solar::sankranti::SankrantiFinder;
 
@@ -122,8 +127,8 @@ impl BsDate {
 
         total_days += (self.day - 1) as i64;
 
-        // Start of the day in NPT
-        let jd_npt = JulianDay(npt_mesh_jd.0.floor() + total_days as f64 + 0.5); // Use midday for better round-tripping
+        // Noon of the day in NPT
+        let jd_npt = JulianDay(day_number(npt_mesh_jd) + total_days as f64);
 
         // Convert back to UTC
         use crate::astronomical::core::time::npt_to_utc;
@@ -166,6 +171,20 @@ mod tests {
         let jd = original.to_julian_day().unwrap();
         let round_trip = BsDate::from_julian_day(jd).unwrap();
         assert_eq!(original, round_trip);
+    }
+
+    #[test]
+    fn test_month_starts_on_the_day_of_its_sankranti() {
+        use crate::astronomical::solar::sankranti::SankrantiFinder;
+        for year in (1975..=2100).step_by(5) {
+            let sankrantis = SankrantiFinder::find_all_in_year(year).unwrap();
+            for (i, sankranti) in sankrantis.iter().enumerate() {
+                let (y, m, d, _) = utc_to_npt(sankranti.julian_day).to_gregorian();
+                let first = BsDate::from_gregorian(y, m, d).unwrap();
+                assert_eq!((first.year, first.month, first.day), (year, i as u8 + 1, 1));
+                assert_eq!(first.to_gregorian().unwrap(), (y, m, d));
+            }
+        }
     }
 
     #[test]

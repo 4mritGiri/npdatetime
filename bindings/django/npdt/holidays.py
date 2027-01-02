@@ -139,7 +139,7 @@ class NepalPublicHolidays(HolidayProvider):
         (6, 5, 14, "Rishi Panchami", "ऋषि पञ्चमी"),
         (6, 14, 6, "Indra Jatra", "इन्द्र जात्रा"),
         (7, 1, 6, "Dashain (Ghatasthapana)", "दशैं (घटस्थापना)"),
-        (7, 7, 6, "Phulpati", "फूलपाती"),
+        (7, 7, 7, "Phulpati", "फूलपाती"),
         (7, 8, 6, "Maha Ashtami", "महाष्टमी"),
         (7, 9, 6, "Maha Nawami", "महानवमी"),
         (7, 10, 11, "Vijaya Dashami", "विजया दशमी"),
@@ -147,7 +147,7 @@ class NepalPublicHolidays(HolidayProvider):
         (7, 30, 18, "Tihar (Laxmi Puja)", "तिहार (लक्ष्मी पूजा)"),
         (8, 1, 12, "Tihar (Mha Puja)", "तिहार (म्ह पूजा)"),
         (8, 2, 9, "Tihar (Bhai Tika)", "तिहार (भाई टीका)"),
-        (8, 6, 6, "Chhath", "छठ"),
+        (8, 6, 7, "Chhath", "छठ"),
         (11, 5, 6, "Shree Panchami", "श्रीपञ्चमी (सरस्वती पूजा)"),
         (11, 29, 24, "Shivaratri", "शिवरात्रि"),
         (12, 15, 18, "Fagu Purnima (Holi)", "फागु पूर्णिमा (होली)"),
@@ -240,9 +240,9 @@ class NepalPublicHolidays(HolidayProvider):
                 datetime.fromisoformat(found["end_time"]),
             )
 
-        index, start, _ = details(first)
-        if start > datetime(*first.to_gregorian(), 8):
-            index = index - 1 or 30  # it had not begun that morning
+        index, _, end = details(first)  # at sunrise
+        if end <= datetime(*first.to_gregorian(), 8):
+            index = index % 30 + 1  # the next one began that morning
 
         # Thirty tithis take about 29.53 days, so this lands within a day or two.
         ahead = round((tithi - index) * 29.53 / 30)

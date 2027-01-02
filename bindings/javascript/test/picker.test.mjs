@@ -167,3 +167,20 @@ test("every day is read back from its ISO date, also in the first and last AD ye
   }
   assert.equal(toSerial("AD:2044-04-13", "AD"), null);
 });
+
+test("the tithi on the website is that of the library", async () => {
+  const js = new URL("../../django/npdt/static/npdt/js/pkg/", import.meta.url);
+  const { initSync, NepaliDate } = await import("data:text/javascript;base64," + readFileSync(new URL("npdatetime_wasm.js", js)).toString("base64"));
+  initSync({ module: readFileSync(new URL("npdatetime_wasm_bg.wasm", js)) });
+  const { tithi } = await import("../../../docs/assets/tithi.js");
+  let differ = 0;
+  for (let day = FIRST; day <= LAST; day++) {
+    const { y, m, d } = CALENDARS.AD.parts(day);
+    const date = NepaliDate.fromGregorian(y, m, d);
+    const name = date.tithi().replace("Shukla Purnima", "Purnima").replace("Krishna Amavasya", "Aunsi");
+    date.free();
+    if (tithi(y, m, d).en !== name) differ++;
+  }
+  // only where a tithi changes within a minute or so of sunrise
+  assert.ok(differ < 100, `${differ} days differ`);
+});

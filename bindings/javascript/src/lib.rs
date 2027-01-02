@@ -181,37 +181,34 @@ impl NepaliDate {
         format!("{}", self.inner)
     }
 
-    /// Get Tithi for the date (Astronomical)
+    /// Get the tithi of the day: the one at sunrise in Kathmandu, as in a printed calendar
     /// 
     /// @returns {string} Tithi name (e.g., "Shukla Pratipada")
     #[wasm_bindgen]
     pub fn tithi(&self) -> Result<String, JsValue> {
         let (y, m, d) = self.inner.to_gregorian().map_err(|e| JsValue::from_str(&e.to_string()))?;
         
-        use npdatetime::astronomical::core::JulianDay;
         use npdatetime::astronomical::TithiCalculator;
         
-        // Julian Day from Gregorian at noon (approximate for Tithi of the day)
-        let jd = JulianDay::from_gregorian(y, m, d, 12.0);
-        let tithi = TithiCalculator::get_tithi(jd);
+        let tithi = TithiCalculator::of_day(y, m, d);
         
         Ok(format!("{} {}", tithi.paksha, tithi.name()))
     }
 
-    /// Get detailed Tithi information including start and end times in NPT
+    /// Get the tithi at sunrise in Kathmandu with its paksha and index, start and end times in NPT
     #[wasm_bindgen(js_name = tithiDetails)]
     pub fn tithi_details(&self) -> Result<JsValue, JsValue> {
         let (y, m, d) = self.inner.to_gregorian().map_err(|e| JsValue::from_str(&e.to_string()))?;
         
         use npdatetime::astronomical::core::constants::NEPAL_TZ_OFFSET;
-        use npdatetime::astronomical::core::JulianDay;
+        use npdatetime::astronomical::solar::sunrise::kathmandu_sunrise;
         use npdatetime::astronomical::TithiCalculator;
         
-        let jd_mid = JulianDay::from_gregorian(y, m, d, 12.0);
-        let tithi = TithiCalculator::get_tithi(jd_mid);
+        let sunrise = kathmandu_sunrise(y, m, d);
+        let tithi = TithiCalculator::get_tithi(sunrise);
         
-        let start_jd = TithiCalculator::find_tithi_end(tithi.index - 1, jd_mid).unwrap_or(jd_mid);
-        let end_jd = TithiCalculator::find_tithi_end(tithi.index, jd_mid).unwrap_or(jd_mid);
+        let start_jd = TithiCalculator::find_tithi_end(tithi.index - 1, sunrise).unwrap_or(sunrise);
+        let end_jd = TithiCalculator::find_tithi_end(tithi.index, sunrise).unwrap_or(sunrise);
         
         let start_npt = start_jd.add_days(NEPAL_TZ_OFFSET / 24.0);
         let end_npt = end_jd.add_days(NEPAL_TZ_OFFSET / 24.0);
@@ -292,17 +289,14 @@ impl BsDate {
         format!("{}", self.inner)
     }
 
-    /// Get Tithi for the date (Astronomical)
+    /// Get the tithi of the day: the one at sunrise in Kathmandu, as in a printed calendar
     #[wasm_bindgen]
     pub fn tithi(&self) -> Result<String, JsValue> {
         let (y, m, d) = self.inner.to_gregorian().map_err(|e| JsValue::from_str(&e.to_string()))?;
         
-        use npdatetime::astronomical::core::JulianDay;
         use npdatetime::astronomical::TithiCalculator;
         
-        // Julian Day from Gregorian at noon
-        let jd = JulianDay::from_gregorian(y, m, d, 12.0);
-        let tithi = TithiCalculator::get_tithi(jd);
+        let tithi = TithiCalculator::of_day(y, m, d);
         
         Ok(format!("{} {}", tithi.paksha, tithi.name()))
     }

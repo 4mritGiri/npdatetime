@@ -5,6 +5,13 @@
 ### Added
 - The year can come before the month in the heading of the calendar: `header_order="year-month"`.
 
+### Changed
+- **The tithi of a day is the one at sunrise in Kathmandu**, as in a printed calendar. It was the one at 17:45, which
+  is a different tithi on about half of all days. This is for `tithi()`, `tithi_details()` and the picker with `show_tithi`.
+- Festivals in `NepalPublicHolidays` are calculated from more accurate tithi times. All days
+  compared with published calendars (2075-2083) stay as they were; of the later forecasts some move by a day,
+  for example Maha Nawami 2084.
+
 ### Fixed
 - With `show_fiscal_quarter=False`, the field no longer keeps an empty line under it.
 - An AD date in 1918 or 2044, the first and last years, is read as AD. It was taken for a BS date.
