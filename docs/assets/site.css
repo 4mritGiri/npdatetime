@@ -138,7 +138,7 @@ body { background: var(--np-paper); accent-color: var(--np-accent); }
 .np-tries { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 8px 0 0 !important; font-size: 15.5px; color: var(--np-muted); }
 .np-tries button { padding: 0; color: var(--np-accent); text-decoration: underline dotted; text-underline-offset: 4px; cursor: pointer; }
 .np-facts { display: flex; flex-wrap: wrap; gap: 2px 18px; margin: 14px 0 0; color: var(--np-muted); }
-.np-facts div { display: flex; gap: 8px; } .np-facts dt { display: none; } .np-facts dd { margin: 0; color: var(--np-ink); }
+.np-facts div { display: flex; gap: 8px; } .np-facts dt { display: none; } .np-facts :is([data-fact=sunrise], [data-fact=sunset]) dt { display: block; } .np-facts dd { margin: 0; color: var(--np-ink); }
 .np-page .np-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; margin: 26px 0 0; }
 .np-page .np-main { display: inline-block; padding: 11px 22px; border-radius: var(--np-r); background: var(--np-accent); color: var(--np-accent-ink); font-weight: 700; cursor: pointer; }
 .np-page .np-main:hover { filter: brightness(1.12); } .np-page .np-main:disabled { opacity: .6; }

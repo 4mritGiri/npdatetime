@@ -31,8 +31,8 @@ function elongation(t) {
   return (((moon - sun) % 360) + 360) % 360;
 }
 
-/** Sunrise in Kathmandu, in days from noon UTC on 1 January 2000. `n` is the whole number of days to the date. */
-function sunrise(n) {
+/** Sunrise and sunset in Kathmandu, in days from noon UTC on 1 January 2000. `n` is the whole number of days to the date. */
+function sunTimes(n) {
   const noon = n - LONGITUDE / 360;
   const T = noon / 36525;
   const M = 357.5291092 + 35999.0502909 * T;
@@ -40,16 +40,27 @@ function sunrise(n) {
   const transit = noon + 0.0053 * sin(M) - 0.0069 * sin(2 * sun);
   const declination = Math.asin(sin(sun) * sin(23.439));
   const angle = Math.acos((sin(-0.833) - sin(LATITUDE) * Math.sin(declination)) / (cos(LATITUDE) * Math.cos(declination)));
-  return transit - angle / (2 * Math.PI);
+  return [transit - angle / (2 * Math.PI), transit + angle / (2 * Math.PI)];
 }
 
 const ENGLISH = ["Pratipada", "Dwitiya", "Tritiya", "Chaturthi", "Panchami", "Shashthi", "Saptami", "Ashtami", "Navami", "Dashami", "Ekadashi", "Dwadashi", "Trayodashi", "Chaturdashi"];
 const NEPALI = ["प्रतिपदा", "द्वितीया", "तृतीया", "चतुर्थी", "पञ्चमी", "षष्ठी", "सप्तमी", "अष्टमी", "नवमी", "दशमी", "एकादशी", "द्वादशी", "त्रयोदशी", "चतुर्दशी"];
 
+/** The whole number of days from 1 January 2000. */
+const daysTo = (year, month, day) => Math.round((Date.UTC(year, month - 1, day) - Date.UTC(2000, 0, 1)) / 86400000);
+
+// The browser knows that the clocks of Nepal were 15 minutes behind those of today until 1986.
+const CLOCK = new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Kathmandu", hour: "numeric", minute: "2-digit" });
+
+/** Sunrise and sunset in Kathmandu by the clock of that day, to the nearest minute, for an AD date: ["6:54 AM", "5:19 PM"]. */
+export function sun(year, month, day) {
+  return sunTimes(daysTo(year, month, day)).map((t) => CLOCK.format(Date.UTC(2000, 0, 1, 12) + t * 86400000 + 30000));
+}
+
 /** { en: "Krishna Navami", ne: "नवमी" } for an AD date. */
 export function tithi(year, month, day) {
-  const n = Math.round((Date.UTC(year, month - 1, day) - Date.UTC(2000, 0, 1)) / 86400000);
-  const index = Math.floor(elongation(sunrise(n)) / 12);
+  const [sunrise] = sunTimes(daysTo(year, month, day));
+  const index = Math.floor(elongation(sunrise) / 12);
   const k = index % 15;
   if (k === 14) return index === 14 ? { en: "Purnima", ne: "पूर्णिमा" } : { en: "Aunsi", ne: "औंसी" };
   return { en: `${index < 15 ? "Shukla" : "Krishna"} ${ENGLISH[k]}`, ne: NEPALI[k] };

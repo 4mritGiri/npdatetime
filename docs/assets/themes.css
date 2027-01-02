@@ -108,6 +108,7 @@ body, [data-design=poster] [data-md-color-scheme=default] {
 [data-design=ledger] .np-facts { display: grid; gap: 0; grid-template-columns: 1fr 1fr; margin-top: 20px; border: 1px solid var(--np-line); border-top: 3px solid var(--np-accent); background: var(--np-band); font-size: 17px;
   background-image: linear-gradient(90deg, transparent calc(50% - 2px), var(--np-accent) calc(50% - 2px) calc(50% - 1px), transparent calc(50% - 1px) calc(50% + 1px), var(--np-accent) calc(50% + 1px) calc(50% + 2px), transparent 0); }
 [data-design=ledger] .np-facts div { display: block; padding: 9px 20px; border-bottom: 1px solid var(--np-line); min-height: 46px; }
+[data-design=ledger] .np-facts :is([data-fact=sunrise], [data-fact=sunset]) { display: flex; justify-content: space-between; }
 [data-design=ledger] .np-facts div:nth-last-child(-n+2) { border-bottom: 0; }
 [data-design=ledger] .np-facts :is([data-fact=bs], [data-fact=ad]) { padding-block: 10px; font: 400 27px/1.25 var(--np-display); }
 [data-design=ledger] .np-facts :is([data-fact=bs], [data-fact=ad]) dt { display: block; font: 600 14px/1.4 var(--np-body); color: var(--np-second); }
