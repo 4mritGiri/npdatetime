@@ -17,6 +17,9 @@ VERSION_PATTERN = re.compile(
     r"^(?P<base>\d+\.\d+\.\d+)(?:p(?P<post>\d+)|-(?P<suffix>[a-zA-Z0-9.]+))?$"
 )
 
+# A version in an address such as cdn.jsdelivr.net/npm/@4mritgiri/npdatetime@1.2.3/picker.js
+CDN_VERSION = r"@4mritgiri/npdatetime@\d[\w.-]*"
+
 # Force UTF-8 encoding for stdout to avoid issues on Windows CI
 if sys.stdout.encoding != "utf-8":
     sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8")
@@ -48,11 +51,11 @@ def update_file(file_path: Path, pattern: str, replacement: str, description: st
         print(f"   ⚠ Warning: {file_path} not found, skipping")
         return False
 
-    content = file_path.read_text()
+    content = file_path.read_text(encoding="utf-8")
     new_content = re.sub(pattern, replacement, content, flags=re.MULTILINE)
 
     if content != new_content:
-        file_path.write_text(new_content)
+        file_path.write_text(new_content, encoding="utf-8")
         print(f"   ✓ Updated {description}")
         return True
     else:
@@ -85,6 +88,18 @@ def update_version(version: str):
         (root / "bindings/django/npdt/__init__.py", r"""^__version__ = ["'].*["']""", f'__version__ = "{python_version}"', "Django __init__.py"),
         # PHP extension
         (root / "bindings/php/Cargo.toml", r'^version = ".*"', f'version = "{semver_version}"', "PHP Cargo.toml"),
+        # The WASM package kept in the repository, and the lock file of the Python bindings
+        (root / "bindings/django/npdt/static/npdt/js/pkg/package.json", r'"version": ".*"', f'"version": "{semver_version}"', "Django WASM package.json"),
+        (root / "bindings/python/uv.lock", r'(name = "npdatetime"\nversion = )".*"', rf'\g<1>"{python_version}"', "Python uv.lock"),
+        # Documentation and website. The website itself reads package.json.
+        (root / "README.md", r'^npdatetime = ".*"', f'npdatetime = "{semver_version}"', "README.md"),
+        (root / "bindings/django/README.md", r"^- npdatetime >= .*", f"- npdatetime >= {python_version}", "Django README.md"),
+        (root / "bindings/javascript/README.md", r"badge/version-.*?-green", f"badge/version-{semver_version.replace('-', '--')}-green", "JavaScript README.md badge"),
+        (root / "bindings/javascript/README.md", CDN_VERSION, f"@4mritgiri/npdatetime@{semver_version}", "JavaScript README.md CDN"),
+        (root / "docs/picker.md", CDN_VERSION, f"@4mritgiri/npdatetime@{semver_version}", "docs/picker.md"),
+        # What was not released yet belongs to this version.
+        (root / "CHANGELOG.md", r"^## Unreleased$", f"## {version}", "CHANGELOG.md"),
+        (root / "bindings/django/CHANGELOG.md", r"^## Unreleased$", f"## {version}", "Django CHANGELOG.md"),
     ]
 
     success_count = 0
@@ -94,7 +109,7 @@ def update_version(version: str):
 
     print(f"\n✅ Version updated to {version} in {success_count} file(s)!")
     print("\nNext steps:")
-    print("1. Update CHANGELOG.md files")
+    print("1. Read the CHANGELOG.md files: 'Unreleased' has become this version")
     print("2. Run: cd bindings/django && python3 build_assets.py")
     print("3. Test all packages")
     print(f"4. Commit: git add . && git commit -m 'chore: bump version to {version}'")

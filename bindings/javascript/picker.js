@@ -134,7 +134,9 @@ const addMonths = (serial, n, c) => {
 /** The serial of a date that really exists, else null. Nothing is rolled forward. */
 function exact(y, m, d, c) {
   const C = CALENDARS[c];
-  if (!(y >= C.min && y <= C.max && m > 0 && m < 13 && d > 0 && d <= C.len(y, m))) return null;
+  // min and max are whole years; the calendar also has a part of AD 1918 and 2044
+  const part = c === "AD" ? 1 : 0;
+  if (!(y >= C.min - part && y <= C.max + part && m > 0 && m < 13 && d > 0 && d <= C.len(y, m))) return null;
   const serial = C.serial(y, m, d);
   return serial >= FIRST && serial <= LAST ? serial : null;
 }

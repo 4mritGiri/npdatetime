@@ -52,30 +52,39 @@
 .np-page .np-main:disabled { opacity: .6; }
 .np-plain { color: var(--np-accent); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 
-/* the calendar sheet */
-.np-sheet { background: var(--np-paper); border: 1px solid var(--np-line); border-top: 0; border-radius: 6px; overflow: hidden; box-shadow: 0 18px 40px -22px rgba(15, 35, 45, .45); min-height: 470px; }
-.np-month-head { display: flex; align-items: center; justify-content: space-between; padding: 14px 12px; background: #b3202c; color: #fff; text-align: center; }
-.np-month-head strong { display: block; font-size: 30px; line-height: 1.25; font-weight: 700; }
-.np-month-head span { font-size: 15px; }
-.np-turn { width: 44px; height: 44px; font-size: 28px; line-height: 1; border-radius: 5px; color: #fff; cursor: pointer; }
-.np-turn:hover { background: rgba(255, 255, 255, .16); }
-.np-turn:focus-visible { outline-color: #fff !important; }
+/* The wall calendar. It is a printed thing, so it stays paper and ink in the dark theme. */
+.np-month { --np-ink: #1c2327; --np-muted: #5d666b; --np-line: #c9c8c1; --np-red: #c0141f; --np-pen: #1b3f9c; position: relative; min-height: 556px; padding-top: 48px; color: var(--np-ink); perspective: 1400px; }
+.np-month::before { content: ""; position: absolute; z-index: 0; top: 0; left: calc(50% - 75px); width: 150px; height: 40px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='40' fill='none'%3E%3Cpath d='M3 38h22L75 9l50 29h22' stroke='%238a9297' stroke-width='2.4' stroke-linejoin='round'/%3E%3Ccircle cx='75' cy='8' r='5.5' fill='%23656d72'/%3E%3Ccircle cx='73.5' cy='6.5' r='2' fill='%23dfe4e6'/%3E%3C/svg%3E"); }
+.np-wire { position: absolute; z-index: 3; top: 36px; left: 14px; right: 14px; height: 30px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='30'%3E%3Cdefs%3E%3ClinearGradient id='m'%3E%3Cstop stop-color='%23596064'/%3E%3Cstop offset='.45' stop-color='%23f4f6f7'/%3E%3Cstop offset='1' stop-color='%23767d82'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='5' y='19' width='12' height='8' rx='2' fill='%23202629'/%3E%3Cg fill='url(%23m)'%3E%3Crect x='6.8' y='2' width='3' height='22' rx='1.5'/%3E%3Crect x='12.2' y='2' width='3' height='22' rx='1.5'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 22px 30px round no-repeat; pointer-events: none; }
+.np-paper { position: relative; z-index: 1; padding: 26px 14px 12px; border-radius: 2px 2px 3px 3px; background: linear-gradient(#0000 88%, #5a4a2012), #fdfcf7;
+  box-shadow: 0 0 0 1px #0000001f, 0 4px 0 -1px #f0eee5, 0 4px 0 0 #b9b7ae, 0 8px 0 -2px #e9e7dd, 0 8px 0 -1px #aeaca3, 0 12px 0 -3px #e2e0d6, 0 12px 0 -2px #a3a198, 0 30px 34px -16px #0000008c; }
+.np-turning { position: absolute; z-index: 2; inset: 48px 0 auto; transform-origin: 50% 0; animation: np-turn .5s ease-in forwards; pointer-events: none; }
+@keyframes np-turn { 60% { opacity: 1; } to { transform: rotateX(100deg); opacity: 0; } }
+.np-month-head { display: grid; grid-template-columns: 36px 1fr auto 36px; align-items: center; gap: 6px; padding: 4px 0 10px; }
+.np-month-head strong { font-size: 54px; line-height: 1.15; font-weight: 800; color: var(--np-red); }
+.np-month-head div { text-align: right; }
+.np-month-head b { display: block; font-size: 29px; line-height: 1.1; font-weight: 700; }
+.np-month-head span { font-size: 14px; color: var(--np-muted); }
+.np-turn { width: 36px; height: 44px; font-size: 28px; line-height: 1; border-radius: 4px; color: var(--np-muted); cursor: pointer; }
+.np-turn:hover { background: #0000000f; color: var(--np-ink); }
 .np-turn:disabled { opacity: .3; }
-.np-month table { width: 100%; border-collapse: collapse; table-layout: fixed; }
-.np-month th { padding: 9px 0; font-size: 14px; font-weight: 700; border-bottom: 1px solid var(--np-line); }
-.np-month td { padding: 0; height: 66px; border: 1px solid var(--np-line); border-width: 0 0 1px 1px; }
-.np-month td:first-child { border-left: 0; }
-.np-month tr:last-child td { border-bottom: 0; }
-.np-month td button { position: relative; display: block; width: 100%; height: 100%; cursor: pointer; }
-.np-month td b { font-size: 27px; line-height: 1; font-weight: 700; }
-.np-month td small { position: absolute; right: 5px; bottom: 3px; font-size: 12px; line-height: 1.2; color: var(--np-muted); }
-.np-month .off { color: var(--np-red); }
-.np-month td button:hover { background: var(--np-hover); }
-.np-month .today { box-shadow: inset 0 0 0 2px var(--np-accent); }
-.np-month .chosen, .np-month td .chosen:hover { background: var(--np-accent); color: var(--np-accent-ink); }
-.np-month .chosen small { color: inherit; }
-.np-month td button:focus-visible { outline-offset: -4px; }
-.np-month .chosen:focus-visible { outline-color: var(--np-accent-ink) !important; }
+.np-month table { width: 100%; height: 394px; border-collapse: collapse; table-layout: fixed; border: 1px solid var(--np-line); }
+.np-month th { height: 42px; padding: 4px 0 3px; font-size: 15px; line-height: 1.15; font-weight: 700; color: #fff; background: #1d3c6e; }
+.np-month th.off { background: var(--np-red); color: #fff; }
+.np-month th small { display: block; font-size: 10.5px; font-weight: 400; }
+.np-month td { position: relative; padding: 0; border: 1px solid var(--np-line); }
+.np-month td button, .np-pale { position: absolute; inset: 0; display: grid; justify-items: center; align-content: center; padding-bottom: 12px; }
+.np-month td button { width: 100%; height: 100%; color: var(--np-ink); cursor: pointer; }
+.np-month td b { font-size: 32px; line-height: 1; font-weight: 700; }
+.np-pale { font-size: 21px; line-height: 1; color: #b9b8b1; }
+.np-month td :is(i, small) { position: absolute; bottom: 2px; font-size: 11px; line-height: 1.25; font-style: normal; color: var(--np-muted); }
+.np-month td i { left: 4px; }
+.np-month td small { right: 4px; }
+.np-month td button.off { color: var(--np-red); }
+.np-month td button:hover { background: #0000000d; }
+.np-month td .today { background: #ffedab; }
+.np-month td .chosen::after { content: ""; position: absolute; inset: 0 7px 11px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 52' fill='none' stroke='%231b3f9c' stroke-width='2.6' stroke-linecap='round'%3E%3Cpath d='M41 5C26 0 7 7 4 23c-3 17 13 26 29 25 16-2 25-14 23-27C54 9 41 3 27 5'/%3E%3C/svg%3E") center / 100% 100% no-repeat; }
+.np-page .np-month :focus-visible { outline-color: var(--np-pen); outline-offset: -2px; }
 
 .np-tabs, .np-cases { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
 .np-tabs button, .np-cases button { padding: 4px 13px; border: 1px solid var(--np-line); border-radius: 5px; background: var(--np-paper); font-size: 15.5px; cursor: pointer; }
@@ -119,12 +128,16 @@
   .np-hero, .np-two, .np-case, .np-check, .np-between { grid-template-columns: minmax(0, 1fr); }
   .np-hero { gap: 40px; }
   .np-in, .np-hero { padding-inline: 18px; }
-  .np-month td { height: 56px; }
-  .np-month td b { font-size: 23px; }
-  .np-month td small { right: 3px; font-size: 11px; }
-  .np-sheet { min-height: 0; }
+  .np-month { max-width: 500px; width: 100%; margin-inline: auto; }
 }
 @media (max-width: 640px) {
+  .np-paper { padding-inline: 8px; }
+  .np-month-head strong { font-size: 40px; }
+  .np-month-head b { font-size: 24px; }
+  .np-month td b { font-size: 26px; }
+  .np-month td :is(i, small) { font-size: 9.5px; }
+  .np-month td i { left: 2px; }
+  .np-month td small { right: 2px; }
   .np-packages thead { display: none; }
   .np-packages :is(tr, th, td) { display: block; padding: 0; border: 0; }
   .np-packages tr { padding: 12px 0; border-bottom: 1px solid var(--np-line); }

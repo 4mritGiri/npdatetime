@@ -55,6 +55,18 @@ class FormatVersionsTests(unittest.TestCase):
             self.assertIn('    version="0.2.11.post0",', setup.read_text())
             self.assertEqual(init.read_text(), '__version__ = "0.2.11.post0"\n')
 
+    def test_every_place_that_names_the_version_is_found(self):
+        """A pattern that no longer matches would leave an old version behind in silence."""
+        import re
+
+        with patch("update_version.update_file", return_value=True) as update_file:
+            with redirect_stdout(io.StringIO()):
+                update_version("9.8.7")
+        for path, pattern, _, name in (call.args for call in update_file.call_args_list):
+            if "CHANGELOG" not in name:  # has "Unreleased" only between releases
+                with self.subTest(name):
+                    self.assertRegex(path.read_text(encoding="utf-8"), re.compile(pattern, re.MULTILINE))
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -1,6 +1,7 @@
 /** The converter page. */
 import NepaliDatePicker, { CALENDARS, fiscalQuarter, fiscalYear, iso, toSerial } from "../picker.js";
 import { WEEKDAYS, copyText, drawMonth, el, english, followTheme, nepali, weekday } from "./calendar.js";
+import { tithi } from "./tithi.js";
 
 const $ = (id) => document.getElementById(id);
 followTheme();
@@ -8,7 +9,6 @@ followTheme();
 const picker = new NepaliDatePicker($("np-date"), { mode: "AD", displayCalendar: "BS", showFiscalQuarter: false, onChange: changed });
 const asked = new URLSearchParams(location.search).get("date");
 let day = (asked ? toSerial(asked, "BS") : null) ?? picker.today;
-let tithi = null;
 
 function choose(next) {
   picker.setValue(iso(next, "AD"));
@@ -22,13 +22,15 @@ function changed() {
 
 function draw() {
   drawMonth($("np-month"), day, picker.today, choose);
+  const ad = CALENDARS.AD.parts(day);
+  const moon = tithi(ad.y, ad.m, ad.d);
   const rows = [
     ["BS", english.long(day, "BS"), iso(day, "BS")],
     ["AD", english.long(day, "AD"), iso(day, "AD")],
     ["नेपाली", nepali.long(day, "BS"), nepali.n(iso(day, "BS"))],
     ["Day", WEEKDAYS[weekday(day)], ""],
     ["Fiscal year", `${english.fiscalYearName(fiscalYear(day)).replace("FY ", "")}, quarter ${fiscalQuarter(day)}`, ""],
-    ["Tithi", tithi ? tithi(day) : "Loading", ""],
+    ["Tithi at sunrise", `${moon.en}, ${moon.ne}`, ""],
   ];
   $("np-answers").replaceChildren(
     ...rows.flatMap(([name, value, code]) => [el("dt", {}, name), el("dd", {}, value, ...(code ? [el("code", {}, code)] : []))]),
@@ -73,16 +75,3 @@ $("np-link").addEventListener("click", (e) => {
 });
 
 choose(day);
-import("../pkg/npdatetime_wasm.js")
-  .then(async ({ default: init, NepaliDate }) => {
-    await init();
-    tithi = (at) => {
-      const { y, m, d } = CALENDARS.BS.parts(at);
-      const date = new NepaliDate(y, m, d);
-      const name = date.tithi();
-      date.free();
-      return name;
-    };
-  })
-  .catch(() => (tithi = () => "Not available"))
-  .then(draw);

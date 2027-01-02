@@ -25,7 +25,7 @@ Add to your `Cargo.toml`:
 
 ```toml
 [dependencies]
-npdatetime = "0.1.0"
+npdatetime = "0.2.15"
 ```
 
 ### Basic Usage

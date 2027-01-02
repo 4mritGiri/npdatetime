@@ -1,5 +1,6 @@
 """Puts the real picker and its playground into the built site, so they never differ from the code."""
 
+import json
 import shutil
 from pathlib import Path
 
@@ -11,6 +12,11 @@ DESCRIPTION = "Try every setting of the npdatetime Nepali date picker and copy t
 
 # Planning notes: kept at their addresses, but not offered in search.
 NOTES = {"DEVELOPMENT_GUIDE.md", "ROADMAP.md", "IMPLEMENTATION_GUIDE.md", "PROJECT_STRUCTURE.md"}
+
+
+def on_config(config, **kwargs):
+    config.extra["version"] = json.loads((JS / "package.json").read_text(encoding="utf-8"))["version"]
+    return config
 
 
 def on_page_markdown(markdown, page, **kwargs):

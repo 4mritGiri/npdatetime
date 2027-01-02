@@ -43,7 +43,7 @@ bs.format_unicode()        # १६ पौष २०८३
 bs.add_days(90)            # 2083-12-17
 bs.fiscal_year             # 2083/84
 bs.fiscal_quarter          # 2
-bs.tithi()                 # the lunar day
+bs.tithi()                 # the lunar day at 12:00 UTC
 bs < NepaliDate(2084, 1, 1)                                    # True
 NepaliDate(2084, 1, 1).to_ordinal() - bs.to_ordinal()          # days between
 ```

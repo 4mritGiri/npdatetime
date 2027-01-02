@@ -5,7 +5,24 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## Unreleased
+## 0.2.15
+
+### Added
+- A playground (`make playground`) replaces the enterprise design page. It uses the real
+  picker, has every setting, and gives the code to copy for each supported language and framework.
+- The year can come before the month in the heading of the calendar: `headerOrder: "year-month"`,
+  in Django `header_order="year-month"`.
+- `llms.txt`, a guide for AI assistants, in the npm package and the documentation site. The
+  playground writes a prompt for them with the settings chosen there.
+- A new website: a live picker and a wall calendar with the tithi on the first page, a BS and AD converter, the playground,
+  and a guide for each language. `make serve-site` shows it locally.
+- `update_version.py` also updates the READMEs, the documentation and the changelogs.
+
+### Fixed
+- With `showFiscalQuarter` off, the field no longer keeps an empty line under it.
+- An AD date in 1918 or 2044, the first and last years, is read as AD. It was taken for a BS date.
+
+## 0.2.14
 
 ### Added
 - **Your own calendar data.** Corrected BS month lengths, kept by a bank for example,
@@ -17,17 +34,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - "Today" inside an empty field, beside the calendar icon. It is not shown when today
   cannot be chosen, in a range or for a date of birth: `showInputToday`.
 - A date field in Django admin keeps its width when it is empty.
-- A playground (`make playground`) replaces the enterprise design page. It uses the real
-  picker, has every setting, and gives the code to copy for each supported language and framework.
-- The year can come before the month in the heading of the calendar: `headerOrder: "year-month"`,
-  in Django `header_order="year-month"`.
-- `llms.txt`, a guide for AI assistants, in the npm package and the documentation site. The
-  playground writes a prompt for them with the settings chosen there.
-- A new website: a live picker and calendar on the first page, a BS and AD converter, the playground,
-  and a guide for each language. `make serve-site` shows it locally.
-
-### Fixed
-- With `showFiscalQuarter` off, the field no longer keeps an empty line under it.
 
 ### Changed
 - Dates read Poush 16, 2083 and Dec 31, 2026 by default.

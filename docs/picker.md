@@ -22,7 +22,7 @@ JavaScript with no dependencies.
 ```
 
 Every input with `data-npdate` gets a picker, also inputs added to the page later. In production, put a version in
-the address: `@4mritgiri/npdatetime@0.2.14`.
+the address: `@4mritgiri/npdatetime@0.2.15`.
 
 To host the files yourself, keep `picker.js`, `picker.css` and the `pkg` folder together. The folder is used for the
 tithi and for your own calendar data.

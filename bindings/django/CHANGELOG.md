@@ -1,6 +1,15 @@
 # Changelog
 
-## Unreleased
+## 0.2.15
+
+### Added
+- The year can come before the month in the heading of the calendar: `header_order="year-month"`.
+
+### Fixed
+- With `show_fiscal_quarter=False`, the field no longer keeps an empty line under it.
+- An AD date in 1918 or 2044, the first and last years, is read as AD. It was taken for a BS date.
+
+## 0.2.14
 
 ### Added
 - **Your own calendar data.** Corrected BS month lengths, kept by a bank for example,

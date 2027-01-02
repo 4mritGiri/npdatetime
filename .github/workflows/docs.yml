@@ -4,6 +4,10 @@ name: Documentation
 on:
   push:
     branches: [main, master]
+  # A release commits the new version with [skip ci], so the push does not start this.
+  workflow_run:
+    workflows: [Publish All Packages]
+    types: [completed]
   workflow_dispatch:
 
 permissions:
@@ -11,6 +15,7 @@ permissions:
 
 jobs:
   deploy:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-24.04
 
     steps:

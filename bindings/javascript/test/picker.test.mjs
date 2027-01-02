@@ -160,3 +160,10 @@ test("the Rust library and the picker agree about corrected years", { skip: !exi
     wasm.resetCalendar();
   }
 });
+
+test("every day is read back from its ISO date, also in the first and last AD year", () => {
+  for (let day = FIRST; day <= LAST; day++) {
+    for (const c of ["BS", "AD"]) assert.equal(toSerial(iso(day, c), c), day, iso(day, c));
+  }
+  assert.equal(toSerial("AD:2044-04-13", "AD"), null);
+});

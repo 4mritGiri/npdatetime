@@ -27,9 +27,12 @@ python3 update_version.py 0.1.1
 # - bindings/python/Cargo.toml & pyproject.toml
 # - bindings/javascript/package.json
 # - bindings/django/setup.py, pyproject.toml, __init__.py
+# - bindings/php/Cargo.toml, bindings/python/uv.lock
+# - the READMEs, docs/picker.md and the website
+# - "Unreleased" in both changelogs becomes the new version
 ```
 
-### Step 2: Update Changelogs
+### Step 2: Read the Changelogs
 
 ```bash
 # Update main CHANGELOG.md
@@ -71,7 +74,7 @@ git commit -m "chore: release version 0.1.1"
 git tag v0.1.1
 
 # Push everything
-git push origin main
+git push origin master
 git push origin v0.1.1
 ```
 
