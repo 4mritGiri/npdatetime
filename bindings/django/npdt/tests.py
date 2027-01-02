@@ -681,16 +681,18 @@ class EmptyFieldOptionsTest(SimpleTestCase):
             self.assertIs(options()["showPlaceholder"], False)
 
 
-PATRO = Path(__file__).parents[3] / "docs/assets/holidays.json"
+PATRO = Path(__file__).parents[3] / "docs/assets/festivals.json"
 
 
 @skipUnless(PATRO.exists(), "only in the repository")
 class PatroHolidayTest(SimpleTestCase):
-    """The patro on the website has the holidays of this package. If not: make holidays"""
+    """The patro on the website has the holiday rules of this package. If not: make holidays"""
 
     def test_the_file_is_up_to_date(self):
         data = json.loads(PATRO.read_text(encoding="utf-8"))
-        for year in range(2072, 2092):
-            written = [(f"{year}-{m:02d}-{d:02d}", data["names"][n]) for m, d, n in data["years"][str(year)]]
-            holidays = NepalPublicHolidays().get_holidays(year)
-            self.assertEqual(written, [(h.date, [h.name, h.name_np]) for h in holidays])
+        holidays = {key: [row[:-1] for row in data[key] if row[-1]] for key in ("tithi", "bs", "ad")}
+        self.assertEqual(holidays["tithi"], [list(row) for row in NepalPublicHolidays.FESTIVALS])
+        for key, rules in (("bs", NepalPublicHolidays.FIXED_HOLIDAYS), ("ad", NepalPublicHolidays.FIXED_AD_HOLIDAYS)):
+            self.assertEqual([[m, d, *names] for m, d, _, *names in holidays[key]], [[*day, *names] for day, names in rules.items()])
+        published = {(year, name): datetime.date(1970, 1, 1) + datetime.timedelta(days=day) for year, name, day in data["published"]}
+        self.assertEqual(published, NepalPublicHolidays.PUBLISHED)

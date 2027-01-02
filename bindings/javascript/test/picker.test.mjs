@@ -168,27 +168,78 @@ test("every day is read back from its ISO date, also in the first and last AD ye
   assert.equal(toSerial("AD:2044-04-13", "AD"), null);
 });
 
-test("the tithi on the website is that of the library", async () => {
+test("the panchang on the website is that of the library", async () => {
   const js = new URL("../../django/npdt/static/npdt/js/pkg/", import.meta.url);
-  const { initSync, NepaliDate } = await import("data:text/javascript;base64," + readFileSync(new URL("npdatetime_wasm.js", js)).toString("base64"));
+  const { initSync, BsDate, NepaliDate } = await import("data:text/javascript;base64," + readFileSync(new URL("npdatetime_wasm.js", js)).toString("base64"));
   initSync({ module: readFileSync(new URL("npdatetime_wasm_bg.wasm", js)) });
-  const { moon, tithi } = await import("../../../docs/assets/tithi.js");
+  const { SKY, clock, panchang, tithi } = await import("../../../docs/assets/panchang.js");
   let differ = 0;
   let late = 0;
   for (let day = FIRST; day <= LAST; day++) {
     const { y, m, d } = CALENDARS.AD.parts(day);
     const date = NepaliDate.fromGregorian(y, m, d);
     const name = date.tithi().replace("Shukla Purnima", "Purnima").replace("Krishna Amavasya", "Aunsi");
-    if (tithi(y, m, d).en !== name) differ++;
-    else if (day % 9 === 0) {
-      const minutes = (text) => (Number(text.match(/\d+/)[0]) % 12) * 60 + Number(text.match(/:(\d+)/)[1]) + (text.includes("PM") ? 720 : 0);
-      const [hour, minute] = date.tithiDetails().end_time.match(/ (\d+):(\d+)/).slice(1).map(Number);
+    if (tithi(day).en !== name) differ++;
+    else if (day % 9 === 0 && y >= 1986) {
       // The library always uses the clock of today, 15 minutes ahead of the one before 1986.
-      if (y >= 1986) late = Math.max(late, Math.abs(((minutes(moon(y, m, d).until) - hour * 60 - minute + 2160) % 1440) - 720));
+      const [, h, min, half] = clock(panchang(day).tithi[0].until).match(/(\d+):(\d+)\s(AM|PM)/);
+      const [hour, minute] = date.tithiDetails().end_time.match(/ (\d+):(\d+)/).slice(1).map(Number);
+      late = Math.max(late, Math.abs(((((h % 12) + (half === "PM" ? 12 : 0) - hour) * 60 + Number(min) - minute + 2160) % 1440) - 720));
     }
     date.free();
   }
   assert.ok(late <= 5, `a tithi ends ${late} minutes apart`);
   // only where a tithi changes within a minute or so of sunrise
   assert.ok(differ < 100, `${differ} days differ`);
+
+  // The months of the astronomical calendar, also outside the official one.
+  let months = 0;
+  for (let y = 1900; y <= 2200; y += 3) {
+    for (let m = 1; m <= 12; m++) {
+      const date = new BsDate(y, m, 1);
+      const [year, month, day] = date.toGregorian();
+      if (SKY.serial(y, m, 1) !== CALENDARS.AD.serial(year, month, day)) months++;
+      date.free();
+    }
+  }
+  // only where the sun changes its sign within a minute or so of midnight
+  assert.ok(months <= 5, `${months} months differ`);
+});
+
+test("the astronomical calendar has every day once, in any year", async () => {
+  const { SKY } = await import("../../../docs/assets/panchang.js");
+  for (const y of [1, 57, 1000, 1974, 2083, 2101, 5000, 9998]) {
+    let day = SKY.serial(y, 1, 1);
+    for (let m = 1; m <= 12; m++) {
+      assert.ok(SKY.len(y, m) >= 29 && SKY.len(y, m) <= 32, `${y}-${m}`);
+      for (let d = 1; d <= SKY.len(y, m); d++) assert.deepEqual(SKY.parts(day++), { y, m, d });
+    }
+    assert.equal(day, SKY.serial(y + 1, 1, 1));
+  }
+});
+
+test("the festivals of the patro are on the published days of 2083", async () => {
+  const { festivalDay } = await import("../../../docs/assets/panchang.js");
+  const rules = JSON.parse(readFileSync(new URL("../../../docs/assets/festivals.json", import.meta.url), "utf8"));
+  const published = {
+    "Mata Tirtha Aunsi (Mother's Day)": "2083-01-04",
+    "Akshaya Tritiya": "2083-01-07",
+    "Harishayani Ekadashi": "2083-04-09",
+    "Guru Purnima": "2083-04-13",
+    "Naag Panchami": "2083-05-01",
+    "Kaag Tihar": "2083-07-21",
+    "Kukur Tihar": "2083-07-22",
+    "Tihar (Bhai Tika)": "2083-07-25",
+    "Haribodhini Ekadashi": "2083-08-04",
+    "Bala Chaturdashi": "2083-08-21",
+    "Vivah Panchami": "2083-08-28",
+    "Yomari Punhi": "2083-09-09",
+    "Sonam Lhosar": "2083-10-24",
+    "Gyalpo Lhosar": "2083-11-25",
+    "Ghode Jatra": "2083-12-23",
+  };
+  for (const [name, expected] of Object.entries(published)) {
+    const [month, number, hour] = rules.tithi.find((x) => x[3] === name);
+    assert.equal(iso(festivalDay(CALENDARS.BS.serial(2083, month, 1), number, hour), "BS"), expected, name);
+  }
 });

@@ -4,17 +4,27 @@
   <div class="np-patro-top">
     <h1>Nepali patro</h1>
     <div class="np-patro-go">
-      <label>Year <select id="np-y"></select></label>
+      <label>Calendar <select id="np-c"><option value="official">Official, 1975 to 2100</option><option value="astronomical">Astronomical, any year</option></select></label>
+      <label>Year <input id="np-y" type="number" inputmode="numeric" step="1"></label>
       <label>Month <select id="np-m"></select></label>
       <button type="button" id="np-now">Today</button>
       <button type="button" data-print="month">Print month</button>
       <button type="button" data-print="year">Print year</button>
     </div>
   </div>
+  <p class="np-sky" id="np-sky" hidden>Here a month begins on the day on which the sun enters a new sign. Between 1975 and 2100 about one month in four begins a day earlier or later than in the official calendar. Use the official one for papers and payments.</p>
   <div class="np-patro-month">
     <div class="np-month np-wall" id="np-month"><noscript>The patro needs JavaScript.</noscript></div>
     <div class="np-day" id="np-day" aria-live="polite"></div>
   </div>
+  <section class="np-panchang">
+    <h2 id="np-panchang-title"></h2>
+    <div class="np-parts" id="np-panchang"></div>
+    <details id="np-table-box">
+      <summary id="np-table-title"></summary>
+      <div class="np-table" id="np-table" tabindex="0" role="region" aria-labelledby="np-table-title"></div>
+    </details>
+  </section>
   <section class="np-year">
     <h2 id="np-year-title"></h2>
     <div class="np-minis" id="np-minis"></div>

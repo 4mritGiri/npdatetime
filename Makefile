@@ -62,7 +62,7 @@ site: ## Build the website into site/
 serve-site: ## Preview the website on :8000/npdatetime/
 	$(MKDOCS) serve
 
-holidays: ## Write the holidays of the patro page again, after a change in npdt/holidays.py
+holidays: ## Write the festival rules of the patro page again, after a change in npdt/holidays.py
 	cd $(DJANGO_DIR) && PYTHONPATH=. $(DJANGO_PYTHON) ../../website/holidays.py
 
 playground: ## Preview the playground, a page of the website

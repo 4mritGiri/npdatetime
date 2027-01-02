@@ -1,7 +1,7 @@
 ---
 template: patro.html
-title: Nepali patro - calendar with tithi, festivals and holidays
-description: The full Nepali calendar from BS 1975 to 2100, with the tithi, festivals, public holidays, sunrise and sunset of every day. Look at a month or a whole year, and print it.
+title: Nepali patro - calendar with panchang, festivals and holidays
+description: The Nepali calendar with the whole panchang of every day - tithi, nakshatra, yoga, karana, sunrise, moonrise and Rahu kaal - and festivals. Official from BS 1975 to 2100, astronomical for any year.
 hide:
   - navigation
   - toc
@@ -9,10 +9,16 @@ hide:
 
 ## About this patro
 
-**Where do the dates come from?** Month lengths are those of the official calendar. Tithi, sunrise and sunset are calculated for Kathmandu. A day has the tithi that is there at sunrise, as in a printed patro. The time at which a tithi ends can be a few minutes off.
+**Where do the dates come from?** There is no list of dates behind this page, except the month lengths of the official calendar and a few published festival days. The panchang and the festivals are calculated from the positions of the sun and the moon as seen from Kathmandu. A day has the tithi that is there at sunrise, as in a printed patro.
 
-**Are the festivals official?** The government's calendar committee has the last word. The years 2075 to 2083 were compared with published calendars. All other years are calculated, and a festival can be a day earlier or later than announced.
+**What is the astronomical calendar?** A Nepali month begins when the sun enters a new sign, its sankranti. The official calendar follows that with its own rules and is published up to 2100 here. The astronomical one begins each month on the day of the sankranti itself, so it works for any year from BS 1 to 9999. Between 1975 and 2100 it agrees with the official calendar for 74% of months, and the others differ by one day. Use the official one for papers and payments.
+
+**How exact are the times?** From 1975 to 2100 they are within about two minutes of the Swiss Ephemeris, a standard used by astronomers and astrologers. Other patros can differ by more, as some use older methods. In far years the times can be off by many minutes, because nobody knows exactly how fast the Earth turned or will turn. Then a tithi or a month can also fall on the neighbouring day. AD dates before 1582 are in today's calendar, not in the Julian one of that time.
+
+**How are festivals found?** Most depend on a tithi. Dashain's Tika, for example, is on the tenth tithi of the bright half of Ashwin. Each has a rule: the lunar month, the tithi, and the hour at which that tithi must be there. Leap months are passed over. National days have a fixed date.
+
+**Are the festivals official?** The government's calendar committee has the last word. Holidays of the years 2075 to 2083 were compared with published calendars, and six days that the committee chose differently are corrected. In all other years a festival can be a day earlier or later than announced.
 
 **Is every holiday here?** No. These are the main national holidays and festivals. Local holidays, and days that the government adds during a year, are not included. Saturdays and Sundays are red, as on the other calendars of this site. Your office can have other days off.
 
-**Can I use this in my software?** The [date picker](picker.md) shows BS dates and the tithi, and the [Django package](django.md) has these holidays.
+**Can I use this in my software?** The [date picker](picker.md) shows BS dates and the tithi, the [Django package](django.md) has the holidays, and the [Rust library](rust.md) has the astronomical calendar.
