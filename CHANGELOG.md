@@ -18,6 +18,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   and a guide for each language. `make serve-site` shows it locally.
 - The website comes in four designs, each light and dark: Poster, Bahi-Khata, Night Desk and Lokta. Choose with the
   Design button. `Ctrl+K` opens the search, which also takes commands.
+- A full patro on the website for BS 1975 to 2100: tithi, festivals, moon, sunrise and sunset of every day, the whole
+  year at a glance, and printing. `make holidays` writes its holidays from `django-npdt`.
 - `update_version.py` also updates the READMEs, the documentation and the changelogs.
 
 ### Changed

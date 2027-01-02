@@ -172,15 +172,23 @@ test("the tithi on the website is that of the library", async () => {
   const js = new URL("../../django/npdt/static/npdt/js/pkg/", import.meta.url);
   const { initSync, NepaliDate } = await import("data:text/javascript;base64," + readFileSync(new URL("npdatetime_wasm.js", js)).toString("base64"));
   initSync({ module: readFileSync(new URL("npdatetime_wasm_bg.wasm", js)) });
-  const { tithi } = await import("../../../docs/assets/tithi.js");
+  const { moon, tithi } = await import("../../../docs/assets/tithi.js");
   let differ = 0;
+  let late = 0;
   for (let day = FIRST; day <= LAST; day++) {
     const { y, m, d } = CALENDARS.AD.parts(day);
     const date = NepaliDate.fromGregorian(y, m, d);
     const name = date.tithi().replace("Shukla Purnima", "Purnima").replace("Krishna Amavasya", "Aunsi");
-    date.free();
     if (tithi(y, m, d).en !== name) differ++;
+    else if (day % 9 === 0) {
+      const minutes = (text) => (Number(text.match(/\d+/)[0]) % 12) * 60 + Number(text.match(/:(\d+)/)[1]) + (text.includes("PM") ? 720 : 0);
+      const [hour, minute] = date.tithiDetails().end_time.match(/ (\d+):(\d+)/).slice(1).map(Number);
+      // The library always uses the clock of today, 15 minutes ahead of the one before 1986.
+      if (y >= 1986) late = Math.max(late, Math.abs(((minutes(moon(y, m, d).until) - hour * 60 - minute + 2160) % 1440) - 720));
+    }
+    date.free();
   }
+  assert.ok(late <= 5, `a tithi ends ${late} minutes apart`);
   // only where a tithi changes within a minute or so of sunrise
   assert.ok(differ < 100, `${differ} days differ`);
 });

@@ -1,0 +1,33 @@
+{% extends "main.html" %}
+{% block container %}
+<div class="np-page np-in np-patro">
+  <div class="np-patro-top">
+    <h1>Nepali patro</h1>
+    <div class="np-patro-go">
+      <label>Year <select id="np-y"></select></label>
+      <label>Month <select id="np-m"></select></label>
+      <button type="button" id="np-now">Today</button>
+      <button type="button" data-print="month">Print month</button>
+      <button type="button" data-print="year">Print year</button>
+    </div>
+  </div>
+  <div class="np-patro-month">
+    <div class="np-month np-wall" id="np-month"><noscript>The patro needs JavaScript.</noscript></div>
+    <div class="np-day" id="np-day" aria-live="polite"></div>
+  </div>
+  <section class="np-year">
+    <h2 id="np-year-title"></h2>
+    <div class="np-minis" id="np-minis"></div>
+  </section>
+  <section class="np-feasts">
+    <h2 id="np-feasts-title"></h2>
+    <p id="np-feasts-note"></p>
+    <ol id="np-feasts"></ol>
+  </section>
+  <section class="md-typeset np-words">{{ page.content }}</section>
+</div>
+{% endblock %}
+{% block scripts %}
+  {{ super() }}
+  <script type="module" src="{{ 'assets/patro.js' | url }}"></script>
+{% endblock %}

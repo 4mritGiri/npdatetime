@@ -120,6 +120,7 @@ nav:
           - AI assistants: ai.md
           - Rust API: https://docs.rs/npdatetime
           - Contribute: https://github.com/4mritGiri/npdatetime/blob/master/CONTRIBUTING.md
+  - Patro: patro.md
   - Converter: converter.md
   - Playground: playground.md
   - Changelog: changelog.md

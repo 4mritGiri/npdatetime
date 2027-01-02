@@ -6,7 +6,7 @@ import re
 import tempfile
 from html import unescape
 from pathlib import Path
-from unittest import mock
+from unittest import mock, skipUnless
 
 import npdatetime
 from django import forms
@@ -679,3 +679,18 @@ class EmptyFieldOptionsTest(SimpleTestCase):
         self.assertIs(options(show_input_today=False)["showInputToday"], False)
         with override_settings(NPDT_DEFAULTS={"show_placeholder": False}):
             self.assertIs(options()["showPlaceholder"], False)
+
+
+PATRO = Path(__file__).parents[3] / "docs/assets/holidays.json"
+
+
+@skipUnless(PATRO.exists(), "only in the repository")
+class PatroHolidayTest(SimpleTestCase):
+    """The patro on the website has the holidays of this package. If not: make holidays"""
+
+    def test_the_file_is_up_to_date(self):
+        data = json.loads(PATRO.read_text(encoding="utf-8"))
+        for year in range(2072, 2092):
+            written = [(f"{year}-{m:02d}-{d:02d}", data["names"][n]) for m, d, n in data["years"][str(year)]]
+            holidays = NepalPublicHolidays().get_holidays(year)
+            self.assertEqual(written, [(h.date, [h.name, h.name_np]) for h in holidays])
