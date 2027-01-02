@@ -153,7 +153,7 @@ body, [data-design=poster] [data-md-color-scheme=default] {
 [data-design=lokta] body { background-color: var(--np-paper); }
 [data-design=lokta] body[data-md-color-scheme=slate] { --np-fibre: url("nilapatra.webp"); }
 [data-design=lokta] .np-month { --np-fibre: url("lokta.webp"); }
-[data-design=lokta] .np-top { background-image: var(--np-fibre); }
+[data-design=lokta] .np-top:not(.np-glass) { background-image: var(--np-fibre); }
 [data-design=lokta] .np-band { background: color-mix(in srgb, var(--np-band) 62%, transparent); }
 /* torn edges: solid down to the last 12 pixels, then the edge */
 [data-design=lokta] :is(.np-band, .np-window) { -webkit-mask: linear-gradient(#000 0 0) 0 0 / 100% calc(100% - 11px) no-repeat, url("deckle.svg") 0 100% / 1200px 12px repeat-x; mask: linear-gradient(#000 0 0) 0 0 / 100% calc(100% - 11px) no-repeat, url("deckle.svg") 0 100% / 1200px 12px repeat-x; }

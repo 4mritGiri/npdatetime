@@ -7,6 +7,18 @@ body { background: var(--np-paper); accent-color: var(--np-accent); }
 
 /* ---- header ---- */
 .np-top { background: var(--np-top); color: var(--np-top-ink); border-bottom: 1px solid var(--np-top-line); box-shadow: none !important; font-size: 16px; }
+/* Glass while the page is scrolled. The blur is on a layer of its own: on the header itself it would catch the search
+   window and the menu of designs, which are placed by the screen. */
+.np-top::before { content: ""; position: absolute; z-index: -1; inset: 0; opacity: 0; transition: opacity .2s; pointer-events: none; }
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  @media not (prefers-reduced-transparency: reduce) {
+    .np-top { transition: background-color .2s; }
+    .np-top.np-glass { --np-top-muted: color-mix(in srgb, var(--np-top-ink) 88%, var(--np-top)); background: none; border-color: color-mix(in srgb, var(--np-top-line) 65%, transparent); }
+    .np-top.np-glass::before { opacity: 1; background: linear-gradient(color-mix(in srgb, var(--np-top) 80%, transparent), color-mix(in srgb, var(--np-top) 66%, transparent)); -webkit-backdrop-filter: blur(16px) saturate(1.7); backdrop-filter: blur(16px) saturate(1.7); box-shadow: inset 0 1px #ffffff2e, 0 8px 24px -16px #0007; }
+    .np-glass :is(.np-find, .np-design summary) { background: color-mix(in srgb, var(--np-top-box) 50%, transparent) !important; }
+    .np-glass .np-bar { background: color-mix(in srgb, var(--np-pre) 82%, transparent); }
+  }
+}
 .np-top .md-header__inner { display: flex; align-items: center; gap: 12px; height: 64px; padding: 0 .8rem; }
 .np-logo { display: flex; align-items: center; gap: 10px; font: 700 21px/1 var(--np-body); white-space: nowrap; }
 .np-today { display: block; flex: none; }
