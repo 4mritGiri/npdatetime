@@ -55,6 +55,12 @@ async function styles() {
  */
 export async function picture(part, { width, height, scale = 2, css = "" }) {
   const copy = part.cloneNode(true);
+  const drawn = part.querySelectorAll("canvas"); // the copy of a canvas is empty
+  copy.querySelectorAll("canvas").forEach((x, i) => {
+    const image = Object.assign(document.createElement("img"), { className: x.className, src: drawn[i].toDataURL(), alt: "" });
+    image.style.cssText = x.style.cssText;
+    x.replaceWith(image);
+  });
   copy.querySelectorAll(".np-moving, .np-tools, script").forEach((x) => x.remove());
   const families = [part, ...part.querySelectorAll("*")].map((x) => getComputedStyle(x).fontFamily).join();
   const [usual, letters] = await Promise.all([styles(), fonts(part.textContent, families)]);

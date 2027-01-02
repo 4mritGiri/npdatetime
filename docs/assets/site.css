@@ -256,8 +256,8 @@ body { background: var(--np-paper); accent-color: var(--np-accent); }
 .np-patro-month { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 24px 48px; align-items: start; }
 .np-day { padding-top: 46px; } .np-day p { margin: 0; }
 .np-day-head { display: flex; justify-content: space-between; gap: 16px; margin-bottom: 14px; } .np-day .np-big { font-size: 62px; }
-.np-moon { flex: none; width: 74px; } 
-.np-face { display: block; width: 100%; } .np-face .dark { fill: #2a3138; } .np-face .light { fill: #f4ecd0; } .np-face .rim { fill: none; stroke: var(--np-field); stroke-width: 1.5; } .np-face .plains { fill: #b9b199; opacity: .75; } .np-face .dim { fill: #11161a; opacity: .45; }
+.np-moon { flex: none; width: 88px; }
+.np-face { display: block; width: 100%; height: auto; }
 .np-day .np-feast { padding: 7px 0; color: var(--np-second); } .np-feast.holiday { color: var(--np-red); } .np-feast b { font-size: 1.15em; margin-right: 6px; }
 .np-day .np-answers { grid-template-columns: 6.2em minmax(0, 1fr); margin: 12px 0 0; } .np-day .np-answers dt { padding-right: 8px; white-space: nowrap; } .np-day .np-answers dd { font-weight: 600; }
 .np-day h2 { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 16px; margin: 26px 0 0; padding-bottom: 8px; border-bottom: 2px solid var(--np-second); font: 700 19px/1.4 var(--np-body); } .np-day h2 small { color: var(--np-muted); font-size: 15px; font-weight: 400; }
@@ -276,8 +276,8 @@ body { background: var(--np-paper); accent-color: var(--np-accent); }
 .np-moonway { --np-accent: var(--np-second); } .np-moonway .glow { fill: color-mix(in srgb, var(--np-second) 22%, transparent); }
 
 /* the moon now, and the model of a lunar month */
-.np-luna { display: grid; grid-template-columns: 260px minmax(0, 560px); gap: 20px 56px; align-items: center; margin-top: 20px; }
-.np-luna-face { text-align: center; } .np-luna-face > div { width: 170px; margin: 0 auto 10px; } .np-luna-face b, .np-luna-face > span { display: block; } .np-luna-face b { font-size: 26px; line-height: 1.3; font-variant-numeric: tabular-nums; }
+.np-luna { display: grid; grid-template-columns: 300px minmax(0, 560px); gap: 20px 56px; align-items: center; margin-top: 20px; }
+.np-luna-face { padding: 26px 16px 20px; border: 1px solid var(--np-line); border-radius: calc(var(--np-r) + 4px); background: var(--np-pre); color: var(--np-pre-ink); text-align: center; } .np-luna-face > div { width: 200px; margin: 0 auto 16px; } .np-luna-face b, .np-luna-face > span { display: block; } .np-luna-face b { font-size: 26px; line-height: 1.3; font-variant-numeric: tabular-nums; }
 .np-luna .np-answers { grid-template-columns: 9.5em minmax(0, 1fr); margin: 0; font-variant-numeric: tabular-nums; } .np-luna .np-answers dd { justify-content: flex-start; gap: 10px; font-weight: 600; } .np-arrow { font-style: normal; line-height: 1; }
 .np-moons h3 { margin: 40px 0 4px; font: 700 22px/1.4 var(--np-body); } .np-moons p { max-width: 70ch; margin: 0 0 16px; color: var(--np-muted); }
 .np-orbit-box { --np-dim: var(--np-pre-muted); overflow: hidden; border: 1px solid var(--np-line); border-radius: calc(var(--np-r) + 4px); background: var(--np-pre); color: var(--np-pre-ink); }
