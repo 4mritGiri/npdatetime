@@ -63,6 +63,9 @@ can still move by a day. The date is accepted as usual. In code:
 | C | | `npdt_confirmed_year()` |
 | PHP | `$date->is_confirmed()` | |
 
+Once a year the next calendar is compared with the table and this year is raised. You can help, also without programming:
+[the yearly calendar update](https://github.com/4mritGiri/npdatetime/blob/master/CONTRIBUTING.md#-the-yearly-calendar-update).
+
 When the next calendar is published and agrees with the table, you need not wait for a new version. Give
 `{"confirmed": 2084}` as [your own calendar](#use-your-own-calendar), alone or beside corrected years.
 

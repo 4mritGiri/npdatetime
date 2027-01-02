@@ -14,8 +14,7 @@ include!(concat!(env!("OUT_DIR"), "/calendar_data.rs"));
 
 /// The last BS year whose calendar Nepal has published. Month lengths of later years are the expected ones.
 ///
-/// Once a year, when the next calendar is out: compare it with `data/calendar_bs.csv`, then raise this and
-/// `CONFIRMED_YEAR` in `bindings/javascript/picker.js`. A test checks that the two are the same.
+/// Raise it once a year, when the next calendar is out: see "The yearly calendar update" in CONTRIBUTING.md.
 /// 2083: the calendar of 2084 was not approved yet on 2026-12-22 (Nepal Panchanga Nirnayak Bikas Samiti).
 pub const CONFIRMED_YEAR: i32 = 2083;
 

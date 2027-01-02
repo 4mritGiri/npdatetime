@@ -16,6 +16,9 @@ Add these 3 secrets:
 
 ## Publishing a New Version (Every Release)
 
+Once a year, when the next BS calendar is published, first do
+[the yearly calendar update](CONTRIBUTING.md#-the-yearly-calendar-update).
+
 ### Step 1: Update Version
 
 ```bash

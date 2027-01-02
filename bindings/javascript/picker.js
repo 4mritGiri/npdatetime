@@ -38,7 +38,7 @@ const BUILT_IN_MONTHS = (
   .split(" ")
   .map((year) => [...year].map((code) => ({ 9: 29, 0: 30, 1: 31, 2: 32 })[code]));
 
-// The last BS year whose calendar Nepal has published. The same number as in src/lookup/mod.rs, raised once a year.
+// The last BS year whose calendar Nepal has published. Raised once a year: see "The yearly calendar update" in CONTRIBUTING.md.
 const CONFIRMED_YEAR = 2083;
 const LAST_BS_YEAR = FIRST_BS_YEAR + BUILT_IN_MONTHS.length - 1;
 
