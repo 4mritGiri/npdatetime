@@ -15,7 +15,7 @@ help: ## Show this help
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | \
 		awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-18s\033[0m %s\n", $$1, $$2}'
 
-hooks: ## Check Rust formatting before each commit (once per clone)
+hooks: ## Check the formatting before each commit and push (once per clone)
 	git config core.hooksPath .githooks
 
 # ── Rust Core ─────────────────────────────────────────────────────────
