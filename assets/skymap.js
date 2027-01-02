@@ -1,5 +1,6 @@
 /** The map of the sky over Kathmandu: stars, constellations, planets, the sun and the moon, drawn on a canvas. */
 import { el, longAD } from "./calendar.js";
+import { photo } from "./light.js";
 import { WINDS, face, ready } from "./moon.js";
 import { clock, dayOf, moon, sky, sunDay } from "./panchang.js";
 
@@ -57,6 +58,7 @@ export function skyMap(box, go) {
   let shown = []; // what can be clicked, with its place on the canvas
   let frame = 0;
   let disc; // the face of the moon
+  const sunPhoto = Object.assign(new Image(), { onload: () => ask(), src: photo("sun") });
 
   const canvas = el("canvas", { tabIndex: 0 });
   canvas.setAttribute("role", "application");
@@ -350,16 +352,14 @@ export function skyMap(box, go) {
       if (!inside(p, 60 * ratio)) continue;
       let r;
       if (x.name === "Sun") {
-        r = Math.max(11 * ratio, s * 0.0093);
+        r = Math.max(15 * ratio, s * 0.0093);
         const shine = c.createRadialGradient(p[0], p[1], r * 0.8, p[0], p[1], r * 6);
         shine.addColorStop(0, "rgba(255,214,110,.75)");
         shine.addColorStop(1, "rgba(255,214,110,0)");
         c.fillStyle = shine;
         c.fillRect(p[0] - r * 6, p[1] - r * 6, r * 12, r * 12);
-        c.fillStyle = "#ffe9a8";
-        c.beginPath();
-        c.arc(p[0], p[1], r, 0, 7);
-        c.fill();
+        // its flames are around the disc, so the picture is larger
+        if (sunPhoto.complete && sunPhoto.naturalWidth) c.drawImage(sunPhoto, p[0] - r * 1.255, p[1] - r * 1.255, r * 2.51, r * 2.51);
       } else if (x.name === "Moon") {
         r = Math.max(15 * ratio, s * 0.009);
         whole ??= moon(moment);
