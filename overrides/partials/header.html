@@ -1,0 +1,46 @@
+{#- One row: name, pages, search, repository, design, light or dark. Material's script fills in the stars and forks. -#}
+{%- macro address(item) -%}
+  {%- if item.children -%}{{ address(item.children | first) }}{%- else -%}{{ item.url | url }}{%- endif -%}
+{%- endmacro -%}
+<header class="md-header np-top" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="{{ lang.t('header') }}">
+    <label class="md-header__button md-icon np-menu" for="__drawer" title="Menu">{% include ".icons/material/menu.svg" %}</label>
+    <a href="{{ nav.homepage.url | url }}" class="np-logo" data-md-component="logo">
+      
+      {#- Today in BS, circled as on the wall calendar. site.js writes the day. -#}
+      <svg class="np-today" viewBox="0 0 40 40" width="42" height="42" aria-hidden="true">
+        <rect x=".5" y=".5" width="39" height="39" rx="5" fill="#fdfcf8" stroke="#17252c" stroke-opacity=".3"/>
+        <path d="M0 5.500A5.500 5.500 0 0 1 5.500 0h29A5.500 5.500 0 0 1 40 5.500V8H0z" fill="#b8141f"/>
+        <path d="M11 2.500v4M29 2.500v4" stroke="#fff" stroke-width="2.200" stroke-linecap="round"/>
+        <text x="20" y="29" text-anchor="middle" lang="ne"></text>
+        <path transform="translate(2.300 10.300) scale(.4)" d="M58 7C34-2 8 10 5 32c-3 24 22 34 46 31 24-3 36-18 32-37C79 8 54 2 30 9" fill="none" stroke="#9d0f19" stroke-width="4.200" stroke-linecap="round"/>
+      </svg><span>{{ config.site_name }}</span>
+    </a>
+    <ul class="np-pages">
+      {% for item in nav.items %}
+        <li><a href="{{ address(item) }}"{% if item.active %} class="on"{% if not item.children %} aria-current="page"{% endif %}{% endif %}>{{ item.title }}</a></li>
+      {% endfor %}
+    </ul>
+    <button type="button" class="np-find" data-np-search aria-label="Search">
+      {% include ".icons/material/magnify.svg" %}<span>Search</span><kbd>Ctrl K</kbd>
+    </button>
+    {% include "partials/search.html" %}
+    <div class="np-repo">{% include "partials/source.html" %}</div>
+    <details class="np-design">
+      <summary title="Design of this site"><i class="np-chip" aria-hidden="true"></i><span>Design</span></summary>
+      <div class="np-designs" role="group" aria-label="Design of this site">
+        {% for id, name, about in [
+          ("poster", "Poster", "Printed calendar, red and navy"),
+          ("ledger", "Bahi-Khata", "Account book, ruled in columns"),
+          ("night", "Night Desk", "Dark workbench, marigold"),
+          ("lokta", "Lokta", "Handmade paper, block print"),
+        ] %}
+          <button type="button" data-np-design="{{ id }}"><i class="np-chip" aria-hidden="true"></i><b>{{ name }}</b><small>{{ about }}</small></button>
+        {% endfor %}
+      </div>
+    </details>
+    {% include "partials/palette.html" %}
+    {% include "partials/javascripts/palette.html" %}
+  </nav>
+  <div class="np-bar" id="np-bar" aria-label="The date used in the examples"></div>
+</header>

@@ -2,39 +2,52 @@
 {% block container %}
 <div class="np-page">
 
-<section class="np-hero">
-  <div class="np-say">
-    <h1>Nepali dates for the web, Python and Rust</h1>
-    <p class="np-sub">Convert between Bikram Sambat and AD, and give people a date field they can simply type into. Free and open source.</p>
+<section class="np-first">
+<div class="np-hero">
+  <h1>Typed in BS.<br> Ready in AD.</h1>
+  <p class="np-sub">Convert between Bikram Sambat and AD, and give people a date field they can simply type into. For the web, Python, Django, Rust and PHP.</p>
+  <div class="np-ask">
     <label for="np-date">Type a date, or choose one</label>
     <input id="np-date" name="date" value="">
     <p class="np-tries">Try
-      <button type="button">१७ पुस २०८३</button>
+      <button type="button" lang="ne">१७ पुस २०८३</button>
       <button type="button">Jan 1 2027</button>
       <button type="button">2083/01/01</button>
       <button type="button">+90</button>
-      <button type="button">भोलि</button>
-    </p>
-    <p class="np-actions">
-      <a class="np-main" href="{{ 'guide/' | url }}">Add it to your project</a>
-      <a href="{{ 'playground/' | url }}">Open the playground</a>
+      <button type="button" lang="ne">भोलि</button>
     </p>
   </div>
+  <dl class="np-facts" id="np-facts" aria-live="polite"></dl>
+  <p class="np-actions">
+    <a class="np-main" href="{{ 'guide/' | url }}">Add it to your project</a>
+    <a href="{{ 'playground/' | url }}">Open the playground</a>
+  </p>
+  <div class="np-sample">
+    <div class="np-tabs" id="np-languages" role="group" aria-label="The same date in each language"></div>
+    <div class="np-code"><button type="button" class="np-copy">Copy</button><pre tabindex="0"><code id="np-language"></code></pre></div>
+  </div>
   <div class="np-month" id="np-month"><noscript>The calendar needs JavaScript.</noscript></div>
+</div>
 </section>
 
 <section class="np-band">
-  <div class="np-in">
-    <h2>The same date in your language</h2>
-    <p>This code uses the date you chose above, with the answers each library gives.</p>
-    <div class="np-tabs" id="np-languages" role="group" aria-label="Language"></div>
-    <div class="np-code"><button type="button" class="np-copy">Copy</button><pre tabindex="0"><code id="np-language"></code></pre></div>
+  <div class="np-in np-trust">
+    <h2>Trusted in banking, broker and accounting systems</h2>
+    <p>npdatetime handles the dates in the systems we build and run for financial work in Nepal.</p>
+    <ul>
+      <li><b>Loan origination</b> Applications, approvals and disbursements</li>
+      <li><b>Margin lending</b> Facilities, renewals and maturity</li>
+      <li><b>Gold loans</b> Applications and daily gold rates</li>
+      <li><b>Broker management</b> Clients, trades and settlement</li>
+      <li><b>Accounting</b> Vouchers, fiscal years and quarters</li>
+      <li><b>ERP</b> Billing, stock and reports</li>
+    </ul>
   </div>
 </section>
 
 <section class="np-in np-fields">
-  <h2>Fields that know how an office works</h2>
-  <p>Each of these is the same picker with a few settings. Try one, then take its code.</p>
+  <h2>Presets for the office</h2>
+  <p>Each of these is the same picker with a few settings. Choose one, try it, then take its code.</p>
   <div class="np-cases" id="np-cases" role="group" aria-label="Kind of field"></div>
   <div class="np-case">
     <div><div id="np-field"></div><p id="np-about"></p></div>
@@ -49,7 +62,8 @@
 <section class="np-band">
   <div class="np-in np-check">
     <div>
-      <h2>Check the calendar yourself</h2>
+      <b class="np-big">46,022</b>
+      <h2>days that you can check yourself</h2>
       <p>The picker and the Rust library do their own arithmetic. This button converts every day from BS 1975 to 2100 in both, in your browser, and compares the results.</p>
       <p><button type="button" class="np-main" id="np-check">Compare all 46,022 days</button> <span id="np-result" role="status"></span></p>
     </div>
@@ -63,7 +77,7 @@
 
 <section class="np-in">
   <h2>Install</h2>
-  <p>Version {{ config.extra.version }}, the same for every package. <a href="{{ 'changelog/' | url }}">What is new</a></p>
+  <p>Version {{ config.extra.release }}, the same for every package. <a href="{{ 'changelog/' | url }}">What is new</a></p>
   <div class="np-scroll"><table class="np-install np-packages">
     <thead><tr><th>For</th><th>Command</th><th>You get</th></tr></thead>
     <tbody>

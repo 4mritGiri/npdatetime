@@ -1,15 +1,16 @@
 /** The home page: one date, chosen once, used by the calendar sheet and the code. */
 import NepaliDatePicker, { CALENDARS, FIRST, LAST, fiscalQuarter, fiscalYear, iso } from "../picker.js";
 import { SNIPPETS, pickerOptions, snippet } from "../playground/playground-code.js";
-import { copyText, drawMonth, el, followTheme } from "./calendar.js";
+import { WEEKDAYS, chosenDay, copyText, drawMonth, el, english, keepDay, nepali, weekday } from "./calendar.js";
+import { tithi } from "./tithi.js";
 
 const $ = (id) => document.getElementById(id);
-followTheme();
+const two = (x) => String(x).padStart(2, "0");
 
 /* ---- the date ---- */
 const input = $("np-date");
 const picker = new NepaliDatePicker(input, { mode: "AD", displayCalendar: "BS", showTodayButton: true, onChange: changed });
-let day = picker.today;
+let day = chosenDay();
 
 function choose(next) {
   picker.setValue(iso(next, "AD"));
@@ -18,7 +19,30 @@ function choose(next) {
 function changed() {
   if (picker.value !== null) day = picker.value;
   drawMonth($("np-month"), day, picker.today, choose);
+  keepDay(day);
+  drawFacts();
   drawLanguage();
+}
+function drawFacts() {
+  const { y, m, d } = CALENDARS.AD.parts(day);
+  const moon = tithi(y, m, d);
+  const year = fiscalYear(day);
+  const facts = [
+    ["bs", "Bikram Sambat", english.long(day, "BS")],
+    ["ad", "Gregorian", english.long(day, "AD")],
+    ["nepali", "In Nepali", nepali.long(day, "BS")],
+    ["weekday", "Day", WEEKDAYS[weekday(day)]],
+    ["fiscal", "Fiscal year", `FY ${year}/${two((year + 1) % 100)}, Q${fiscalQuarter(day)}`],
+    ["tithi", "Tithi", moon.en],
+  ];
+  $("np-facts").replaceChildren(
+    ...facts.map(([id, name, value]) => {
+      const dd = el("dd", id === "nepali" ? { lang: "ne" } : {}, value);
+      const row = el("div", {}, el("dt", {}, name), dd);
+      row.dataset.fact = id;
+      return row;
+    }),
+  );
 }
 document.querySelectorAll(".np-tries button").forEach((button) =>
   button.addEventListener("click", () => {
@@ -29,7 +53,6 @@ document.querySelectorAll(".np-tries button").forEach((button) =>
 );
 
 /* ---- the same date in each language ---- */
-const two = (x) => String(x).padStart(2, "0");
 const LANGUAGES = {
   Python: (x) => `from npdatetime import NepaliDate
 
@@ -98,7 +121,7 @@ function drawLanguage() {
 /** A row of buttons of which one is on. */
 function choices(box, names, chosen, pick) {
   const buttons = names.map(([value, label]) => {
-    const button = el("button", { type: "button" }, label);
+    const button = el("button", { type: "button" }, ...[label].flat());
     button.setAttribute("aria-pressed", value === chosen);
     button.addEventListener("click", () => {
       buttons.forEach((b) => b.setAttribute("aria-pressed", b === button));
@@ -119,13 +142,13 @@ const lastMonthEnd = iso(CALENDARS.BS.serial(y, m, 1) - 1, "BS");
 const CASES = [
   ["Value date", "The books are closed up to last month, and the future is not open yet. Type a date in a closed month and the field says why it is refused.", {
     closedPeriods: [{ to: `BS:${lastMonthEnd}`, message: "Books are closed for this period" }], disableFutureDates: true,
-  }],
+  }, "Closed months and no future dates"],
   ["Maturity date", "Buttons count days from today. If the result is a weekly off, the field says so and offers the next working day.", {
     tenorDays: [30, 90, 180, 365], warnNonWorking: true,
-  }],
-  ["Date of birth", "Most people type this one. The age under the field makes a wrong decade obvious.", { knownDate: true, disableFutureDates: true }],
-  ["Fiscal period", "A month, a quarter or the whole fiscal year from Shrawan to Ashadh, in one click.", { kind: "period" }],
-  ["BS only, in Nepali", "For a municipality or ministry form: Nepali words and digits, and a BS value on the server.", { mode: "BS", calendars: "bs", language: "np" }],
+  }, "30, 90, 180 or 365 days ahead"],
+  ["Date of birth", "Most people type this one. The age under the field makes a wrong decade obvious.", { knownDate: true, disableFutureDates: true }, "Typed, with the age as a check"],
+  ["Fiscal period", "A month, a quarter or the whole fiscal year from Shrawan to Ashadh, in one click.", { kind: "period" }, "Month, quarter or fiscal year"],
+  ["BS only, in Nepali", "For a municipality or ministry form: Nepali words and digits, and a BS value on the server.", { mode: "BS", calendars: "bs", language: "np" }, "Municipality and ministry forms"],
 ];
 let current = 0;
 let framework = "html";
@@ -149,7 +172,7 @@ function drawCase() {
   $("np-about").textContent = about;
   drawFramework();
 }
-choices($("np-cases"), CASES.map(([title], i) => [i, title]), current, (i) => {
+choices($("np-cases"), CASES.map(([title, , , short], i) => [i, [el("b", {}, title), el("small", {}, short)]]), current, (i) => {
   current = i;
   drawCase();
 });

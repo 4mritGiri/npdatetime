@@ -568,7 +568,7 @@ function toHex(color) {
 
 const ICONS = {
   calendar:
-    '<svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="4" width="15" height="13.5" rx="1.5"/><path d="M2.5 8.5h15M6.5 2v4M13.5 2v4"/></svg>',
+    '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3.5" width="20" height="18.5" rx="2"/><path d="M2 8h20M7.5 1.5v3.5M16.5 1.5v3.5"/><text class="npd-day" x="12" y="19" text-anchor="middle"></text></svg>',
   left: '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4.5 7 10l5.5 5.5"/></svg>',
   right: '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 4.5 13 10l-5.5 5.5"/></svg>',
 };
@@ -1275,6 +1275,8 @@ export class NepaliDatePicker {
 
   _drawToday() {
     const o = this.options;
+    // The calendar icon is today's sheet, in the calendar and the digits of the field.
+    this.openButton.querySelector(".npd-day").textContent = this.text.n(CALENDARS[this.typing].parts(this.today).d);
     this.todayButton.hidden =
       !o.showInputToday ||
       this.isRange ||

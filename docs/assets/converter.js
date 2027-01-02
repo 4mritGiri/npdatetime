@@ -1,14 +1,13 @@
 /** The converter page. */
 import NepaliDatePicker, { CALENDARS, fiscalQuarter, fiscalYear, iso, toSerial } from "../picker.js";
-import { WEEKDAYS, copyText, drawMonth, el, english, followTheme, nepali, weekday } from "./calendar.js";
+import { WEEKDAYS, chosenDay, copyText, drawMonth, el, english, keepDay, nepali, weekday } from "./calendar.js";
 import { tithi } from "./tithi.js";
 
 const $ = (id) => document.getElementById(id);
-followTheme();
 
 const picker = new NepaliDatePicker($("np-date"), { mode: "AD", displayCalendar: "BS", showFiscalQuarter: false, onChange: changed });
 const asked = new URLSearchParams(location.search).get("date");
-let day = (asked ? toSerial(asked, "BS") : null) ?? picker.today;
+let day = (asked ? toSerial(asked, "BS") : null) ?? chosenDay();
 
 function choose(next) {
   picker.setValue(iso(next, "AD"));
@@ -22,6 +21,8 @@ function changed() {
 
 function draw() {
   drawMonth($("np-month"), day, picker.today, choose);
+  keepDay(day);
+  $("np-big").textContent = nepali.long(day, "BS").replace(/^(\S+) (\S+), (\S+)$/, "$1 $2");
   const ad = CALENDARS.AD.parts(day);
   const moon = tithi(ad.y, ad.m, ad.d);
   const rows = [
@@ -33,7 +34,7 @@ function draw() {
     ["Tithi at sunrise", `${moon.en}, ${moon.ne}`, ""],
   ];
   $("np-answers").replaceChildren(
-    ...rows.flatMap(([name, value, code]) => [el("dt", {}, name), el("dd", {}, value, ...(code ? [el("code", {}, code)] : []))]),
+    ...rows.flatMap(([name, value, code]) => [el("dt", {}, name), el("dd", {}, el("span", name === "नेपाली" ? { lang: "ne" } : {}, value), ...(code ? [copyable(code)] : []))]),
   );
 
   const { y, m } = CALENDARS.BS.parts(day);
@@ -53,6 +54,13 @@ function draw() {
   });
   $("np-year").replaceChildren(...months);
   $("np-year-title").textContent = `BS ${y}, a year of ${total} days`;
+}
+
+/** A value that is copied with one click. */
+function copyable(code) {
+  const button = el("button", { type: "button", title: "Copy" }, el("code", {}, code));
+  button.addEventListener("click", () => copyText(code, button.firstChild));
+  return button;
 }
 
 const between = new NepaliDatePicker($("np-from"), { kind: "range", mode: "AD", displayCalendar: "BS", showFiscalQuarter: false, showHint: false, onChange: count });

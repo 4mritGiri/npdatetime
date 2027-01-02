@@ -16,9 +16,11 @@
   --ink:#e8eff2; --muted:#a3b3bb; --error:#ff9d8f; --good:#7fd1a3; --page:#0d1519;
   color-scheme:dark;
 }
-*{box-sizing:border-box}
-html{scroll-padding-top:64px}
 body{margin:0;background:var(--page);color:var(--ink);font:15px/1.5 system-ui,"Segoe UI",Roboto,"Noto Sans","Noto Sans Devanagari",sans-serif}
+html{scroll-padding-top:64px}
+
+/* The website takes what is below this line, with its own colours. See mkdocs_hooks.py. */
+*{box-sizing:border-box}
 button,input,select,textarea{font:inherit;color:inherit}
 [hidden]{display:none!important}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
@@ -33,7 +35,7 @@ code,pre,.mono{font-family:ui-monospace,Consolas,monospace;font-size:13px}
 .btn.main{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 
 .layout{display:grid;grid-template-columns:320px minmax(0,1fr);align-items:start;max-width:1400px;margin:auto}
-#settings{position:sticky;top:49px;height:calc(100vh - 49px);overflow-y:auto;padding:14px 16px 40px;border-right:1px solid var(--line);background:var(--surface)}
+#settings{position:sticky;top:var(--top,49px);height:calc(100vh - var(--top,49px));overflow-y:auto;padding:14px 16px 40px;border-right:1px solid var(--line);background:var(--surface)}
 #settings .bar{display:flex;gap:8px;align-items:center;margin-bottom:8px}
 #settings .bar b{flex:1}
 #settings details{border-top:1px solid var(--line)}
@@ -111,6 +113,7 @@ kbd{font:13px ui-monospace,Consolas,monospace;background:var(--sunken);border:1p
 </style>
 </head>
 <body>
+<!-- page -->
 <header class="top">
   <h1>npdatetime playground</h1>
   <nav aria-label="Page">
@@ -214,6 +217,7 @@ kbd{font:13px ui-monospace,Consolas,monospace;background:var(--sunken);border:1p
     </section>
   </main>
 </div>
+<!-- end of page -->
 <script type="module" src="playground.js"></script>
 </body>
 </html>

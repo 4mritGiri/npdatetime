@@ -515,7 +515,8 @@ function update() {
 $("settings").addEventListener("submit", (e) => e.preventDefault());
 $("reset").addEventListener("click", () => load({}));
 $("share").addEventListener("click", (e) => copy(location.href, e.currentTarget));
-$("page-theme").addEventListener("click", (e) => {
+// not on the website, which has its own switch
+$("page-theme")?.addEventListener("click", (e) => {
   const page = document.documentElement.dataset;
   page.theme = page.theme === "dark" ? "light" : "dark";
   e.currentTarget.textContent = page.theme === "dark" ? "Light page" : "Dark page";

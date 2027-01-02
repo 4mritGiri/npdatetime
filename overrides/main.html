@@ -1,4 +1,38 @@
 {% extends "base.html" %}
+{% block fonts %}
+  {#- The design and its fonts are chosen before the page is drawn. The names are those in assets/themes.css. -#}
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <script>
+    (function () {
+      var css = "https://fonts.googleapis.com/css2?display=swap&family=Mukta:wght@400;500;700;800&family=";
+      var fonts = {
+        poster: "Anek+Latin:wdth,wght@75..100,500..800&family=JetBrains+Mono:wght@400;600",
+        ledger: "Tiro+Devanagari+Hindi&family=Source+Sans+3:wght@400;600;700&family=Source+Code+Pro:wght@400;600",
+        night: "IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Sans+Devanagari:wght@400;600;700&family=IBM+Plex+Mono:wght@400;600",
+        lokta: "Eczar:wght@500;600;700;800&family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;0,800;1,400&family=Fira+Mono:wght@400;500"
+      };
+      var loaded = {};
+      window.npDesign = function (name) {
+        if (!fonts.hasOwnProperty(name)) name = "poster";
+        document.documentElement.setAttribute("data-design", name);
+        if (!loaded[name]) {
+          var link = document.createElement("link");
+          link.rel = "stylesheet";
+          link.href = css + fonts[name];
+          document.head.appendChild(link);
+          loaded[name] = true;
+        }
+        return name;
+      };
+      var name = new URLSearchParams(location.search).get("design");
+      try {
+        if (name) localStorage.setItem("np-design", window.npDesign(name));
+        else name = localStorage.getItem("np-design");
+      } catch (e) {}
+      window.npDesign(name);
+    })();
+  </script>
+{% endblock %}
 {% block extrahead %}
   {% set title = page.meta.title or (page.title ~ " - " ~ config.site_name) if page else config.site_name %}
   {% set description = page.meta.description if page and page.meta and page.meta.description else config.site_description %}
@@ -8,4 +42,8 @@
   <meta property="og:url" content="{{ page.canonical_url if page else config.site_url }}">
   <meta property="og:image" content="{{ config.site_url }}assets/social.png">
   <meta name="twitter:card" content="summary_large_image">
+{% endblock %}
+{% block scripts %}
+  {{ super() }}
+  <script type="module" src="{{ 'assets/site.js' | url }}"></script>
 {% endblock %}

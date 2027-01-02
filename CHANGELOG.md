@@ -16,9 +16,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   playground writes a prompt for them with the settings chosen there.
 - A new website: a live picker and a wall calendar with the tithi on the first page, a BS and AD converter, the playground,
   and a guide for each language. `make serve-site` shows it locally.
+- The website comes in four designs, each light and dark: Poster, Bahi-Khata, Night Desk and Lokta. Choose with the
+  Design button. `Ctrl+K` opens the search, which also takes commands.
 - `update_version.py` also updates the READMEs, the documentation and the changelogs.
 
 ### Changed
+- The calendar icon of the picker shows today's day, in BS or AD like the field, and in its digits.
 - **The tithi of a day is the one at sunrise in Kathmandu**, as in a printed calendar. It was the one at 17:45, which
   is a different tithi on about half of all days. This is for `tithi()`, `tithi_details()` and the picker's `showTithi`.
   In Rust: `TithiCalculator::of_day`.
@@ -33,7 +36,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   official calendar for 74% of months (44% before) and the others differ by a day. `NepaliDate` uses the official month
   lengths and was not affected.
 
-## 0.2.14
+## 0.2.14 - 2027-01-01
 
 ### Added
 - **Your own calendar data.** Corrected BS month lengths, kept by a bank for example,
@@ -52,7 +55,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Conversions look up the start of the year instead of adding up all years: about 50
   times faster from BS to AD, 90 times from AD to BS and 400 times for `add_days`.
 
-## 0.2.13
+## 0.2.13 - 2026-12-31
 
 ### Changed: new date picker
 - The picker is rebuilt. People type or click; the original input keeps its name
@@ -97,7 +100,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Arrow keys move in the calendar, which is one Tab stop instead of 42.
 - Listeners are removed when a picker is destroyed or its input leaves the page.
 
-## [0.2.5] - 2025-07-XX
+## [0.2.5] - 2026-08-04
 
 ### Added
 - **Enterprise Date Picker Options** (JS + Django):
