@@ -1,4 +1,6 @@
 /** Every page: the design, light or dark for the pickers, the search window and the filter of the changelog. */
+import { copyText } from "./code.js";
+
 const root = document.documentElement;
 const q = (selector, from = document) => from.querySelector(selector);
 const all = (selector, from = document) => [...from.querySelectorAll(selector)];
@@ -138,6 +140,12 @@ window.addEventListener(
   },
   true,
 );
+
+/* ---- code ---- */
+document.addEventListener("click", (e) => {
+  const button = e.target.closest?.(".np-copy");
+  if (button) copyText(button.closest(".np-window").querySelector("code").textContent, button);
+});
 
 /* ---- changelog ---- */
 const releases = all(".np-release");

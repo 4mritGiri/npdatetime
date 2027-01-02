@@ -1,6 +1,7 @@
 /** The converter page. */
 import NepaliDatePicker, { CALENDARS, fiscalQuarter, fiscalYear, iso, toSerial } from "../picker.js";
-import { WEEKDAYS, chosenDay, copyText, drawMonth, el, english, keepDay, nepali, weekday } from "./calendar.js";
+import { WEEKDAYS, chosenDay, drawMonth, el, english, keepDay, nepali, weekday } from "./calendar.js";
+import { copyText } from "./code.js";
 import { tithi } from "./tithi.js";
 
 const $ = (id) => document.getElementById(id);

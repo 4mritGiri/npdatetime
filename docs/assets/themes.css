@@ -12,6 +12,7 @@
   --np-wire-light: #fbfcfc; --np-wire-dark: #525a5f; --np-nail: #656d72;
 }
 [data-design=ledger] {
+  --np-window: 6px;
   --np-display: "Tiro Devanagari Hindi", serif; --np-body: "Source Sans 3", "Mukta", sans-serif; --np-mono: "Source Code Pro", monospace;
   --np-ne: "Tiro Devanagari Hindi", serif; --np-numeral: "Tiro Devanagari Hindi", serif; --np-r: 3px;
   --np-h1: 400 clamp(40px, 4.6vw, 66px)/1.08 var(--np-display); --np-h1-stretch: 100%; --np-h1-space: -.01em;
@@ -26,6 +27,7 @@
   --np-circle: #b3121f; --np-week: #2c2a45; --np-sheet: #fcfbf8; --np-sheet-line: #d3d1cc; --np-flip: .42s; --np-circle-width: 3.6;
 }
 [data-design=lokta] {
+  --np-window: 5px;
   --np-display: "Eczar", serif; --np-body: "Alegreya Sans", "Mukta", sans-serif; --np-mono: "Fira Mono", monospace;
   --np-numeral: "Eczar", serif; --np-r: 2px; --np-size: 18.5px;
   --np-h1: 700 clamp(42px, 5.2vw, 76px)/1 var(--np-display); --np-h1-stretch: 100%; --np-h1-space: -.015em;
@@ -38,7 +40,7 @@
 body, [data-design=poster] [data-md-color-scheme=default] {
   --np-ink: #17252c; --np-muted: #56666e; --np-paper: #fff; --np-band: #eef3f5; --np-line: #cfd7db; --np-field: #73828a;
   --np-accent: #b8141f; --np-accent-ink: #fff; --np-second: #1d3c6e; --np-red: #b8141f; --np-hover: #e4ecf0;
-  --np-pre: #17252c; --np-pre-ink: #e8eff2; --np-pre-muted: #9fb0b8; --np-pre-a: #8cc3dc; --np-pre-b: #a5d6a7;
+  --np-pre: #17252c; --np-pre-ink: #e8eff2; --np-pre-muted: #9fb0b8; --np-pre-a: #8cc3dc; --np-pre-b: #a5d6a7; --np-pre-k: #ff9db0;
   --np-good: #1d6b45; --np-top: var(--np-paper); --np-top-ink: var(--np-ink); --np-top-muted: var(--np-muted); --np-top-line: var(--np-line); --np-top-box: var(--np-band);
 }
 [data-design=poster] [data-md-color-scheme=slate], body[data-md-color-scheme=slate] {
@@ -49,7 +51,7 @@ body, [data-design=poster] [data-md-color-scheme=default] {
 [data-design=ledger] [data-md-color-scheme] {
   --np-ink: #1f2a24; --np-muted: #55655b; --np-paper: #edf2ea; --np-band: #fafcf8; --np-line: #c3d0c2; --np-field: #6f8276;
   --np-accent: #8a1c2b; --np-accent-ink: #fff; --np-second: #2f5d46; --np-red: #8a1c2b; --np-hover: #dfe9dc;
-  --np-pre: #22332a; --np-pre-ink: #e6efe8; --np-pre-muted: #a3b8aa; --np-pre-a: #a9d6b8; --np-pre-b: #f0c6a0; --np-good: #2f5d46;
+  --np-pre: #22332a; --np-pre-ink: #e6efe8; --np-pre-muted: #a3b8aa; --np-pre-a: #a9d6b8; --np-pre-b: #f0c6a0; --np-pre-k: #f4a3ab; --np-good: #2f5d46;
   --np-top: #8a1c2b; --np-top-ink: #fff; --np-top-muted: #f3d9dc; --np-top-line: #b65c68; --np-top-box: #7a1725;
 }
 [data-design=ledger] [data-md-color-scheme=slate] {
@@ -60,7 +62,7 @@ body, [data-design=poster] [data-md-color-scheme=default] {
 [data-design=night] [data-md-color-scheme] {
   --np-ink: #1f1d33; --np-muted: #5b5876; --np-paper: #f4f4fa; --np-band: #fff; --np-line: #d9d8e8; --np-field: #7b789a;
   --np-accent: #8f5200; --np-accent-ink: #fff; --np-second: #4a42b8; --np-red: #b3121f; --np-hover: #e7e6f3;
-  --np-pre: #1b1a2b; --np-pre-ink: #eceaf6; --np-pre-muted: #a9a6c2; --np-pre-a: #a9a4ff; --np-pre-b: #ffcf70; --np-good: #1d6b45;
+  --np-pre: #1b1a2b; --np-pre-ink: #eceaf6; --np-pre-muted: #a9a6c2; --np-pre-a: #a9a4ff; --np-pre-b: #ffcf70; --np-pre-k: #ff94c8; --np-good: #1d6b45;
 }
 [data-design=night] [data-md-color-scheme=slate] {
   --np-ink: #eceaf6; --np-muted: #a9a6c2; --np-paper: #1b1a2b; --np-band: #25243a; --np-line: #3a3856; --np-field: #76739a;
@@ -70,7 +72,7 @@ body, [data-design=poster] [data-md-color-scheme=default] {
 [data-design=lokta] [data-md-color-scheme] {
   --np-ink: #2b2118; --np-muted: #65543f; --np-paper: #efe5d0; --np-band: #f8f1e1; --np-line: #c9b794; --np-field: #87714f;
   --np-accent: #96291c; --np-accent-ink: #fdf6e6; --np-second: #27406b; --np-red: #96291c; --np-hover: #e6d8ba;
-  --np-pre: #16223f; --np-pre-ink: #f0e3c0; --np-pre-muted: #b3ab95; --np-pre-a: #a5bde6; --np-pre-b: #e3b857; --np-good: #3c5f33;
+  --np-pre: #16223f; --np-pre-ink: #f0e3c0; --np-pre-muted: #b3ab95; --np-pre-a: #a5bde6; --np-pre-b: #e3b857; --np-pre-k: #f2a08c; --np-good: #3c5f33;
 }
 [data-design=lokta] [data-md-color-scheme=slate] {
   --np-ink: #f0e3c0; --np-muted: #b8b098; --np-paper: #131c34; --np-band: #1b2645; --np-line: #3c4a70; --np-field: #7f8bb0;
@@ -85,7 +87,7 @@ body, [data-design=poster] [data-md-color-scheme=default] {
   --md-text-font-family: var(--np-body); --md-code-font-family: var(--np-mono);
   --md-code-bg-color: var(--np-pre); --md-code-fg-color: var(--np-pre-ink);
   --md-code-hl-comment-color: var(--np-pre-muted); --md-code-hl-punctuation-color: var(--np-pre-muted); --md-code-hl-operator-color: var(--np-pre-ink);
-  --md-code-hl-keyword-color: var(--np-pre-a); --md-code-hl-name-color: var(--np-pre-ink); --md-code-hl-variable-color: var(--np-pre-ink); --md-code-hl-generic-color: var(--np-pre-ink);
+  --md-code-hl-keyword-color: var(--np-pre-k); --md-code-hl-name-color: var(--np-pre-ink); --md-code-hl-variable-color: var(--np-pre-ink); --md-code-hl-generic-color: var(--np-pre-ink);
   --md-code-hl-function-color: var(--np-pre-a); --md-code-hl-constant-color: var(--np-pre-b); --md-code-hl-special-color: var(--np-pre-b);
   --md-code-hl-string-color: var(--np-pre-b); --md-code-hl-number-color: var(--np-pre-b);
   --md-footer-bg-color: var(--np-pre); --md-footer-bg-color--dark: var(--np-pre); --md-footer-fg-color: var(--np-pre-ink); --md-footer-fg-color--light: var(--np-pre-muted); --md-footer-fg-color--lighter: var(--np-pre-muted);
@@ -131,7 +133,7 @@ body, [data-design=poster] [data-md-color-scheme=default] {
 [data-design=night] .np-bar { display: flex; }
 [data-design=night] .np-hero .np-facts { display: none; }
 [data-design=night] [data-md-color-scheme=slate] .np-first { background: radial-gradient(44rem 38rem at 76% 34%, #5a4a52 0, #37304380 48%, transparent 76%); }
-[data-design=night] :is(.np-code pre, .np-install, .np-answers) { border: 1px solid var(--np-line); }
+[data-design=night] :is(.np-install, .np-answers) { border: 1px solid var(--np-line); }
 [data-design=night] .np-install, [data-design=night] .np-answers { border-radius: var(--np-r); border-collapse: separate; border-spacing: 0; background: var(--np-band); }
 [data-design=night] .np-install :is(th, td) { padding-left: 18px; }
 [data-design=night] .np-install tr:last-child > * { border-bottom: 0; }
@@ -155,12 +157,12 @@ body, [data-design=poster] [data-md-color-scheme=default] {
   -webkit-mask: url("block.svg") 50% 0 / 48px 24px repeat-x; mask: url("block.svg") 50% 0 / 48px 24px repeat-x; }
 [data-design=lokta] .np-band::before { top: 0; } [data-design=lokta] .np-band::after { bottom: 14px; }
 /* torn edges: solid down to the last 12 pixels, then the edge */
-[data-design=lokta] :is(.np-band, .np-code pre, .md-typeset pre > code) { -webkit-mask: linear-gradient(#000 0 0) 0 0 / 100% calc(100% - 11px) no-repeat, url("deckle.svg") 0 100% / 1200px 12px repeat-x; mask: linear-gradient(#000 0 0) 0 0 / 100% calc(100% - 11px) no-repeat, url("deckle.svg") 0 100% / 1200px 12px repeat-x; }
-[data-design=lokta] :is(.np-code pre, .md-typeset pre > code) { padding-bottom: 26px; }
-[data-design=lokta] [data-md-color-scheme=slate] :is(.np-code pre, .md-typeset pre > code, .np-play .file pre) { background-image: none; }
+[data-design=lokta] :is(.np-band, .np-window) { -webkit-mask: linear-gradient(#000 0 0) 0 0 / 100% calc(100% - 11px) no-repeat, url("deckle.svg") 0 100% / 1200px 12px repeat-x; mask: linear-gradient(#000 0 0) 0 0 / 100% calc(100% - 11px) no-repeat, url("deckle.svg") 0 100% / 1200px 12px repeat-x; }
+[data-design=lokta] .np-window { padding-bottom: 10px; border-bottom: 0; }
+[data-design=lokta] [data-md-color-scheme=slate] .np-window { background-image: none; }
 [data-design=lokta] section.np-band { padding-block: 92px; }
-[data-design=lokta] :is(.np-code pre, .md-typeset pre > code, .np-play .file pre) { background-image: url("nilapatra.webp"); }
-[data-design=lokta] :is(.np-cases button, .np-play .panel, .np-play .file) { border-color: var(--np-line); background: color-mix(in srgb, var(--np-band) 70%, transparent); }
+[data-design=lokta] .np-window { background-image: url("nilapatra.webp"); }
+[data-design=lokta] :is(.np-cases button, .np-play .panel) { border-color: var(--np-line); background: color-mix(in srgb, var(--np-band) 70%, transparent); }
 [data-design=lokta] .np-cases button { border: 2px solid var(--np-accent); outline: 1px solid var(--np-accent); outline-offset: -7px; padding: 18px; text-align: center; }
 [data-design=lokta] .np-cases [aria-pressed=true] { background: var(--np-accent); color: var(--np-accent-ink); outline-color: var(--np-accent-ink); }
 [data-design=lokta] .np-cases [aria-pressed=true] small { color: inherit; }

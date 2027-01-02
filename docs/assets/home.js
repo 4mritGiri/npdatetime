@@ -1,7 +1,8 @@
 /** The home page: one date, chosen once, used by the calendar sheet and the code. */
 import NepaliDatePicker, { CALENDARS, FIRST, LAST, fiscalQuarter, fiscalYear, iso } from "../picker.js";
 import { SNIPPETS, pickerOptions, snippet } from "./playground-code.js";
-import { WEEKDAYS, chosenDay, copyText, drawMonth, el, english, keepDay, nepali, weekday } from "./calendar.js";
+import { WEEKDAYS, chosenDay, drawMonth, el, english, keepDay, nepali, weekday } from "./calendar.js";
+import { codeWindow } from "./code.js";
 import { tithi } from "./tithi.js";
 
 const $ = (id) => document.getElementById(id);
@@ -100,6 +101,7 @@ echo NepaliDate::from_gregorian(${x.ad});   // ${x.iso}`,
 };
 // %B in the libraries. The picker says Asoj for the sixth month, and the Django filter Mangshir for the eighth.
 const MONTHS = "Baisakh Jestha Ashadh Shrawan Bhadra Ashwin Kartik Mangsir Poush Magh Falgun Chaitra".split(" ");
+const FILES = { Python: "example.py", JavaScript: "example.js", Rust: "main.rs", "Django template": "template.html", PHP: "example.php" };
 let language = "Python";
 
 function drawLanguage() {
@@ -107,7 +109,7 @@ function drawLanguage() {
   const ad = CALENDARS.AD.parts(day);
   const year = fiscalYear(day);
   const month = language === "Django template" && bs.m === 8 ? "Mangshir" : MONTHS[bs.m - 1];
-  $("np-language").textContent = LANGUAGES[language]({
+  const code = LANGUAGES[language]({
     bs: `${bs.y}, ${bs.m}, ${bs.d}`,
     ad: `${ad.y}, ${ad.m}, ${ad.d}`,
     iso: iso(day, "BS"),
@@ -116,6 +118,7 @@ function drawLanguage() {
     fiscal: `${year}/${two((year + 1) % 100)}`,
     quarter: fiscalQuarter(day),
   });
+  $("np-language").replaceChildren(codeWindow(FILES[language], code));
 }
 
 /** A row of buttons of which one is on. */
@@ -157,8 +160,8 @@ let version = "";
 function drawFramework() {
   const files = snippet(framework, CASES[current][2], { version });
   // the part that has the settings in it; the full set of files is in the playground
-  const { code } = files.find((x) => /forms\.py|page|DateField/.test(x.file)) || files[0];
-  $("np-framework").textContent = code;
+  const { file, code } = files.find((x) => /forms\.py|page|DateField/.test(x.file)) || files[0];
+  $("np-framework").replaceChildren(codeWindow(file, code));
 }
 function drawCase() {
   const [title, about, settings] = CASES[current];
@@ -184,9 +187,6 @@ choices(
     framework = id;
     drawFramework();
   },
-);
-document.querySelectorAll(".np-copy").forEach((button) =>
-  button.addEventListener("click", () => copyText(button.parentElement.querySelector("code").textContent, button)),
 );
 
 /* ---- the check ---- */

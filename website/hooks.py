@@ -27,7 +27,26 @@ def on_page_markdown(markdown, page, **kwargs):
 
 
 def on_page_content(html, page, **kwargs):
+    html = re.sub(r'<div class="(?:language-([\w+-]+) )?highlight">(<pre>.*?</pre>)</div>', window, html, flags=re.S)
     return timeline(html) if page.file.src_path == "changelog.md" else html
+
+
+LANGUAGES = {"bash": "Terminal", "css": "CSS", "django": "Django template", "html": "HTML", "javascript": "JavaScript", "json": "JSON", "jsx": "JSX",
+             "markdown": "Markdown", "php": "PHP", "python": "Python", "rust": "Rust", "toml": "TOML", "vue": "Vue", "yaml": "YAML"}
+FILE = re.compile(r'<span class="c1">(?:#|//) ([\w/.-]+\.\w{2,5})</span>\n')
+
+
+def window(found):
+    """Code in a window with a Copy button, as codeWindow() in docs/assets/code.js."""
+    name = LANGUAGES.get(found[1], "")
+    code = found[2].replace("<pre>", '<pre tabindex="0">', 1)
+    # A file name in a comment on the first line becomes the name of the window.
+    files = list(FILE.finditer(code))
+    if len(files) == 1 and not re.sub(r"<[^>]*>", "", code[: files[0].start()]).strip():
+        name = files[0][1]
+        code = code[: files[0].start()] + code[files[0].end() :]
+    top = f'<div class="np-window-top" data-search-exclude><span>{name}</span><button type="button" class="np-copy">Copy</button></div>'
+    return f'<div class="np-window highlight">{top}{code}</div>'
 
 
 def timeline(html):
