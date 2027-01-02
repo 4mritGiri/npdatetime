@@ -1,4 +1,5 @@
 /** The home page: one date, chosen once, used by the calendar sheet and the code. */
+
 import NepaliDatePicker, { CALENDARS, FIRST, LAST, fiscalQuarter, fiscalYear, iso } from "../picker.js";
 import { SNIPPETS, pickerOptions, snippet } from "./playground-code.js";
 import { WEEKDAYS, chosenDay, drawMonth, el, english, keepDay, nepali, weekday } from "./calendar.js";
@@ -17,6 +18,7 @@ function choose(next) {
   picker.setValue(iso(next, "AD"));
   changed();
 }
+
 function changed() {
   if (picker.value !== null) day = picker.value;
   drawMonth($("np-month"), day, picker.today, choose);
@@ -24,10 +26,12 @@ function changed() {
   drawFacts();
   drawLanguage();
 }
+
 function drawFacts() {
   const moon = tithi(day);
   const [sunrise, sunset] = sun(day);
   const year = fiscalYear(day);
+
   const facts = [
     ["bs", "Bikram Sambat", english.long(day, "BS")],
     ["ad", "Gregorian", english.long(day, "AD")],
@@ -38,6 +42,7 @@ function drawFacts() {
     ["sunrise", "Sunrise in Kathmandu", sunrise],
     ["sunset", "Sunset", sunset],
   ];
+
   $("np-facts").replaceChildren(
     ...facts.map(([id, name, value]) => {
       const dd = el("dd", id === "nepali" ? { lang: "ne" } : {}, value);
@@ -47,6 +52,7 @@ function drawFacts() {
     }),
   );
 }
+
 document.querySelectorAll(".np-tries button").forEach((button) =>
   button.addEventListener("click", () => {
     const field = picker.fields[0];
@@ -120,8 +126,10 @@ $date->format('%d %B %Y');    // ${x.long}
 
 echo NepaliDate::from_gregorian(${x.ad});   // ${x.iso}`,
 };
+
 // %B in the libraries. The picker says Asoj for the sixth month, and the Django filter Mangshir for the eighth.
 const MONTHS = "Baisakh Jestha Ashadh Shrawan Bhadra Ashwin Kartik Mangsir Poush Magh Falgun Chaitra".split(" ");
+
 const FILES = {
   Python: "example.py",
   JavaScript: "example.js",
@@ -131,6 +139,7 @@ const FILES = {
   "C#": "Example.cs",
   PHP: "example.php",
 };
+
 let language = "Python";
 
 function drawLanguage() {
@@ -138,6 +147,7 @@ function drawLanguage() {
   const ad = CALENDARS.AD.parts(day);
   const year = fiscalYear(day);
   const month = language === "Django template" && bs.m === 8 ? "Mangshir" : MONTHS[bs.m - 1];
+
   const code = LANGUAGES[language]({
     bs: `${bs.y}, ${bs.m}, ${bs.d}`,
     ad: `${ad.y}, ${ad.m}, ${ad.d}`,
@@ -147,6 +157,7 @@ function drawLanguage() {
     fiscal: `${year}/${two((year + 1) % 100)}`,
     quarter: fiscalQuarter(day),
   });
+
   $("np-language").replaceChildren(codeWindow(FILES[language], code));
 }
 
@@ -155,14 +166,18 @@ function choices(box, names, chosen, pick) {
   const buttons = names.map(([value, label]) => {
     const button = el("button", { type: "button" }, ...[label].flat());
     button.setAttribute("aria-pressed", value === chosen);
+
     button.addEventListener("click", () => {
       buttons.forEach((b) => b.setAttribute("aria-pressed", b === button));
       pick(value);
     });
+
     return button;
   });
+
   box.append(...buttons);
 }
+
 choices(
   $("np-languages"),
   Object.keys(LANGUAGES).map((x) => [x, x]),
@@ -176,6 +191,7 @@ choices(
 /* ---- fields ---- */
 const { y, m } = CALENDARS.BS.parts(picker.today);
 const lastMonthEnd = iso(CALENDARS.BS.serial(y, m, 1) - 1, "BS");
+
 const CASES = [
   [
     "Value date",
@@ -210,6 +226,7 @@ const CASES = [
     "Municipality and ministry forms",
   ],
 ];
+
 let current = 0;
 let framework = "html";
 let version = "";
@@ -220,6 +237,7 @@ function drawFramework() {
   const { file, code } = files.find((x) => /forms\.py|page|DateField|date-field|blade|form\.html|cshtml$/.test(x.file)) || files[0];
   $("np-framework").replaceChildren(codeWindow(file, code));
 }
+
 function drawCase() {
   const [title, about, settings] = CASES[current];
   const host = $("np-field");
@@ -232,6 +250,7 @@ function drawCase() {
   $("np-about").textContent = about;
   drawFramework();
 }
+
 choices(
   $("np-cases"),
   CASES.map(([title, , , short], i) => [i, [el("b", {}, title), el("small", {}, short)]]),
@@ -241,6 +260,7 @@ choices(
     drawCase();
   },
 );
+
 choices(
   $("np-frameworks"),
   ["html", "react", "vue", "angular", "svelte", "django", "laravel", "spring", "aspnet", "php"].map((id) => [
@@ -260,9 +280,11 @@ $("np-check").addEventListener("click", async (e) => {
   const say = (text) => ($("np-result").textContent = text);
   button.disabled = true;
   say("Comparing");
+
   try {
     const { default: init, NepaliDate } = await import("../pkg/npdatetime_wasm.js");
     await init();
+
     for (let at = FIRST; at <= LAST; at++) {
       const bs = CALENDARS.BS.parts(at);
       const date = new NepaliDate(bs.y, bs.m, bs.d);
@@ -270,10 +292,12 @@ $("np-check").addEventListener("click", async (e) => {
       date.free();
       if (`${year}-${two(month)}-${two(d)}` !== iso(at, "AD")) throw new Error(`They differ on BS ${iso(at, "BS")}`);
     }
+
     say(`All ${(LAST - FIRST + 1).toLocaleString("en")} days agree.`);
   } catch (error) {
     say(String(error.message || error));
   }
+
   button.disabled = false;
 });
 

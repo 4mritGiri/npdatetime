@@ -1,4 +1,5 @@
 /** The playground page: settings on the left, the real picker and its code on the right. */
+
 import NepaliDatePicker, { CALENDARS, FIRST, LAST, createText, fiscalQuarter, fiscalYear, iso, toSerial } from "../picker.js";
 import { GROUPS, SETTINGS, SNIPPETS, TYPES, changed, pickerOptions, snippet } from "./playground-code.js";
 import { codeWindow, copyText } from "./code.js";
@@ -9,10 +10,12 @@ const other = (c) => (c === "BS" ? "AD" : "BS");
 /** An element with properties and children. Text is always text, never HTML. */
 function el(tag, properties = {}, ...children) {
   const node = document.createElement(tag);
+
   for (const [key, value] of Object.entries(properties)) {
     if (key in node) node[key] = value;
     else node.setAttribute(key, value);
   }
+
   node.append(...children);
   return node;
 }
@@ -64,29 +67,36 @@ function control(setting) {
     const input = el(long ? "textarea" : "input", { id, placeholder: setting.placeholder || "", spellcheck: false });
     if (long) input.rows = setting.rows;
     input.setAttribute("aria-describedby", wrong.id);
+
     input.addEventListener("input", () => {
       const text = input.value.trim();
       let value = usual;
+
       try {
         if (text) value = TYPES[type].read(text);
         wrong.textContent = "";
       } catch (error) {
         wrong.textContent = error.message;
       }
+
       input.setAttribute("aria-invalid", Boolean(wrong.textContent));
       if (!wrong.textContent) change(key, value);
     });
+
     box.append(el("label", { htmlFor: id }, label), input);
+
     if (setting.suggestions) {
       input.setAttribute("list", `${id}-list`);
       box.append(el("datalist", { id: `${id}-list` }, ...setting.suggestions.map((value) => el("option", { value }))));
     }
+
     write = (value) => {
       input.value = value === null ? "" : TYPES[type].write(value);
       wrong.textContent = "";
       input.removeAttribute("aria-invalid");
     };
   }
+
   if (setting.help) box.append(el("div", { className: "help" }, setting.help));
   box.append(wrong);
   controls.set(key, { box, wrong, write });
@@ -122,6 +132,7 @@ function log(name, detail = "") {
   if (box.textContent.length > 8000) box.textContent = box.textContent.slice(-6000);
   box.scrollTop = box.scrollHeight;
 }
+
 const submitted = () => picker.sources.map((source) => source.value);
 
 function buildField() {
@@ -138,22 +149,27 @@ function buildField() {
   const parts = [label, input, ...(end ? [end] : [])];
 
   let base = null;
+
   if (options.baseField) {
     base = el("input", { id: "preview-base", name: options.baseField });
     parts.unshift(el("div", { className: "base" }, el("label", { className: "label", htmlFor: base.id }, options.baseField), base));
   }
+
   host.replaceChildren(...parts);
+
   if (base) {
     const { language, theme, themeOptions, density, todayAD } = options;
     new NepaliDatePicker(base, { language, theme, themeOptions, density, todayAD }).selectToday();
   }
 
   const calendar = options.mode || "AD";
+
   if (days) {
     const texts = days.map((day) => iso(day, calendar));
     input.value = options.includeTime && time ? `${texts[0]} ${time}` : texts[0];
     if (end) end.value = texts[1] || texts[0];
   }
+
   Object.assign(input, states);
   if (end) Object.assign(end, states);
 
@@ -167,6 +183,7 @@ function buildField() {
     onOpen: () => log("onOpen"),
     onClose: () => log("onClose"),
   });
+
   drawFacts();
 }
 
@@ -184,6 +201,7 @@ function facts(list, rows) {
 
 function drawFacts() {
   const inCalendar = (c) => (!picker.error && days?.map((day) => iso(day, c)).join(" to ")) || "–";
+
   facts($("facts"), [
     ["Submitted", submitted().filter(Boolean).join(" to ") || "empty", "mono"],
     ["In BS", inCalendar("BS"), "mono"],
@@ -197,6 +215,7 @@ $("preview").addEventListener("change", (e) => {
   log("change", e.target.value || "empty");
   setTimeout(drawFacts); // the message under the field is written after this event
 });
+
 $("preview").addEventListener("npd:disabled-date", (e) => log("npd:disabled-date", `${e.detail.date}: ${e.detail.reason}`));
 
 $("width").addEventListener("input", (e) => ($("preview").style.width = `${e.target.value}px`));
@@ -204,11 +223,13 @@ $("preview").style.width = `${$("width").value}px`;
 
 document.querySelectorAll("[data-state]").forEach((box) => {
   box.checked = false;
+
   box.addEventListener("change", () => {
     states[box.dataset.state] = box.checked;
     picker.sources.forEach((source) => (source[box.dataset.state] = box.checked));
   });
 });
+
 document.querySelectorAll("[data-call]").forEach((button) =>
   button.addEventListener("click", () => {
     const call = button.dataset.call;
@@ -216,6 +237,7 @@ document.querySelectorAll("[data-call]").forEach((button) =>
       const [start, end] = $("set-value")
         .value.trim()
         .split(/\s+to\s+/);
+
       if (picker.endInput) picker.endInput.value = end || start;
       picker.setValue(start);
       remember();
@@ -233,15 +255,19 @@ let version = "";
 
 for (const group of new Set(SNIPPETS.map((x) => x.group))) {
   const row = el("div", { className: "group", role: "group", ariaLabel: group });
+
   for (const { id, label } of SNIPPETS.filter((x) => x.group === group)) {
     const button = el("button", { type: "button", className: "btn" }, label);
     button.dataset.language = id;
+
     button.addEventListener("click", () => {
       language = id;
       drawCode();
     });
+
     row.append(button);
   }
+
   $("tabs").append(el("div", {}, el("span", { className: "name" }, group), row));
 }
 
@@ -302,17 +328,20 @@ function drawCards() {
     ...readyMade().map(([title, text, settings], i) => {
       const input = el("input", { id: `ready-${i}`, name: `ready_${i}` });
       const button = el("button", { type: "button", className: "btn" }, "Use these settings");
+
       button.addEventListener("click", () => {
         days = null;
         time = null;
         load(settings);
         $("field").scrollIntoView();
       });
+
       const card = el("div", { className: "panel" }, el("label", { className: "label", htmlFor: input.id }, title), input, el("p", {}, text), button);
       card.picker = () => new NepaliDatePicker(input, { ...pickerOptions(settings), baseField: null });
       return card;
     }),
   );
+
   for (const card of $("cards").children) card.picker();
 }
 
@@ -354,11 +383,13 @@ function drawTyped() {
   $("typed-calendar").value = picker.only || typedCalendar;
   const { c, text, result } = read($("typed").value);
   const show = (x) => `${text.long(x.s, x.c || c)} ${x.c || c}`;
+
   if (result.err) {
     facts($("typed-result"), [["Refused", result.err, "bad"], ...(result.alt ? [["Offered instead", show(result.alt)]] : [])]);
   } else if (result.s === undefined) facts($("typed-result"), [["Result", "empty"]]);
   else {
     const refused = picker.only && (result.c || c) !== picker.only;
+
     facts($("typed-result"), [
       refused ? ["Refused", `This field takes ${picker.only} dates only`, "bad"] : ["Shown as", text.show(result.s, c)],
       ["BS", `${iso(result.s, "BS")}, ${text.long(result.s, "BS")}`],
@@ -367,21 +398,26 @@ function drawTyped() {
       ...(result.swap ? [["With day and month exchanged", show(result.swap)]] : []),
     ]);
   }
+
   $("examples").replaceChildren(
     ...EXAMPLES.map((raw) => {
       const { result: r } = read(raw);
       const button = el("button", { type: "button", className: "link" }, raw);
+
       button.addEventListener("click", () => {
         $("typed").value = raw;
         drawTyped();
         $("typed").focus();
       });
+
       const cells = r.err ? [el("td", { colSpan: 2, className: "bad" }, r.err)] : ["BS", "AD"].map((x) => el("td", {}, iso(r.s, x)));
       return el("tr", {}, el("td", {}, button), ...cells);
     }),
   );
 }
+
 $("typed").addEventListener("input", drawTyped);
+
 $("typed-calendar").addEventListener("change", (e) => {
   typedCalendar = e.target.value;
   drawTyped();
@@ -393,6 +429,7 @@ $("typed-calendar").addEventListener("change", (e) => {
 
 let wasm = null;
 let wasmError = "";
+
 const wasmReady = NepaliDatePicker._loadWasm().then(
   (library) => (wasm = library),
   () => (wasmError = "Not built: run make build-js"),
@@ -410,6 +447,7 @@ function byPicker(day, pattern) {
     "Fiscal quarter": String(fiscalQuarter(day)),
   };
 }
+
 const two = (x) => String(x).padStart(2, "0");
 const joined = ([y, m, d]) => `${y}-${two(m)}-${two(d)}`;
 
@@ -439,6 +477,7 @@ function drawConverted() {
   const left = byPicker(day, $("pattern").value);
   let right = {};
   let error = wasmError || (wasm ? "" : "Loading");
+
   if (wasm) {
     try {
       right = byRust(c, start, add, $("pattern").value);
@@ -446,6 +485,7 @@ function drawConverted() {
       error = String(e.message || e);
     }
   }
+
   $("converted").replaceChildren(
     ...[...new Set([...Object.keys(left), ...Object.keys(right)])].map((name, i) => {
       const differs = (name === "BS" || name === "AD") && right[name] && right[name] !== left[name];
@@ -459,6 +499,7 @@ function drawConverted() {
     }),
   );
 }
+
 for (const id of ["from", "from-calendar", "add", "pattern"]) $(id).addEventListener("input", drawConverted);
 
 $("check-all").addEventListener("click", async () => {
@@ -468,6 +509,7 @@ $("check-all").addEventListener("click", async () => {
   await wasmReady;
   if (!wasm) return say(wasmError, "bad");
   await new Promise((done) => setTimeout(done)); // let the word appear
+
   try {
     for (let day = FIRST; day <= LAST; day++) {
       const { y, m, d } = CALENDARS.BS.parts(day);
@@ -479,6 +521,7 @@ $("check-all").addEventListener("click", async () => {
   } catch (error) {
     return say(String(error.message || error), "bad");
   }
+
   say(`${(LAST - FIRST + 1).toLocaleString("en")} days agree`, "good");
 });
 
@@ -487,12 +530,14 @@ $("check-all").addEventListener("click", async () => {
 /* ------------------------------------------------------------------ */
 
 let calendarText = "null";
+
 /** Corrected month lengths are for the whole page, so they do not go to one picker. */
 function useCalendarData() {
   const data = values.calendarData ?? null;
   const text = JSON.stringify(data);
   if (text === calendarText) return;
   calendarText = text;
+
   NepaliDatePicker.useCalendar(data)
     .then(
       () => "",
@@ -515,10 +560,12 @@ function drawAll() {
 function update() {
   useCalendarData();
   for (const { key } of SETTINGS) controls.get(key).box.classList.toggle("changed", Object.hasOwn(values, key));
+
   GROUPS.forEach((group, i) => {
     const count = group.settings.filter(({ key }) => Object.hasOwn(values, key)).length;
     counts[i].textContent = count ? `${count} changed` : "";
   });
+
   const text = Object.keys(values).length ? `?s=${encodeURIComponent(JSON.stringify(values))}` : location.pathname;
   history.replaceState(null, "", text + location.hash);
   drawAll();
@@ -528,11 +575,13 @@ $("settings").addEventListener("submit", (e) => e.preventDefault());
 $("reset").addEventListener("click", () => load({}));
 $("share").addEventListener("click", (e) => copyText(location.href, e.currentTarget));
 let shared = {};
+
 try {
   shared = JSON.parse(new URLSearchParams(location.search).get("s")) || {};
 } catch {
   // not a link made here
 }
+
 $("server").remove();
 $("app").hidden = false;
 load(shared);

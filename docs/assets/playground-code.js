@@ -8,15 +8,18 @@
 /* ------------------------------------------------------------------ */
 
 const DATE = /^(?:(?:BS|AD):)?\d{4}-\d{1,2}-\d{1,2}$/i;
+
 const date = (text) => {
   if (!DATE.test(text)) throw new Error(`"${text}" is not a date such as 2083-01-01 or AD:2026-04-14`);
   return text;
 };
+
 const lines = (text) =>
   text
     .split("\n")
     .map((line) => line.trim())
     .filter(Boolean);
+
 const columns = (line) => line.split("|").map((part) => part.trim());
 
 /** How a value is read from, and written to, a text control. */
@@ -244,6 +247,7 @@ export const GROUPS = [
     ],
   },
 ];
+
 export const SETTINGS = GROUPS.flatMap((group) => group.settings);
 
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
@@ -256,6 +260,7 @@ export function changed(values) {
       if (type === "select") return choices.some(([value]) => value === values[key]);
       if (type === "check") return typeof values[key] === "boolean";
       if (type === "days") return Array.isArray(values[key]) && values[key].every((d) => Number.isInteger(d) && d >= 0 && d < 7);
+
       try {
         // a shared link can hold anything: what the control could not hold is left out
         return same(TYPES[type].read(TYPES[type].write(values[key])), values[key]);
@@ -269,12 +274,14 @@ export function changed(values) {
 /** Options for picker.js, without defaults and without what has no effect. */
 export function pickerOptions(values, { forCode = true } = {}) {
   const options = {};
+
   for (const [path, value] of Object.entries(changed(values))) {
     if (forCode && SETTINGS.find((x) => x.key === path).testOnly) continue;
     const [key, part] = path.split(".");
     if (part) (options[key] ??= {})[part] = value;
     else options[key] = value;
   }
+
   if (options.kind) delete options.includeTime; // ranges and periods have no time
   return options;
 }
@@ -284,6 +291,7 @@ export function pickerOptions(values, { forCode = true } = {}) {
 /* ------------------------------------------------------------------ */
 
 const quote = (text) => JSON.stringify(text);
+
 const STYLES = {
   js: {
     string: (text) => quote(text).replace(/<\//g, "<\\/"), // may stand inside <script>
@@ -316,9 +324,11 @@ export function literal(value, language, { indent = "", tab = language === "js" 
   if (!items.length) return open + close;
   const line = items.join(", ");
   const nested = (list ? value : Object.values(value)).some((x) => x && typeof x === "object");
+
   if (!line.includes("\n") && line.length < 72 && (list || (indent && !nested))) {
     return list || language === "php" || language === "python" ? open + line + close : `${open} ${line} ${close}`;
   }
+
   const comma = language === "json" ? "" : ",";
   return `${open}\n${items.map((item) => inner + item).join(",\n")}${comma}\n${indent}${close}`;
 }
@@ -350,6 +360,7 @@ const field = (options, config, value, indent = "") =>
 function html(options, { version }) {
   const config = attribute(JSON.stringify(options));
   const set = Object.keys(options).length ? `\n    data-npdate-config='${config}'` : "";
+
   const field = isRange(options)
     ? `<div data-npdate-range>
   <input name="start_date" aria-label="Period" data-npdate${set}>
@@ -357,6 +368,7 @@ function html(options, { version }) {
 </div>`
     : `<label for="date">Date</label>
 <input id="date" name="date" data-npdate${set.replace("\n    ", "\n  ")}>`;
+
   return [{ file: "page.html", code: `${assets(version)}\n\n${field}` }];
 }
 
@@ -600,6 +612,7 @@ const DJANGO_NAMES = { timezone: "timezone_name" };
 const DJANGO_RAW = ["holidayNames", "position"];
 /** Kept in settings.py, for the whole project. */
 const DJANGO_SETTINGS = ["themeOptions", "calendarData"];
+
 /** What NPDT_DEFAULTS takes. */
 const DJANGO_DEFAULTS = (
   "calendars displayCalendar inputShows dayBoxShows showCalendarSwitch headerOrder digits showFiscalQuarter showHint " +
@@ -609,6 +622,7 @@ const DJANGO_DEFAULTS = (
 ).split(" ");
 
 const snake = (name) => DJANGO_NAMES[name] || name.replace(/[A-Z]/g, (letter) => `_${letter.toLowerCase()}`);
+
 const pythonPeriods = (periods, indent) =>
   `[\n${periods
     .map((p) => `${indent}    (${[p.from ?? null, p.to ?? null, p.message ?? "This period is closed"].map((x) => literal(x, "python")).join(", ")}),`)
@@ -617,10 +631,12 @@ const pythonPeriods = (periods, indent) =>
 /** {option: value} as Python lines, for a dict. */
 function pythonDict(options, indent) {
   const inner = `${indent}    `;
+
   const rows = Object.entries(options).map(([key, value]) => {
     const text = key === "closedPeriods" ? pythonPeriods(value, inner) : literal(value, "python", { indent: inner });
     return `${inner}${quote(DJANGO_RAW.includes(key) ? key : snake(key))}: ${text},`;
   });
+
   return rows.length ? `{\n${rows.join("\n")}\n${indent}}` : "{}";
 }
 
@@ -651,10 +667,12 @@ function django(options) {
     if (!options.mode) rest.displayCalendar ??= "BS";
   } else if (options.mode) direct.push(`mode=${quote(options.mode)}`);
   if (options.language) direct.push(`language=${quote(options.language)}`);
+
   if (options.includeTime && rest.timezone) {
     direct.push(`timezone_name=${quote(rest.timezone)}`);
     delete rest.timezone;
   }
+
   if (Object.keys(rest).length) direct.push(`widget_kwargs=${pythonDict(rest, "        ")}`);
   const call = direct.length ? `${field}(\n${direct.map((x) => `        ${x},`).join("\n")}\n    )` : `${field}()`;
   const settings = djangoSettings(options, { everything: false });
@@ -825,12 +843,14 @@ ${plain ? "" : '        // To check and read it, see Java under "Read the value"
 
 function aspnet(options, { version }) {
   const plain = isPlainDate(options);
+
   const html = `${assets(version)}
 
 <form method="post">
 ${field(options, `'${attribute(JSON.stringify(options))}'`, 'value="VALUE"', "    ")}
     <button>Save</button>
 </form>`;
+
   return [
     {
       file: "Pages/Form.cshtml",
@@ -975,6 +995,7 @@ foreach (explode(' to ', $value) as $text) {
 const BUILD = (folder) => `# Not on a package server yet. Build it once, with Rust: see bindings/${folder}
 git clone https://github.com/4mritGiri/npdatetime
 npdatetime/bindings/c/build.sh`;
+
 /** JSON with month lengths as a string of Java, C#, Go and Dart. */
 const calendarText = (options) => quote(JSON.stringify(options.calendarData));
 
@@ -1170,6 +1191,7 @@ function prompt(options) {
     only(options, (key) => !DJANGO_SETTINGS.includes(key)),
     "",
   );
+
   const settings = djangoSettings(options, { everything: false });
   return [
     {
@@ -1226,11 +1248,13 @@ export function types() {
     names: "Record<string, string>",
     json: "Record<string, number[]> | { year: number; months: number[] }[] | string",
   };
+
   const row = ({ key, label, type, choices, help, default: usual }) => {
     const values = choices ? choices.map(([x]) => JSON.stringify(x)).join(" | ") : KIND[type] + (usual === null ? " | null" : "");
     const text = `${label}${help ? `. ${help}` : ""}`;
     return `/** ${text}. Default: ${JSON.stringify(usual)} */\n  ${key.split(".").pop()}?: ${values};`;
   };
+
   const theme = SETTINGS.filter((x) => x.key.startsWith("themeOptions."));
   const rest = SETTINGS.filter((x) => !x.key.includes("."));
   return `// Written by scripts/build-llms.mjs from the list of options: npm run llms
@@ -1305,6 +1329,7 @@ export default NepaliDatePicker;
 export function guide() {
   const rows = SETTINGS.map(({ key, label, type, choices, default: usual }) => {
     const [name, part] = key.split(".");
+
     const inDjango = part
       ? `settings.NPDT_THEME["${snake(part)}"]`
       : name === "calendarData"
@@ -1314,6 +1339,7 @@ export function guide() {
           : DJANGO_RAW.includes(name)
             ? name
             : snake(name);
+
     const kinds = choices
       ? choices
           .filter(([x]) => x !== null)
@@ -1322,13 +1348,16 @@ export function guide() {
       : key === "todayAD"
         ? 'AD date, "2026-12-31"'
         : KINDS[type];
+
     return `| ${key} | ${inDjango} | ${kinds} | ${JSON.stringify(usual)} | ${label} |`;
   });
+
   const example = (title, id, values) =>
     `### ${title}\n\n${snippet(id, values)
       .filter((x) => x.file !== "Terminal")
       .map(({ file, code }) => `${file}:\n\n\`\`\`${file.split(".").pop()}\n${code}\n\`\`\``)
       .join("\n\n")}`;
+
   return `# npdatetime
 
 > Nepali (Bikram Sambat, BS) and Gregorian (AD) dates: a date picker for any web page, Django form fields, and conversion libraries for Python, Rust, JavaScript (WASM), Java, Kotlin, C#, Go, Dart, C and PHP.
@@ -1402,6 +1431,7 @@ ${example("Go: read a submitted BS value", "go", { mode: "BS" })}
 /** Parts of the documentation pages, by file name. Written by build-llms.mjs. */
 export function docParts() {
   const colours = { js: "javascript", ts: "typescript", cs: "csharp", cshtml: "html", svelte: "html" };
+
   const files = (id, values) =>
     snippet(id, values)
       .filter((x) => x.file !== "Terminal")
@@ -1410,6 +1440,7 @@ export function docParts() {
         return `\`${file}\`\n\n\`\`\`${file.endsWith(".blade.php") ? "html" : colours[end] || end}\n${code}\n\`\`\``;
       })
       .join("\n\n");
+
   const values = { mode: "BS", disableFutureDates: true };
   const servers = { flask: "Flask", laravel: "Laravel", spring: "Spring with Thymeleaf", aspnet: "ASP.NET with Razor Pages" };
   return {
@@ -1427,9 +1458,11 @@ export function optionTables() {
   return GROUPS.map(({ title, settings }) => {
     const rows = settings.map(({ key, label, type, choices, default: usual, help }) => {
       const name = key.split(".");
+
       const django = name[1]
         ? `NPDT_THEME["${snake(name[1])}"]`
         : ({ calendarData: "NPDT_CALENDAR", todayAD: "" }[key] ?? (DJANGO_RAW.includes(key) ? key : snake(key)));
+
       const values = choices
         ? choices
             .filter(([x]) => x !== null)
@@ -1438,8 +1471,10 @@ export function optionTables() {
         : key === "todayAD"
           ? 'AD date, \`"2026-12-31"\`'
           : KINDS[type];
+
       return `| \`${key}\` | ${django && `\`${django}\``} | ${cell(values)} | \`${JSON.stringify(usual)}\` | ${label}${help ? `. ${help}` : ""} |`;
     });
+
     return `## ${title}\n\n| JavaScript | Django | Values | Default | What it does |\n|---|---|---|---|---|\n${rows.join("\n")}\n`;
   }).join("\n");
 }

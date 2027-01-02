@@ -1,4 +1,5 @@
 /** Write llms.txt, the types and the table of options for the npm package and the documentation site: npm run llms */
+
 import { writeFileSync } from "node:fs";
 
 import { docParts, guide, optionTables, types } from "../../../docs/assets/playground-code.js";

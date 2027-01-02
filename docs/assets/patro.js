@@ -1,4 +1,5 @@
 /** The patro: a month on the wall, the panchang of a day and of a month, and the whole year with its festivals. */
+
 import { CALENDARS, fiscalQuarter, fiscalYear, toSerial } from "../picker.js";
 import { MONTHS, SHORT, WEEKDAYS, drawMonth, el, isOfficial, keepDay, keptDay, longAD, longBS, nepali, today, weekday } from "./calendar.js";
 import { wayOf } from "./curve.js";
@@ -17,6 +18,7 @@ const short = (text) => text.replace(/,.*/, "");
 /** The time on that day, or with the date when it is on another one. */
 const time = (t, day) => `${clock(t)}${dayOf(t) === day ? "" : `, ${short(longAD(dayOf(t)))}`}`;
 const both = (x) => [x.name, " ", el("span", { lang: "ne" }, x.nameNp)];
+
 const list = (rows) =>
   el("dl", { className: "np-answers" }, ...rows.flatMap(([name, ...value]) => [el("dt", {}, name), el("dd", {}, el("span", {}, ...value.flat()))]));
 
@@ -27,6 +29,7 @@ const PARTS = [
   ["Yoga", "yoga"],
   ["Karana", "karana"],
 ];
+
 /** What is there at a moment after the sunrise of `from`, and what comes after it. */
 function at(part, moment, from) {
   const runs = [];
@@ -44,6 +47,7 @@ function drawNow() {
   const moment = live ? Math.floor(Date.now() / 60000) * 60000 + 29999 : sunrise;
   // A day of the panchang begins at sunrise, so the early morning belongs to the day before.
   const from = moment < sunrise ? day - 1 : day;
+
   $("np-now-parts").replaceChildren(
     el("h2", {}, live ? "Panchang now" : "Panchang at sunrise", " ", el("small", {}, `${time(moment, day)}${live ? " in Nepal" : ""}`)),
     list([
@@ -61,6 +65,7 @@ function drawDay(sky) {
   const fy = isOfficial(day) && fiscalYear(day);
   const away = day - today();
   const [now] = sky.tithi;
+
   $("np-day").replaceChildren(
     el(
       "div",
@@ -90,6 +95,7 @@ const ways = ["sun", "moon"].map((body) => {
   const figure = el("figure", { className: `np-way np-way-${body}` });
   return { figure, draw: wayOf(body, figure) };
 });
+
 const drawWays = () => ways.forEach((x) => x.draw(day, day === today()));
 
 /** The moon of this second today, and at sunrise on another day. */
@@ -102,6 +108,7 @@ function drawLuna() {
 /** Choghadiya: eight parts of the day or the night. The one of this minute is marked. */
 function drawEight(id, parts) {
   const now = day === today() ? Date.now() : 0;
+
   const rows = parts.map((x, i) => {
     const current = now >= x.start && now < x.end;
     return el(
@@ -114,9 +121,11 @@ function drawEight(id, parts) {
       el("td", {}, x.good ? "Good" : ""),
     );
   });
+
   const heads = ["Part", "From", "To", "Name", "Result"].map((x) => el("th", { scope: "col" }, x));
   $(id).replaceChildren(el("table", {}, el("thead", {}, el("tr", {}, ...heads)), el("tbody", {}, ...rows)));
 }
+
 function drawClock() {
   const sky = panchang(day);
   drawNow();
@@ -128,11 +137,13 @@ function drawClock() {
 function drawPanchang(sky) {
   const runs = (parts, more = "") =>
     parts.map((x, i) => el("span", { className: "np-run" }, ...both(x), i ? " " : `${more} `, el("small", {}, `until ${time(x.end, day)}`)));
+
   const period = ({ start, end }) => `${clock(start)} to ${clock(end)}`;
   const minutes = Math.round((sky.sunset - sky.sunrise) / 60000);
   const group = (title, rows, ...more) => el("div", {}, el("h3", {}, title), list(rows), ...more);
   const eight = (id, title, titleNp) => el("div", {}, el("h3", {}, title, " ", el("span", { lang: "ne" }, titleNp)), el("div", { id, className: "np-eight" }));
   $("np-panchang-title").textContent = `Panchang of ${longBS(day, BS)}`;
+
   $("np-panchang").replaceChildren(
     el(
       "div",
@@ -191,6 +202,7 @@ function drawPanchang(sky) {
 
 /* ---- the panchang of the whole month ---- */
 let drawnTable = "";
+
 function drawTable() {
   const { y, m } = BS.parts(day);
   $("np-table-title").textContent = `Panchang of every day of ${MONTHS[m - 1][0]} ${y}`;
@@ -198,9 +210,11 @@ function drawTable() {
   if (!$("np-table-box").open || drawnTable === key) return;
   drawnTable = key;
   const first = BS.serial(y, m, 1);
+
   const rows = Array.from({ length: BS.len(y, m) }, (_, i) => {
     const at = first + i;
     const sky = panchang(at);
+
     // what ends before the next sunrise, or the one that is there all day
     const ends = (parts) => {
       const some = parts.slice(0, -1);
@@ -212,6 +226,7 @@ function drawTable() {
         ),
       );
     };
+
     const plain = (t) => el("td", {}, t ? time(t, at) : "–");
     return el(
       "tr",
@@ -221,6 +236,7 @@ function drawTable() {
       ...[sky.sunrise, sky.sunset, sky.moonrise, sky.moonset].map(plain),
     );
   });
+
   const heads = ["Day", "Tithi until", "Nakshatra until", "Yoga until", "Karana until", "Moon in, until", "Sunrise", "Sunset", "Moonrise", "Moonset"];
   $("np-table").replaceChildren(el("table", {}, el("thead", {}, el("tr", {}, ...heads.map((x) => el("th", { scope: "col" }, x)))), el("tbody", {}, ...rows)));
 }
@@ -230,6 +246,7 @@ function mini(y, m) {
   const first = BS.serial(y, m, 1);
   const length = BS.len(y, m);
   const rows = [];
+
   for (let i = -weekday(first); i < length; i += 7) {
     rows.push(
       el(
@@ -239,23 +256,27 @@ function mini(y, m) {
           if (i + k < 0 || i + k >= length) return el("td");
           const at = first + i + k;
           const printed = events(at).filter((x) => x.holiday);
+
           const cell = el(
             "td",
             { className: [(k % 6 === 0 || printed.length) && "off", printed.length && "feast", at === today() && "today"].filter(Boolean).join(" ") },
             nepali.n(i + k + 1),
           );
+
           if (printed.length) cell.title = printed.map((x) => x.name).join(", ");
           return cell;
         }),
       ),
     );
   }
+
   const open = el(
     "button",
     { type: "button", ariaLabel: `Open ${MONTHS[m - 1][0]} ${y}` },
     el("b", { lang: "ne" }, MONTHS[m - 1][1]),
     el("small", {}, `${MONTHS[m - 1][0]}, from ${short(longAD(first))}`),
   );
+
   open.addEventListener("click", () => goTo(first));
   return el(
     "div",
@@ -285,6 +306,7 @@ function mini(y, m) {
 }
 
 let drawnYear = "";
+
 function drawYear(y) {
   const key = `${y}-${BS === SKY}`;
   if (drawnYear === key) return;
@@ -292,9 +314,12 @@ function drawYear(y) {
   $("np-year-title").textContent = `The whole of ${y}`;
   $("np-minis").replaceChildren(...MONTHS.map((_, i) => mini(y, i + 1)));
   $("np-feasts-title").textContent = `Holidays and festivals of ${y}`;
+
   $("np-feasts-note").textContent =
     `Holidays are red. ${y >= 2075 && y <= 2083 ? "They were compared with published calendars." : "Calculated from the sun and the moon. The announced day can be a day earlier or later."}`;
+
   const rows = [];
+
   for (let at = BS.serial(y, 1, 1), end = BS.serial(y, 12, BS.len(y, 12)); at <= end; at++) {
     for (const x of events(at)) {
       const open = el(
@@ -304,10 +329,12 @@ function drawYear(y) {
         el("b", {}, x.name),
         el("small", {}, `${WEEKDAYS[weekday(at)]}, ${longAD(at)}`),
       );
+
       open.addEventListener("click", () => goTo(at));
       rows.push(el("li", {}, open));
     }
   }
+
   $("np-feasts").replaceChildren(...rows);
 }
 
@@ -331,10 +358,12 @@ function choose(next) {
   history.replaceState(null, "", link);
   document.querySelector("link[rel=canonical]").href = link; // what a phone shares
 }
+
 function goTo(next) {
   choose(next);
   document.querySelector(".np-patro").scrollIntoView();
 }
+
 function draw() {
   const { y, m } = BS.parts(day);
   const sky = panchang(day);
@@ -357,6 +386,7 @@ function draw() {
 }
 
 $("np-m").append(...MONTHS.map(([en, ne], i) => el("option", { value: i + 1 }, `${ne} ${en}`)));
+
 for (const id of ["np-y", "np-m"]) {
   $(id).addEventListener("change", () => {
     const y = Math.max(SKY.min, Math.min(SKY.max, Math.round(Number($("np-y").value)) || BS.parts(day).y));
@@ -366,10 +396,12 @@ for (const id of ["np-y", "np-m"]) {
     choose(BS.serial(y, m, Math.min(BS.parts(day).d, BS.len(y, m))));
   });
 }
+
 $("np-c").addEventListener("change", () => {
   BS = $("np-c").value === "astronomical" ? SKY : CALENDARS.BS;
   choose(day);
 });
+
 $("np-now").addEventListener("click", () => choose(today()));
 $("np-table-box").addEventListener("toggle", drawTable);
 
@@ -379,6 +411,7 @@ document.querySelectorAll("[data-print]").forEach((button) =>
     window.print();
   }),
 );
+
 // Ctrl+P prints the month.
 document.documentElement.dataset.print = "month";
 window.addEventListener("afterprint", () => (document.documentElement.dataset.print = "month"));
@@ -389,7 +422,9 @@ function fileName(withDay) {
   const { y, m, d } = BS.parts(day);
   return `patro-${y}-${two(m)}${withDay ? `-${two(d)}` : ""}.png`;
 }
+
 const BACK = ".np-page.np-patro { background: var(--np-paper) var(--np-fibre, none); } .np-day { padding-top: 46px; }";
+
 const PICTURES = {
   month: () => picture($("np-month"), { width: 1080, css: `${BACK} .np-page.np-patro { padding: 14px 40px 56px; }` }),
   day: () =>
@@ -414,32 +449,41 @@ const PICTURES = {
 function addTools() {
   const said = el("span", { className: "np-said", role: "status" });
   let wait;
+
   const say = (text, stay = 2500) => {
     clearTimeout(wait);
     said.textContent = text;
     wait = setTimeout(() => (said.textContent = ""), stay);
   };
+
   const act = (label, title, work) => {
     const button = el("button", { type: "button", title }, label);
+
     button.addEventListener("click", async () => {
       if (tools.getAttribute("aria-busy")) return;
       tools.setAttribute("aria-busy", "true");
       say("Drawing…", 60000);
+
       try {
         say(...(await work()));
       } catch (error) {
         console.error(error);
         say("The picture could not be made in this browser.", 6000);
       }
+
       tools.removeAttribute("aria-busy");
     });
+
     return button;
   };
+
   const copyOf = (kind) => async () =>
     (await copy(PICTURES[kind], fileName(kind === "day"))) === "copied" ? ["Copied. Paste it anywhere."] : ["Saved as a picture.", 5000];
+
   const wallpaper = async () => {
     const blob = await PICTURES.wallpaper();
     const file = new File([blob], fileName(), { type: "image/png" });
+
     if (matchMedia("(pointer: coarse)").matches && navigator.canShare?.({ files: [file] })) {
       try {
         await navigator.share({ files: [file] });
@@ -448,9 +492,11 @@ function addTools() {
         if (error.name === "AbortError") return ["", 0];
       }
     }
+
     save(blob, file.name);
     return ["Saved in the size of your screen. Right-click the file to set it as your background.", 9000];
   };
+
   const tools = el(
     "div",
     { className: "np-tools", role: "group", ariaLabel: "The calendar as a picture" },
@@ -459,6 +505,7 @@ function addTools() {
     act("Wallpaper", "Save the month as a picture in the size of your screen", wallpaper),
     said,
   );
+
   $("np-month").append(tools);
 }
 
@@ -469,25 +516,31 @@ function start() {
   const [, ...numbers] = (/^(?:BS:)?(\d{1,4})-(\d{1,2})-(\d{1,2})$/i.exec(asked ?? "") || []).map(Number);
   const [y, m, d] = numbers;
   const inSky = y >= SKY.min && m >= 1 && m <= 12 && d >= 1 && d <= SKY.len(y, m);
+
   if (link.get("calendar") === "astronomical") {
     BS = SKY;
     return inSky ? SKY.serial(y, m, d) : keptDay();
   }
+
   const official = asked ? toSerial(asked, "BS") : null;
   if (official !== null) return official;
+
   if (inSky && (y < BS.min || y > BS.max)) {
     BS = SKY;
     return SKY.serial(y, m, d);
   }
+
   const kept = keptDay();
   if (!isOfficial(kept)) BS = SKY;
   return kept;
 }
+
 choose(start());
 addTools();
 
 /* ---- the clock ---- */
 let shownToday = today();
+
 function tick() {
   const date = today();
   if (date !== shownToday) {
@@ -499,6 +552,7 @@ function tick() {
     else draw();
   } else if (day === date) drawClock();
 }
+
 (function wait() {
   setTimeout(
     () => {
@@ -508,14 +562,17 @@ function tick() {
     60000 - (Date.now() % 60000) + 50,
   );
 })();
+
 // The sun and the moon move each second, while someone can see them.
 const inView = new Set();
 const watch = new IntersectionObserver((all) => all.forEach((x) => inView[x.isIntersecting ? "add" : "delete"](x.target)));
 const moving = [[$("np-luna"), drawLuna], ...ways.map((x) => [x.figure, () => x.draw(day, true)])];
 moving.forEach(([node]) => watch.observe(node));
+
 setInterval(() => {
   if (document.hidden || day !== today() || day !== shownToday) return;
   for (const [node, draw] of moving) if (inView.has(node)) draw();
 }, 1000);
+
 // Timers sleep in a hidden page.
 document.addEventListener("visibilitychange", () => document.hidden || tick());

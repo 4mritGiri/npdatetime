@@ -40,6 +40,7 @@ const OTHER = {
   timezone: "Asia/Kathmandu",
   calendarData: { 2083: [31, 31, 32, 31, 31, 31, 30, 29, 30, 29, 30, 30] },
 };
+
 const everything = Object.fromEntries(
   SETTINGS.map(({ key, type, default: usual, choices }) => [
     key,
@@ -67,6 +68,7 @@ test("the playground has every option of the picker, with the same defaults", ()
 
 test("every setting can be changed, written to its control and read back", () => {
   assert.deepEqual(changed(everything), everything);
+
   for (const { key, type } of SETTINGS) {
     if (TYPES[type]) assert.deepEqual(TYPES[type].read(TYPES[type].write(everything[key])), everything[key], key);
   }
@@ -107,13 +109,16 @@ test("the copied options are the options", () => {
 
 test("names of Django options exist in the widget", () => {
   const widgets = source("../../django/npdt/widgets.py");
+
   const names = (id) =>
     snippet(id, { ...everything, kind: "date" })
       .filter((x) => x.file.endsWith(".py"))
       .flatMap((x) => [...x.code.matchAll(/^ {4,12}"?([a-z_]+)"?(?:=|: )/gm)].map((m) => m[1]));
+
   const used = [...new Set([...names("django"), ...names("django-project")])].filter(
     (x) => !["widget_kwargs", "date", "position"].includes(x), // position goes to picker.js as it is
   );
+
   assert.ok(used.length > 30, used.join());
   for (const name of used) assert.ok(new RegExp(`["' ]${name}["'=:]`).test(widgets), name);
 });

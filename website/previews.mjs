@@ -8,6 +8,7 @@
  * year stays for the first three months. hasPage() in docs/assets/patro.js knows the same days.
  * The home page and the patro itself show today, so the site is built again each night.
  */
+
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { extname, join, resolve } from "node:path";
@@ -84,6 +85,7 @@ const PAGE = `<!doctype html><html lang="en" data-design="lokta"><meta charset="
 </script>`;
 
 const escape = (text) => text.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+
 const tags = ({ id, title, text }, address) => ({
   "og:title": title,
   "og:description": text,
@@ -116,11 +118,13 @@ ${Object.entries(tags(day, `patro/${day.id}`))
 /** Put new values into the tags that website/templates/main.html wrote. */
 function retag(path, values) {
   let html = readFileSync(path, "utf8");
+
   for (const [name, value] of Object.entries(values)) {
     const tag = new RegExp(`(<meta property="${name}" content=")[^"]*`);
     if (!tag.test(html)) throw new Error(`${path} has no ${name}`);
     html = html.replace(tag, (_, start) => start + escape(value));
   }
+
   writeFileSync(path, html);
 }
 
@@ -131,8 +135,10 @@ const server = createServer((request, response) => {
   if (!existsSync(file)) return response.writeHead(404).end();
   response.setHeader("Content-Type", TYPES[extname(path)] || "application/octet-stream").end(readFileSync(file));
 });
+
 await new Promise((done) => server.listen(0, "127.0.0.1", done));
 const browser = await chromium.launch({ args: ["--disable-partial-raster"] });
+
 try {
   const open = async () => {
     const page = await browser.newPage({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 0.8, reducedMotion: "reduce" });
@@ -141,12 +147,15 @@ try {
     await page.waitForFunction(() => window.ready);
     await page.evaluate(() => window.draw(20000)); // the fonts are loaded when they are first used
     await page.evaluate(() => document.fonts.ready.then(() => undefined));
+
     const missing = await page.evaluate(() =>
       ["Eczar", "Mukta", "Alegreya Sans"].filter((x) => ![...document.fonts].some((f) => f.family.replace(/"/g, "") === x && f.status === "loaded")),
     );
+
     if (missing.length) throw new Error(`Fonts are missing: ${missing}`);
     return page;
   };
+
   const first = await open();
   const today = Math.floor((Date.now() + 20_700_000) / 86_400_000); // the day in Nepal
   const days = await first.evaluate((at) => window.days(at), today);
@@ -159,6 +168,7 @@ try {
       writeFileSync(join(SITE, "patro", `${day.id}.html`), dayPage(day));
     }
   };
+
   await Promise.all([first, ...(await Promise.all([open(), open()]))].map(work));
 
   const now = days.find((day) => day.at === today);

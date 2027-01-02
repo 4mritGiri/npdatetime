@@ -65,19 +65,25 @@ const LAST = BS_YEAR_START[BS_MONTHS.length] - 1;
  */
 function useYears(years) {
   const table = [...BUILT_IN_MONTHS];
+
   for (const [year, months] of Object.entries(years)) {
     const fits = Array.isArray(months) && months.length === 12 && months.every((d) => [29, 30, 31, 32].includes(d));
+
     if (!fits || !table[year - FIRST_BS_YEAR]) {
       throw new Error(`Calendar data: ${year} must be a year from ${FIRST_BS_YEAR} to ${LAST_BS_YEAR} with 12 months of 29 to 32 days`);
     }
+
     table[year - FIRST_BS_YEAR] = months;
   }
+
   const starts = yearStarts(table);
   const usual = yearStarts(BUILT_IN_MONTHS);
   const moved = starts.findIndex((start, i) => start !== usual[i] && !(i + FIRST_BS_YEAR in years));
+
   if (moved !== -1) {
     throw new Error(`Calendar data: dates from ${moved + FIRST_BS_YEAR} on would move; correct ${moved + FIRST_BS_YEAR} in the same data`);
   }
+
   BS_MONTHS = table;
   BS_YEAR_START = starts;
 }
@@ -174,7 +180,9 @@ const fiscalYear = (serial) => {
   const p = CALENDARS.BS.parts(serial);
   return p.m >= 4 ? p.y : p.y - 1;
 };
+
 const fiscalQuarter = (serial) => Math.floor(((CALENDARS.BS.parts(serial).m + 8) % 12) / 3) + 1;
+
 /** [first day, last day, BS month] of month `i` (0 = Shrawan) of a fiscal year. */
 const fiscalMonth = (y, i) => {
   const m = ((i + 3) % 12) + 1;
@@ -182,6 +190,7 @@ const fiscalMonth = (y, i) => {
   const start = CALENDARS.BS.serial(year, m, 1);
   return [start, start + CALENDARS.BS.len(year, m) - 1, m];
 };
+
 const fiscalQuarterDays = (y, q) => [fiscalMonth(y, q * 3)[0], fiscalMonth(y, q * 3 + 2)[1]];
 
 /* ------------------------------------------------------------------ */
@@ -200,19 +209,23 @@ const MONTHS = {
     AD: words("जनवरी फेब्रुअरी मार्च अप्रिल मे जुन जुलाई अगस्ट सेप्टेम्बर अक्टोबर नोभेम्बर डिसेम्बर"),
   },
 };
+
 const MONTHS_FULL = {
   en: words("January February March April May June July August September October November December"),
   np: MONTHS.np.AD,
 };
+
 // Short Nepali names are written out: cutting Devanagari by letters breaks syllables.
 const MONTHS_SHORT_NP = {
   BS: words("वै जे अ सा भ असो का मं पु मा फा चै"),
   AD: words("जन फेब मार्च अप्रि मे जुन जुला अग सेप अक्टो नोभे डिसे"),
 };
+
 const WEEKDAYS = {
   en: words("Sunday Monday Tuesday Wednesday Thursday Friday Saturday"),
   np: words("आइतबार सोमबार मंगलबार बुधबार बिहीबार शुक्रबार शनिबार"),
 };
+
 const WEEKDAYS_SHORT = {
   en: words("Sun Mon Tue Wed Thu Fri Sat"),
   np: words("आइत सोम मंगल बुध बिही शुक्र शनि"),
@@ -249,6 +262,7 @@ const MONTH_SPELLINGS = {
     "chaitra chait चैत चैत्र",
   ],
 };
+
 const SPELLINGS = ["AD", "BS"].flatMap((c) => MONTH_SPELLINGS[c].flatMap((line, i) => words(line).map((w) => ({ w: w.normalize("NFC"), c, m: i + 1 }))));
 
 /** A month from its name, or from three or more letters that fit only one month. */
@@ -306,6 +320,7 @@ export function createText({ language = "en", digits = "auto", format = "long", 
     const p = CALENDARS[c].parts(serial);
     return n(`${MONTHS[lang][c][p.m - 1]} ${p.d}, ${p.y}`);
   };
+
   const shortMonth = (c, m) => (lang === "en" ? MONTHS.en[c][m - 1].slice(0, 3) : MONTHS_SHORT_NP[c][m - 1]);
 
   /** The text placed in the field. `format` is "long" or a strftime pattern. */
@@ -313,6 +328,7 @@ export function createText({ language = "en", digits = "auto", format = "long", 
     if (format === "long") return long(serial, c);
     const p = CALENDARS[c].parts(serial);
     const w = weekday(serial);
+
     const part = {
       "%Y": () => p.y,
       "%y": () => two(p.y % 100),
@@ -326,6 +342,7 @@ export function createText({ language = "en", digits = "auto", format = "long", 
       "%a": () => WEEKDAYS_SHORT[lang][w],
       "%%": () => "%",
     };
+
     return n(format.replace(/%-?[A-Za-z%]/g, (code) => (part[code] ? part[code]() : code)));
   };
 
@@ -333,11 +350,13 @@ export function createText({ language = "en", digits = "auto", format = "long", 
     const from = asAd ? y - 57 : y;
     return `${t("FY")} ${n(`${from}/${two((from + 1) % 100)}`)}`;
   };
+
   const quarterName = (q, short = false) => (lang === "en" ? `Q${q}` : `${short ? "त्रै." : "त्रैमास"} ${n(q)}`);
 
   const outside = () => ({
     err: L("That is outside the supported years.", "यो मिति समर्थित वर्षभन्दा बाहिर छ।"),
   });
+
   const reading = (parts, c) => {
     const s = parts && exact(...parts, c);
     return s === null || s === undefined || s === false ? null : { s, c };
@@ -358,6 +377,7 @@ export function createText({ language = "en", digits = "auto", format = "long", 
     const examples = only
       ? L(` or ${iso(today, c)}`, ` वा ${long(today, c)}`)
       : L(`, ${long(today, other(c))} or ${iso(today, c)}`, `, ${long(today, c)} वा ${long(today, other(c))}`);
+
     const bad = {
       err: L(`Date not recognised. Try ${long(today, c)}${examples}.`, `मिति बुझिएन। ${n(iso(today, c))}${examples} जस्तै लेख्नुहोस्।`),
     };
@@ -367,6 +387,7 @@ export function createText({ language = "en", digits = "auto", format = "long", 
 
     // +90, -7, +3m, t+1y
     const step = /^(t)?\s*([+-])\s*(\d{1,5})\s*(d|m|y)?$/.exec(v);
+
     if (step) {
       const from = step[1] ? today : base;
       const k = Number(step[2] + step[3]);
@@ -376,12 +397,14 @@ export function createText({ language = "en", digits = "auto", format = "long", 
     }
 
     let said = null; // the calendar named in the text: "BS", "वि.सं.", "AD", "ई.सं."
+
     v = v
       .replace(/(\d)[t\s]+\d{1,2}:\d{2}.*$/, "$1") // a pasted timestamp
       .replace(/(वि|बि)\s*\.?\s*सं\s*\.?|\bb\.?s\b\.?/g, () => ((said = "BS"), " "))
       .replace(/(ई|इ)\s*\.?\s*सं\s*\.?|\ba\.?d\b\.?/g, () => ((said = "AD"), " "))
       .replace(/(\d)(st|nd|rd|th)\b/g, "$1")
       .replace(/गते|साल/g, " ");
+
     if (/[^\da-z\u0900-\u097f\s\-/.,']/.test(v)) return bad;
 
     const dayNames = [...WEEKDAYS.en, ...WEEKDAYS_SHORT.en, ...WEEKDAYS.np, ...WEEKDAYS_SHORT.np].map((x) => x.toLowerCase());
@@ -396,6 +419,7 @@ export function createText({ language = "en", digits = "auto", format = "long", 
     if (names.length === 1) {
       const month = monthOf(names[0]);
       if (!month || !nums.length || nums.length > 2) return bad;
+
       if (said && said !== month.c) {
         return {
           err: L(
@@ -404,6 +428,7 @@ export function createText({ language = "en", digits = "auto", format = "long", 
           ),
         };
       }
+
       c = month.c;
       m = month.m;
       let [a, b] = nums;
@@ -412,6 +437,7 @@ export function createText({ language = "en", digits = "auto", format = "long", 
       const thisYear = CALENDARS[c].parts(today).y;
       d = Number(a);
       y = b ? Number(b) : thisYear;
+
       if (b?.length === 2) {
         y += 2000;
         if (y > CALENDARS[c].max || (known && y > thisYear)) y -= 100;
@@ -442,6 +468,7 @@ export function createText({ language = "en", digits = "auto", format = "long", 
       // 2027 in a BS field is nearly always AD, and 2083 in an AD field can only be BS.
       const o = other(c);
       const alternative = !said && nums.join("").length > 4 ? reading([y, m, d], o) : null;
+
       if (alternative) {
         const here = reading([y, m, d], c);
         const near = Math.abs(y - CALENDARS[o].parts(today).y) <= 10;
@@ -451,21 +478,26 @@ export function createText({ language = "en", digits = "auto", format = "long", 
     } else return bad;
 
     const C = CALENDARS[c];
+
     if (y < C.min || y > C.max) {
       return {
         err: L(`Year ${y} is outside ${C.min} to ${C.max} ${c}.`, `वर्ष ${n(y)} ${n(C.min)} देखि ${n(C.max)} ${c} भन्दा बाहिर छ।`),
       };
     }
+
     if (m < 1 || m > 12) {
       return { err: L(`There is no month ${m}. Use 1 to 12.`, `महिना ${n(m)} हुँदैन। १ देखि १२ लेख्नुहोस्।`) };
     }
+
     const len = C.len(y, m);
+
     if (d < 1 || d > len) {
       return {
         err: L(`${MONTHS.en[c][m - 1]} ${y} has ${len} days.`, `${MONTHS.np[c][m - 1]} ${n(y)} मा ${n(len)} दिन मात्र छन्।`),
         alt: { s: clamp(C.serial(y, m, len)), c },
       };
     }
+
     const s = exact(y, m, d, c);
     return s === null ? outside() : { s, c, swap: reading(swap, c) };
   }
@@ -483,6 +515,7 @@ const HOLIDAY = "#a92b1d";
 const NAMED_THEMES = { purple: "#573a8c", green: "#1d6b45", orange: "#a14a0b", red: "#a32020" };
 
 const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+
 const mix = (a, b, k) =>
   "#" +
   rgb(a)
@@ -492,23 +525,28 @@ const mix = (a, b, k) =>
         .padStart(2, "0"),
     )
     .join("");
+
 const luminance = (hex) => {
   const [r, g, b] = rgb(hex).map((v) => {
     const x = v / 255;
     return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4;
   });
+
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 };
+
 const contrast = (a, b) => {
   const [hi, lo] = [luminance(a), luminance(b)].sort((p, q) => q - p);
   return (hi + 0.05) / (lo + 0.05);
 };
+
 /** Move a colour toward `to` only as far as it needs to read at 4.5:1 on every background. */
 const readable = (color, to, ...backgrounds) => {
   for (let k = 0; k <= 1; k += 0.02) {
     const x = mix(color, to, k);
     if (backgrounds.every((b) => contrast(x, b) >= 4.5)) return x;
   }
+
   return to;
 };
 
@@ -519,10 +557,12 @@ export function palette(brand, holiday, dark) {
   const to = dark ? "#ffffff" : "#000000";
   const accent = readable(brand, to, surface);
   let range = surface;
+
   for (let k = dark ? 0.3 : 0.16; k > 0; k -= 0.01) {
     range = mix(surface, accent, k);
     if (contrast(muted, range) >= 4.5) break;
   }
+
   const white = contrast("#ffffff", accent) >= contrast("#0c2029", accent);
   return {
     accent,
@@ -612,11 +652,13 @@ const nativeValue = typeof HTMLInputElement === "undefined" ? null : Object.getO
 /** Weekday numbers from [0, 6], "0,6" or "1-5". */
 function weekdaySet(value) {
   const days = new Set();
+
   for (const item of Array.isArray(value) ? value : String(value ?? "").split(",")) {
     const range = /^\s*(\d)\s*-\s*(\d)\s*$/.exec(item);
     if (range) for (let i = Number(range[1]); i <= Number(range[2]); i++) days.add(i);
     else if (String(item).trim() !== "" && !Number.isNaN(Number(item))) days.add(Number(item));
   }
+
   return days;
 }
 
@@ -668,10 +710,12 @@ export class NepaliDatePicker {
     const o = (this.options = { ...DEFAULTS, ...options });
     // A browser date input holds an AD date, whatever its name says.
     const native = input.type === "date" || input.dataset.npdateType === "date";
+
     if (native) {
       o.minDate ??= input.getAttribute("min");
       o.maxDate ??= input.getAttribute("max");
     }
+
     // "%Y-%m-%d" written by hand still means ISO; nothing given means the house style
     o.format = input.getAttribute("format") || options.format || "long";
     o.language = (input.dataset.language || options.language || "en").toLowerCase();
@@ -701,6 +745,7 @@ export class NepaliDatePicker {
     this.disabledDates = new Set(o.disabledDates.map(list));
     this.minDate = o.minDate ? toSerial(o.minDate, this.inputMode) : null;
     this.maxDate = o.maxDate ? toSerial(o.maxDate, this.inputMode) : null;
+
     this.closedPeriods = o.closedPeriods.map((p) => ({
       from: p.from ? toSerial(p.from, this.inputMode) : FIRST,
       to: p.to ? toSerial(p.to, this.inputMode) : LAST,
@@ -713,6 +758,7 @@ export class NepaliDatePicker {
     const given = todayAD ? toSerial(`AD:${todayAD}`, "AD") : null;
     if (given !== null) return given;
     const now = new Date();
+
     if (timezone) {
       try {
         // en-CA writes dates as YYYY-MM-DD
@@ -722,11 +768,13 @@ export class NepaliDatePicker {
           month: "2-digit",
           day: "2-digit",
         }).format(now);
+
         return toSerial(`AD:${text}`, "AD") ?? LAST;
       } catch {
         // unknown zone name: use the browser's own date
       }
     }
+
     return clamp(adSerial(now.getFullYear(), now.getMonth() + 1, now.getDate()));
   }
 
@@ -747,6 +795,7 @@ export class NepaliDatePicker {
     // A cloned form row brings the parts of the row it was copied from: drop them.
     const stale = input.closest(".npd");
     if (stale && !stale._npd) stale.replaceWith(...stale.querySelectorAll(".npd-source"));
+
     if (input.type === "date") {
       // It would drop text that is not a date, and the server would see an empty field.
       input.dataset.npdateType = "date";
@@ -760,6 +809,7 @@ export class NepaliDatePicker {
     const labels = [...(input.labels || [])].map((l) => l.textContent.trim().replace(/[\s:*]+$/, ""));
     this.label = input.getAttribute("aria-label") || labels.join(" ") || L("Date", "मिति");
     const label = escapeHtml(this.label);
+
     const field = (k) => `
       <span class="npd-in${this.isRange ? " stack" : ""}">
         <input type="text" class="npd-text" autocomplete="off" spellcheck="false"
@@ -770,6 +820,7 @@ export class NepaliDatePicker {
     const root = document.createElement("div");
     root.className = "npd";
     root._npd = this;
+
     root.innerHTML = `
       <div class="npd-wrap"><div class="npd-box${this.isRange ? " pair" : ""}">
         <button type="button" class="npd-cal"></button>${field(0)}
@@ -780,6 +831,7 @@ export class NepaliDatePicker {
       </div></div>
       <div class="npd-echo" id="${id}-echo" aria-live="polite"></div>
       <div class="npd-pop" id="${id}" role="dialog" aria-label="${label}" popover="manual" hidden></div>`;
+
     input.before(root);
     root.prepend(...this.sources);
 
@@ -803,6 +855,7 @@ export class NepaliDatePicker {
       if (help) visible.setAttribute("aria-describedby", `${visible.getAttribute("aria-describedby")} ${help}`);
       // Code that sets input.value keeps working: the field follows.
       const picker = this;
+
       Object.defineProperty(source, "value", {
         configurable: true,
         get() {
@@ -831,18 +884,22 @@ export class NepaliDatePicker {
     const on = (target, type, fn) => target.addEventListener(type, fn, { signal });
 
     on(this.openButton, "click", () => this.toggle());
+
     on(this.calendarButton, "click", () => {
       this.typing = other(this.typing);
       this._refresh();
     });
+
     on(this.todayButton, "click", () => {
       this._accept(this.today, 0);
       this.fields[0].focus();
     });
+
     this.fields.forEach((field, k) => {
       on(field, "change", () => this._typed(k));
       on(field, "keydown", (e) => this._fieldKey(e, k));
     });
+
     on(this.echo, "click", (e) => {
       const fix = e.target.closest("[data-fix]");
       if (!fix) return;
@@ -855,31 +912,37 @@ export class NepaliDatePicker {
       on(source, "focus", () => this.fields[k].focus());
       on(source, "change", (e) => e.detail?.origin !== "datepicker" && this._read());
     });
+
     // Forms should hear only the original input, which has the name and the ISO value.
     for (const type of ["input", "change"]) {
       on(this.root, type, (e) => !this.sources.includes(e.target) && e.stopPropagation());
     }
+
     if (this.input.form) on(this.input.form, "reset", () => setTimeout(() => this._read()));
 
     on(this.root, "focusout", (e) => {
       if (this.isOpen && e.relatedTarget && !this.root.contains(e.relatedTarget)) this.close();
     });
+
     const pop = this.picker;
     on(pop, "click", (e) => this._click(e));
     on(pop, "keydown", (e) => this._key(e));
     on(pop, "input", (e) => e.target.matches("[data-goto]") && this._goto(e.target));
     on(pop, "change", (e) => e.target.matches("[data-time]") && this._setTime(e.target.value));
+
     on(pop, "mouseover", (e) => {
       const td = e.target.closest("td[data-s]");
       this._tip(td);
       if (td) this._preview(Number(td.dataset.s));
     });
+
     on(pop, "mouseleave", () => {
       this._tip();
       this._preview();
     });
 
     this._attributes = new MutationObserver(() => this._syncState());
+
     for (const source of this.sources) {
       this._attributes.observe(source, {
         attributes: true,
@@ -892,6 +955,7 @@ export class NepaliDatePicker {
   _syncState() {
     this.sources.forEach((source) => {
       const fields = this.endInput ? [this.fields[this.sources.indexOf(source)]] : this.fields;
+
       for (const field of fields) {
         field.disabled = source.disabled;
         field.readOnly = source.readOnly;
@@ -899,6 +963,7 @@ export class NepaliDatePicker {
         field.setAttribute("aria-invalid", !!this.error || source.getAttribute("aria-invalid") === "true");
       }
     });
+
     // A page script that hides the original input hides the field.
     this.root.style.display = this.input.hidden || this.input.style.display === "none" ? "none" : "";
     const locked = this.input.disabled || this.input.readOnly;
@@ -923,6 +988,7 @@ export class NepaliDatePicker {
     else this.value = days[0];
     this.draft = this.value;
     this._refresh();
+
     // Text the server sent back as wrong is shown again, with the reason.
     texts.forEach((text, k) => {
       if (!text || days[k] !== null || !this.fields[k]) return;
@@ -945,14 +1011,17 @@ export class NepaliDatePicker {
   /** Put texts into the original input(s) and tell the page, if anything changed. */
   _write(texts) {
     let changed = false;
+
     this.sources.forEach((source, k) => {
       if (nativeValue.get.call(source) === texts[k]) return;
       changed = true;
       nativeValue.set.call(source, texts[k]);
+
       for (const type of ["change", "input"]) {
         source.dispatchEvent(new CustomEvent(type, { bubbles: true, detail: { origin: "datepicker" } }));
       }
     });
+
     return changed;
   }
 
@@ -960,11 +1029,13 @@ export class NepaliDatePicker {
   updateInput() {
     const v = this.value;
     let texts;
+
     if (!this.isRange) texts = [v === null ? "" : this._iso(v)];
     else {
       const days = [0, 1].map((k) => (v?.[k] === null || v?.[k] === undefined ? "" : this._iso(v[k])));
       texts = this.endInput ? days : [days.filter(Boolean).join(" to ")];
     }
+
     return this._write(texts);
   }
 
@@ -991,12 +1062,15 @@ export class NepaliDatePicker {
     if (!this.isRange) return this.selectedDate;
     return this.value ? { start: this.rangeStart, end: this.rangeEnd } : null;
   }
+
   get selectedDate() {
     return this.isRange ? null : dateObject(this.value);
   }
+
   get rangeStart() {
     return this.isRange ? dateObject(this.value?.[0]) : null;
   }
+
   get rangeEnd() {
     return this.isRange ? dateObject(this.value?.[1]) : null;
   }
@@ -1041,27 +1115,35 @@ export class NepaliDatePicker {
     const o = this.options;
     const { L, long, t } = this.text;
     const c = this.display;
+
     for (const p of this.closedPeriods) {
       if (serial >= p.from && serial <= p.to) return p.message || L("This period is closed", "यो अवधि बन्द छ");
     }
+
     if (this.minDate !== null && serial < this.minDate) {
       return L(`Must be ${long(this.minDate, c)} or later`, `${long(this.minDate, c)} वा त्यसपछिको हुनुपर्छ`);
     }
+
     if (this.maxDate !== null && serial > this.maxDate) {
       return L(`Must be ${long(this.maxDate, c)} or earlier`, `${long(this.maxDate, c)} वा त्यसअगाडिको हुनुपर्छ`);
     }
+
     if (o.disablePastDates && serial < this.today) return L("Past dates cannot be used", "बितेको मिति राख्न मिल्दैन");
     if (o.disableFutureDates && serial > this.today) return L("Future dates cannot be used", "भविष्यको मिति राख्न मिल्दैन");
     if (this.disabledDates.has(serial)) return this.holidays.get(serial) || L("Not available", "उपलब्ध छैन");
     const day = weekday(serial);
     if (o.disableWeekends && this.weeklyOff.has(day)) return t("Weekly off");
+
     if (this.disabledDays.has(day)) {
       return L(`${WEEKDAYS.en[day]}s are not available`, `${WEEKDAYS.np[day]} उपलब्ध छैन`);
     }
+
     const base = o.baseField ? this._base() : null;
+
     if (base !== null && serial <= base) {
       return L(`Must be after ${long(base, c)}`, `${long(base, c)} भन्दा पछिको हुनुपर्छ`);
     }
+
     return null;
   }
 
@@ -1087,6 +1169,7 @@ export class NepaliDatePicker {
     for (let s = serial; s <= LAST && s < serial + 60; s++) {
       if (!this._offReason(s) && !this.reason(s)) return s;
     }
+
     return null;
   }
 
@@ -1123,28 +1206,35 @@ export class NepaliDatePicker {
     this.fixing = k;
     const use = (x) => `<button type="button" data-fix="${x.s}">${L(`Use ${long(x.s, x.c)} ${x.c}`, `${long(x.s, x.c)} ${x.c} राख्नुहोस्`)}</button>`;
     const allowed = (x) => (x && !this.isDateDisabled(x.s) ? x : null);
+
     const fail = (message, fix) => {
       this._setError({ k, text: message, html: escapeHtml(message) + (fix ? ` ${use(fix)}` : "") });
+
       if (!silent) {
         const texts = this.sources.map((s) => nativeValue.get.call(s));
         if (this.endInput) texts[k] = ERROR_MARK + this.fields[k].value;
         else texts[0] = ERROR_MARK + this.fields.map((f) => f.value).join(" to ");
         this._write(texts);
       }
+
       this._drawEcho();
     };
 
     let time = null;
+
     if (this.withTime) {
       const hit = /[T\s]+(\d{1,2}):(\d{2})(?::(\d{2}))?(?:\.\d+)?\s*(am|pm)?$/i.exec(latinDigits(raw).trim());
+
       if (hit) {
         let hour = Number(hit[1]);
         const half = hit[4]?.toLowerCase();
         if (half && (hour < 1 || hour > 12)) hour = 99;
         else if (half) hour = (hour % 12) + (half === "pm" ? 12 : 0);
+
         if (hour > 23 || Number(hit[2]) > 59 || Number(hit[3] || 0) > 59) {
           return fail(L(`There is no time ${hit[0].trim()}.`, `${n(hit[0].trim())} समय हुँदैन।`));
         }
+
         time = `${two(hour)}:${hit[2]}${hit[3] ? `:${hit[3]}` : ""}`;
         raw = latinDigits(raw).trim().slice(0, hit.index);
       }
@@ -1167,19 +1257,24 @@ export class NepaliDatePicker {
 
     const alternative = (this.only ? null : allowed(r.maybe)) || (dayFirst ? null : allowed(r.swap));
     const why = this.reason(r.s);
+
     if (why) {
       this._announceDisabled(r.s, "input");
+
       if (this.isDateDisabled(r.s)) {
         return fail(`${long(r.s, r.c)} ${r.c}: ${why}${L(".", "।")}`, alternative);
       }
     }
+
     if (this.isRange) {
       const v = [...(this.value || [r.s, r.s])];
       v[k] = r.s;
       v[1 - k] ??= r.s;
+
       if (v[0] > v[1]) {
         return fail(L("The end date is before the start date.", "अन्तिम मिति सुरु मितिभन्दा अगाडि छ।"));
       }
+
       if (silent) return this._show(v);
       this._commit(v);
     } else {
@@ -1187,6 +1282,7 @@ export class NepaliDatePicker {
       if (silent) return this._show(r.s);
       this._commit(r.s);
     }
+
     // Accepted, but the text had a second sensible reading: say which one was used.
     if (alternative) {
       const read = `${long(r.s, r.c)} ${r.c}${this.only ? "" : ` = ${long(r.s, other(r.c))} ${other(r.c)}`}`;
@@ -1214,16 +1310,20 @@ export class NepaliDatePicker {
     this.calendarButton.textContent = c;
     this.calendarButton.disabled = !!this.only;
     this.calendarButton.title = this.only ? "" : L(`Switch typing to ${other(c)}`, `${other(c)} मा लेख्नुहोस्`);
+
     this.calendarButton.setAttribute(
       "aria-label",
       this.only ? L(`${c} dates`, `${c} मिति`) : L(`Typing in ${c}. Switch to ${other(c)}`, `${c} मा लेख्दै। ${other(c)} मा बदल्नुहोस्`),
     );
+
     if (!this.error) this.fields.forEach((field, k) => (field.value = this._textAt(k)));
     const both = !this.only && this.options.inputShows === "both";
+
     this.root.querySelectorAll(".npd-also").forEach((el, k) => {
       const s = this._valueAt(k);
       el.textContent = both && !this.error && s !== null ? `${this.text.show(s, other(c))} ${other(c)}` : "";
     });
+
     this._drawEmpty();
     this._drawEcho();
     if (this.isOpen) this.render();
@@ -1233,12 +1333,14 @@ export class NepaliDatePicker {
   _drawEmpty() {
     const { L, show } = this.text;
     const example = show(this.today, this.typing);
+
     this.fields.forEach((field, k) => {
       const own = this.sources[k]?.placeholder;
       // Two fields share one box, so they say which is which.
       const usual = this.isRange ? [L("Start date", "सुरु मिति"), L("End date", "अन्तिम मिति")][k] : L(`e.g. ${example}`, `जस्तै ${example}`);
       field.placeholder = own || (this.options.showPlaceholder ? usual : "");
     });
+
     this._drawToday();
   }
 
@@ -1246,6 +1348,7 @@ export class NepaliDatePicker {
     const o = this.options;
     // The calendar icon is today's sheet, in the calendar and the digits of the field.
     this.openButton.querySelector(".npd-day").textContent = this.text.n(CALENDARS[this.typing].parts(this.today).d);
+
     this.todayButton.hidden =
       !o.showInputToday || this.isRange || o.knownDate || this.value !== null || this.input.disabled || this.input.readOnly || this.isDateDisabled(this.today);
   }
@@ -1260,10 +1363,12 @@ export class NepaliDatePicker {
     if (y <= NepaliDatePicker.confirmedYear) return;
     const { L, n } = this.text;
     const note = document.createElement("div");
+
     note.textContent = L(
       `The calendar for BS ${y} is not final yet, so this date can still move by a day.`,
       `वि.सं. ${n(y)} को पात्रो अझै अन्तिम भएको छैन, त्यसैले यो मिति एक दिन फेरिन सक्छ।`,
     );
+
     this.echo.append(note);
     this.echo.className = "npd-echo warn";
   }
@@ -1276,11 +1381,13 @@ export class NepaliDatePicker {
     this.root.classList.toggle("npd-quiet", !o.showFiscalQuarter && !o.knownDate);
     this.fields.forEach((field, k) => field.setAttribute("aria-invalid", error?.k === k));
     echo.className = `npd-echo${error ? " err" : ""}`;
+
     if (error) {
       this.root.querySelectorAll(".npd-also").forEach((el) => (el.textContent = ""));
       echo.innerHTML = error.html;
       return;
     }
+
     if (this.value === null) {
       const example = show(this.today, this.typing);
       // The placeholder says the same.
@@ -1288,19 +1395,23 @@ export class NepaliDatePicker {
       echo.textContent = o.showHint && !said ? L(`For example ${example}`, `उदाहरण: ${example}`) : "";
       return;
     }
+
     if (this.isRange) {
       const [a, b] = this.value;
       echo.textContent = b === null ? t("Now choose the end date") : o.showFiscalQuarter ? `${n(b - a + 1)} ${t("days")}` : "";
       return;
     }
+
     const s = this.value;
     const day = WEEKDAYS[lang][weekday(s)];
     const off = o.warnNonWorking && this._offReason(s);
     const refused = o.onDateDisabled === "warn" && this.reason(s);
+
     if (off || refused) {
       const next = this._nextWorkingDay(s);
       this.fixing = 0;
       echo.className = "npd-echo warn";
+
       echo.innerHTML = `${day}, ${escapeHtml(refused || off)}${L(".", "।")}${
         next === null
           ? ""
@@ -1309,8 +1420,10 @@ export class NepaliDatePicker {
               `${WEEKDAYS.np[weekday(next)]}, ${long(next, this.typing)} राख्नुहोस्`,
             )}</button>`
       }`;
+
       return;
     }
+
     if (o.knownDate) {
       const a = CALENDARS.BS.parts(s);
       const b = CALENDARS.BS.parts(this.today);
@@ -1318,6 +1431,7 @@ export class NepaliDatePicker {
       echo.textContent = age < 0 ? day : `${day}, ${L(`age ${age}`, `उमेर ${n(age)}`)}`;
       return;
     }
+
     echo.textContent = o.showFiscalQuarter ? `${day}, ${fiscalYearName(fiscalYear(s), this.only === "AD")} ${quarterName(fiscalQuarter(s))}` : "";
   }
 
@@ -1329,18 +1443,23 @@ export class NepaliDatePicker {
   syncTheme() {
     const o = this.options;
     let mode = o.theme;
+
     if (mode !== "dark" && mode !== "light" && mode !== "system") {
       const page = document.documentElement.dataset.theme || document.documentElement.dataset.bsTheme;
       mode = page === "dark" || page === "auto" ? page : "light";
     }
+
     const dark = mode === "dark" || (mode !== "light" && NepaliDatePicker._night()?.matches);
     const look = o.themeOptions || {};
     let brand = toHex(look.brandColor) || NAMED_THEMES[o.theme];
+
     if (!brand && o.theme === "admin") {
       const page = getComputedStyle(document.documentElement);
       brand = ["--button-bg", "--primary"].map((v) => toHex(page.getPropertyValue(v).trim())).find(Boolean);
     }
+
     const holiday = toHex(look.holidayColor);
+
     const data = {
       npdTheme: dark ? "dark" : "light",
       npdDensity: o.density,
@@ -1349,8 +1468,10 @@ export class NepaliDatePicker {
       npdHead: look.monthYearStyle || "boxed",
       npdShadow: look.shadow || "soft",
     };
+
     Object.assign(this.root.dataset, data);
     const colors = brand || holiday ? palette(brand || BRAND, holiday || HOLIDAY, dark) : null;
+
     for (const key of ["accent", "accent-ink", "range", "off"]) {
       if (colors) this.root.style.setProperty(`--npd-${key}`, colors[key]);
       else this.root.style.removeProperty(`--npd-${key}`);
@@ -1396,11 +1517,13 @@ export class NepaliDatePicker {
     const { signal } = this._whileOpen;
     document.addEventListener("pointerdown", (e) => !this.root.contains(e.target) && this.close(), { signal });
     window.addEventListener("resize", () => this.position(), { signal });
+
     window.addEventListener("scroll", (e) => !this.picker.contains(e.target) && this.position(), {
       signal,
       capture: true,
       passive: true,
     });
+
     this.picker.querySelector("td[tabindex='0'], .npd-fy .in, .npd-fy>button")?.focus({ preventScroll: true });
     this.options.onOpen?.(this);
   }
@@ -1465,19 +1588,23 @@ export class NepaliDatePicker {
     if (ahead < 0 || ahead > (range && innerWidth > WIDE ? 1 : 0)) this.view = { y: p.y, m: p.m };
 
     let html = '<div class="npd-body">';
+
     if (range) {
       this.presets = this._presets();
       const chosen = (days) => this.draft?.[0] === days[0] && this.draft?.[1] === days[1];
+
       html += `<div class="npd-rail">${this.presets
         .map((x, i) => (x ? `<button type="button" data-p="${i}" aria-pressed="${chosen(x[1])}">${t(x[0])}</button>` : "<hr>"))
         .join("")}</div>`;
     }
+
     html += `<div class="npd-months">${this._month(0)}${range ? this._month(1) : ""}</div></div>`;
     if (range) html += '<div class="npd-status" aria-live="polite"></div>';
 
     const button = (action, label, attrs = "") => `<button type="button" data-a="${action}" ${attrs}>${t(label)}</button>`;
     const gap = '<span class="gap"></span>';
     html += '<div class="npd-foot">';
+
     if (range) {
       const ready = this.draft && this.draft[1] !== null;
       html += `${button("clear", "Clear")}${gap}${button("cancel", "Cancel")}${button("apply", "Apply", `class="go" ${ready ? "" : "disabled"}`)}`;
@@ -1485,14 +1612,17 @@ export class NepaliDatePicker {
       if (this.withTime) {
         html += `<label class="npd-time">${t("Time")} <input type="time" data-time value="${(this.time || this._defaultTime()).slice(0, 5)}"></label>`;
       }
+
       if (o.tenorDays.length) {
         html += o.tenorDays.map((d) => `<button type="button" data-add="${Number(d)}">+${n(Number(d))} ${t("days")}</button>`).join("");
       } else if (o.showTodayButton) {
         html += button("today", "Today", this.isDateDisabled(this.today) ? "disabled" : "");
       }
+
       if (o.showClearButton) html += gap + button("clear", "Clear");
       if (this.withTime) html += button("done", "Done", 'class="go"');
     }
+
     pop.innerHTML = `${html}</div>`;
     if (range) this._drawStatus();
   }
@@ -1537,6 +1667,7 @@ export class NepaliDatePicker {
 
     const yearFirst = o.headerOrder === "year-month";
     let html = '<div><div class="npd-head">';
+
     if (slot === 0) {
       const steppers = [
         this._stepper(
@@ -1555,12 +1686,15 @@ export class NepaliDatePicker {
           L("Next year", "अर्को वर्ष"),
         ),
       ];
+
       html += (yearFirst ? steppers.reverse() : steppers).join("") + this._calendarSwitch();
     } else {
       const title = [names[c][m - 1], n(y)];
       html += `<b class="npd-title2">${(yearFirst ? title.reverse() : title).join(" ")}</b>`;
     }
+
     html += "</div>";
+
     if (!this._solo) {
       const a = CALENDARS[oc].parts(clamp(first));
       const b = CALENDARS[oc].parts(clamp(last));
@@ -1569,18 +1703,22 @@ export class NepaliDatePicker {
     }
 
     html += `<table class="npd-grid" role="grid" aria-label="${names[c][m - 1]} ${n(y)} ${c}"><thead><tr>`;
+
     for (let i = 0; i < 7; i++) {
       const day = (i + weekStart) % 7;
       html += `<th scope="col" abbr="${WEEKDAYS[lang][day]}" class="${this.weeklyOff.has(day) ? "off" : ""}">${WEEKDAYS_SHORT[lang][day]}</th>`;
     }
+
     html += "</tr></thead><tbody>";
 
     const chosen = this.isRange ? this.draft : this.draft === null ? null : [this.draft, this.draft];
     const cells = Math.ceil((lead + len) / 7) * 7;
+
     for (let i = 0; i < cells; i++) {
       const s = first + i - lead;
       const adjacent = s < first || s > last;
       if (i % 7 === 0) html += "<tr>";
+
       if (s > LAST || s < FIRST || (adjacent && !o.showNeighbourDays)) html += "<td></td>";
       else {
         const q = CALENDARS[oc].parts(s);
@@ -1589,6 +1727,7 @@ export class NepaliDatePicker {
         const off = holiday || (this.weeklyOff.has(weekday(s)) ? t("Weekly off") : null);
         const isEnd = !adjacent && chosen && (s === chosen[0] || s === chosen[1]);
         const inside = !adjacent && chosen && chosen[1] !== null && s > chosen[0] && s < chosen[1];
+
         const cls = [
           this._solo ? "" : "two",
           adjacent ? "adj" : "",
@@ -1598,15 +1737,19 @@ export class NepaliDatePicker {
           isEnd ? "sel" : inside ? "in" : "",
           why ? "no" : "",
         ];
+
         const label = [`${WEEKDAYS[lang][weekday(s)]} ${long(s, c)}`, this.only ? "" : long(s, oc), off, why !== off && why];
         const second = this._solo ? "" : `<small${q.d === 1 ? ' class="mon"' : ""}>${q.d === 1 ? shortMonth(oc, q.m) : n(q.d)}</small>`;
+
         html += `<td role="gridcell" data-s="${s}" class="${cls.filter(Boolean).join(" ")}"
           tabindex="${!adjacent && s === this.cursor ? 0 : -1}" aria-selected="${!!isEnd}"
           ${why ? 'aria-disabled="true"' : ""} ${s === this.today ? 'aria-current="date"' : ""}
           aria-label="${escapeHtml(label.filter(Boolean).join(", "))}"><b>${n(C.parts(s).d)}</b>${second}</td>`;
       }
+
       if (i % 7 === 6) html += "</tr>";
     }
+
     return `${html}</tbody></table></div>`;
   }
 
@@ -1626,8 +1769,10 @@ export class NepaliDatePicker {
     const C = CALENDARS[c];
     const now = C.parts(this.today);
     const at = period ? { y: this.fiscalYear } : this.view;
+
     const head = (middle, previous, next) =>
       `<div class="npd-head">${this._stepper(middle, 'data-jp="-1"', 'data-jp="1"', previous, next, "wide")}${this._calendarSwitch()}</div>`;
+
     const cell = ({ attr, chosen, current, usable, main, sub, focus }) =>
       `<button type="button" ${attr} class="${chosen ? "sel" : ""} ${current ? "now" : ""}" tabindex="${focus ? 0 : -1}"
         aria-pressed="${chosen}" ${current ? 'aria-current="date"' : ""} ${usable ? "" : 'aria-disabled="true"'}>${main}${
@@ -1638,10 +1783,12 @@ export class NepaliDatePicker {
       let html = head(this._jumpButton("y", n(J.y), L("Choose year", "वर्ष छान्नुहोस्")), L("Previous year", "अघिल्लो वर्ष"), L("Next year", "अर्को वर्ष"));
       html += `<div class="npd-jgrid m" role="group" aria-label="${L("Months of", "महिनाहरू")} ${n(J.y)}">`;
       const focus = J.focus ?? (J.y === at.y ? at.m : 1);
+
       for (let m = 1; m < 13; m++) {
         const a = clamp(C.serial(J.y, m, 1));
         const b = clamp(a + C.len(J.y, m) - 1);
         const [ma, mb] = [a, b].map((s) => CALENDARS[oc].parts(s).m);
+
         html += cell({
           attr: `data-jm="${m}"`,
           chosen: J.y === at.y && m === at.m,
@@ -1652,6 +1799,7 @@ export class NepaliDatePicker {
           focus: m === focus,
         });
       }
+
       return `<div class="npd-jbox">${html}</div></div>`;
     }
 
@@ -1662,14 +1810,17 @@ export class NepaliDatePicker {
     const thisYear = period ? fiscalYear(this.today) : now.y;
     let html = head(`<b class="npd-title2">${n(from - shift)} – ${n(to - shift)}</b>`, L("Earlier years", "अघिल्ला वर्षहरू"), L("Later years", "पछिल्ला वर्षहरू"));
     html += `<div class="npd-jgrid y" role="group" aria-label="${L("Years", "वर्षहरू")}">`;
+
     for (let y = J.page; y < J.page + 20; y++) {
       if (y < from || y > to) {
         html += "<span></span>";
         continue;
       }
+
       const a = clamp(period ? fiscalMonth(y, 0)[0] : C.serial(y, 1, 1));
       const b = clamp(period ? fiscalMonth(y, 11)[1] : C.serial(y, 12, 1) + C.len(y, 12) - 1);
       const [ya, yb] = [a, b].map((s) => CALENDARS[oc].parts(s).y);
+
       html += cell({
         attr: `data-jy="${y}"`,
         chosen: y === at.y,
@@ -1680,6 +1831,7 @@ export class NepaliDatePicker {
         focus: y === focus,
       });
     }
+
     return `<div class="npd-jbox">${html}</div><label class="npd-goto">${t("Go to year")}
       <input type="text" data-goto inputmode="numeric" maxlength="4" autocomplete="off" placeholder="${n(thisYear - shift)}"></label></div>`;
   }
@@ -1688,10 +1840,12 @@ export class NepaliDatePicker {
     const now = this.today;
     const C = CALENDARS[this.viewCalendar];
     const { y, m } = C.parts(now);
+
     const month = (year, mm) => {
       const a = C.serial(year, mm, 1);
       return [a, a + C.len(year, mm) - 1];
     };
+
     const fy = fiscalYear(now);
     const q = fiscalQuarter(now) - 1;
     const year = (f) => [fiscalMonth(f, 0)[0], fiscalMonth(f, 11)[1]];
@@ -1717,29 +1871,36 @@ export class NepaliDatePicker {
     const c = this.viewCalendar;
     const range = (cal) => `${long(d[0], cal)} – ${long(d[1], cal)}`;
     let html;
+
     if (!d) html = t("Choose a start date");
     else if (d[1] === null) {
       html = `<b>${long(d[0], c)}</b>${this._solo ? ". " : "<br>"}${t("Now choose the end date")}`;
     } else {
       html = `<b>${range(c)}</b>, ${n(d[1] - d[0] + 1)} ${t("days")}${this._solo ? "" : `<br>${range(other(c))}`}`;
     }
+
     this.picker.querySelector(".npd-status").innerHTML = html;
   }
 
   /** Fiscal months, quarters and the whole year. */
   _drawPeriod() {
     const { L, t, n, long, lang, fiscalYearName, quarterName } = this.text;
+
     if (this.jump) {
       this.picker.innerHTML = `<div class="npd-fy">${this._jumpBox()}</div>`;
       return;
     }
+
     const y = this.fiscalYear;
     const d = this.draft;
+
     const day = (s) => {
       const p = CALENDARS.AD.parts(s);
       return `${n(p.d)} ${MONTHS[lang].AD[p.m - 1]}`;
     };
+
     const span = (a, b) => `${day(a)} – ${day(b)}`;
+
     const button = (a, b, label, cls = "") => {
       const chosen = !!d && d[1] !== null && a >= d[0] && b <= d[1];
       const usable = !this.isDateDisabled(a) && !this.isDateDisabled(b);
@@ -1754,14 +1915,17 @@ export class NepaliDatePicker {
       L("Next fiscal year", "अर्को आर्थिक वर्ष"),
       "wide",
     )}${this._calendarSwitch()}</div>`;
+
     for (let q = 0; q < 4; q++) {
       html += button(...fiscalQuarterDays(y, q), quarterName(q + 1, true), "q");
+
       for (let i = q * 3; i < q * 3 + 3; i++) {
         const [a, b, m] = fiscalMonth(y, i);
         const label = this._solo && this.viewCalendar === "AD" ? span(a, b) : MONTHS[lang].BS[m - 1] + (this._solo ? "" : `<small>${span(a, b)}</small>`);
         html += button(a, b, label, this.today >= a && this.today <= b ? "now" : "");
       }
     }
+
     html += `${button(fiscalMonth(y, 0)[0], fiscalMonth(y, 11)[1], t("Whole year"), "year")}</div>`;
     const c = this.viewCalendar;
     const status = d && d[1] !== null ? `<b>${long(d[0], c)} – ${long(d[1], c)}</b>, ${n(d[1] - d[0] + 1)} ${t("days")}` : "";
@@ -1774,10 +1938,12 @@ export class NepaliDatePicker {
     if (!td) return;
     const s = Number(td.dataset.s);
     const lines = [this.reason(s), this.options.showHolidays && this.holidays.get(s)];
+
     if (this.options.showTithi) {
       const tithi = NepaliDatePicker._tithi(s, () => td.isConnected && td.matches(":hover, :focus") && this._tip(td));
       lines.push(tithi);
     }
+
     const text = [...new Set(lines.filter(Boolean))].join(", ");
     if (!text) return;
     const tip = document.createElement("div");
@@ -1799,6 +1965,7 @@ export class NepaliDatePicker {
       this._wasm = module;
       return module;
     });
+
     return this._wasmLoading;
   }
 
@@ -1810,6 +1977,7 @@ export class NepaliDatePicker {
       date.free();
       return tithi;
     }
+
     this._loadWasm().then(whenReady, (error) => console.warn("NepaliDatePicker: tithi is not available.", error));
     return null;
   }
@@ -1818,6 +1986,7 @@ export class NepaliDatePicker {
   _preview(serial) {
     if (this.kind !== "range" || !this.draft || this.draft[1] !== null) return;
     const start = this.draft[0];
+
     this.picker.querySelectorAll("td[data-s]:not(.adj)").forEach((td) => {
       const x = Number(td.dataset.s);
       const inside = serial !== undefined && x !== start && x >= Math.min(start, serial) && x <= Math.max(start, serial);
@@ -1832,16 +2001,19 @@ export class NepaliDatePicker {
   _pick(serial) {
     this.cursor = serial;
     if (this.reason(serial)) this._announceDisabled(serial, "picker");
+
     if (this.isDateDisabled(serial)) {
       this.render();
       return this._focusDay();
     }
+
     if (this.kind === "range") {
       const d = this.draft;
       this.draft = !d || d[1] !== null ? [serial, null] : [Math.min(d[0], serial), Math.max(d[0], serial)];
       this.render();
       return this._focusDay();
     }
+
     this._commit(serial);
     if (this.options.closeOnSelect && !this.withTime) this.close(true);
     else this._focusDay();
@@ -1874,6 +2046,7 @@ export class NepaliDatePicker {
       this.fiscalYear = y;
       return this._setJump(null, "[data-j=y]");
     }
+
     this._setJump({ kind: "m", y });
   }
 
@@ -1883,6 +2056,7 @@ export class NepaliDatePicker {
     const first = C.serial(y, m, 1);
     const len = C.len(y, m);
     let s = clamp(first + Math.min(C.parts(this.cursor).d, len) - 1);
+
     if (this.isDateDisabled(s)) {
       for (let i = 0; i < len; i++) {
         if (!this.isDateDisabled(clamp(first + i))) {
@@ -1891,6 +2065,7 @@ export class NepaliDatePicker {
         }
       }
     }
+
     this.cursor = s;
     this.view = { y, m };
     this._setJump(null);
@@ -1916,29 +2091,36 @@ export class NepaliDatePicker {
     const b = e.target.closest("button");
     if (!b || b.disabled) return;
     const d = b.dataset;
+
     if (d.j) {
       const y = this.kind === "period" ? this.fiscalYear : (this.jump?.y ?? this.view.y);
       return this._setJump(d.j === "m" ? { kind: "m", y } : { kind: "y", page: Math.floor(y / 20) * 20, focus: y });
     }
+
     if (b.getAttribute("aria-disabled") === "true") return;
+
     if (d.cal) {
       this.switchMode(d.cal);
       return this.picker.querySelector(`[data-cal="${d.cal}"]`).focus();
     }
+
     if (d.jm) return this._toMonth(Number(d.jm));
     if (d.jy) return this._toYear(Number(d.jy));
     if (d.jp) return this._turnPage(Number(d.jp));
     if (d.nav) return this._navigate(Number(d.nav));
+
     if (d.fy) {
       const { min, max } = this._yearLimits();
       this.fiscalYear = Math.max(min, Math.min(max, this.fiscalYear + Number(d.fy)));
       this.render();
       return this.picker.querySelector(`[data-fy="${d.fy}"]`).focus();
     }
+
     if (d.r) {
       this._commit(d.r.split(",").map(Number));
       return this.close(true);
     }
+
     if (d.p) {
       this.jump = null;
       this.draft = this.presets[d.p][1];
@@ -1947,19 +2129,23 @@ export class NepaliDatePicker {
       this.render();
       return this.picker.querySelector(`[data-p="${d.p}"]`).focus();
     }
+
     if (d.add) {
       const s = clamp((this._base() ?? this.today) + Number(d.add));
       return this._pick(s);
     }
+
     if (d.a === "today") this.selectToday();
     else if (d.a === "clear") this.clear();
     else if (d.a === "cancel" || d.a === "done") this.close(true);
     else if (d.a === "apply") {
       const refused = this.draft.find((s) => this.isDateDisabled(s));
+
       if (refused !== undefined) {
         this.picker.querySelector(".npd-status").innerHTML = `<em>${this.text.long(refused, this.viewCalendar)}: ${escapeHtml(this.reason(refused))}</em>`;
         return;
       }
+
       this._commit(this.draft);
       this.close(true);
     }
@@ -1968,10 +2154,12 @@ export class NepaliDatePicker {
   _turnPage(step) {
     const J = this.jump;
     const { min, max } = this._yearLimits();
+
     if (J.kind === "m") {
       if (J.y + step >= min && J.y + step <= max) this._setJump({ kind: "m", y: J.y + step }, `[data-jp="${step}"]`);
       return;
     }
+
     const page = J.page + step * 20;
     if (page <= max && page + 19 >= min) this._setJump({ kind: "y", page }, `[data-jp="${step}"]`);
   }
@@ -1996,12 +2184,14 @@ export class NepaliDatePicker {
       if (this.jump) return this._setJump(null, `[data-j="${this.jump.kind}"]`);
       return this.close(true);
     }
+
     // Enter in the year or time box must not submit the form around the field.
     if (e.key === "Enter" && e.target.matches("input")) {
       e.preventDefault();
       if (e.target.matches("[data-time]")) this.close(true);
       return;
     }
+
     const cell = e.target.closest(".npd-jgrid button");
     if (cell) return this._jumpKey(e, cell);
     if (!e.target.closest("td[data-s]")) return;
@@ -2010,6 +2200,7 @@ export class NepaliDatePicker {
       e.preventDefault();
       return this._pick(this.cursor);
     }
+
     const s = this.cursor;
     const inWeek = (weekday(s) - (Number(this.options.weekStart) || 0) + 7) % 7;
     const steps = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7, Home: -inWeek, End: 6 - inWeek };
@@ -2032,10 +2223,12 @@ export class NepaliDatePicker {
     if (step === undefined && page === undefined) return;
     e.preventDefault();
     const { min, max } = this._yearLimits();
+
     if (years) {
       const y = Math.max(min, Math.min(max, Number(cell.dataset.jy) + (step ?? page * 20)));
       return this._setJump({ kind: "y", page: Math.floor(y / 20) * 20, focus: y });
     }
+
     const k = J.y * 12 + Number(cell.dataset.jm) - 1 + (step ?? page * 12);
     const month = Math.max(min * 12, Math.min(max * 12 + 11, k));
     this._setJump({ kind: "m", y: Math.floor(month / 12), focus: (month % 12) + 1 });
@@ -2077,6 +2270,7 @@ export class NepaliDatePicker {
     this._abort.abort();
     this._attributes.disconnect();
     this.input.setCustomValidity("");
+
     for (const source of this.sources) {
       delete source.value;
       source.classList.remove("npd-source");
@@ -2085,11 +2279,13 @@ export class NepaliDatePicker {
       source.removeAttribute("data-npd-id");
       if (source._npdTabindex === null) source.removeAttribute("tabindex");
       else source.setAttribute("tabindex", source._npdTabindex);
+
       if (source.dataset.npdateType) {
         source.type = source.dataset.npdateType;
         delete source.dataset.npdateType;
       }
     }
+
     this.root._npd = null;
     if (this.root.parentNode) this.root.replaceWith(...this.sources);
     NepaliDatePicker.instances.delete(this.input);
@@ -2107,24 +2303,30 @@ export class NepaliDatePicker {
 
     new MutationObserver((mutations) => {
       let removed = false;
+
       for (const { addedNodes, removedNodes } of mutations) {
         removed ||= removedNodes.length > 0;
+
         for (const node of addedNodes) {
           if (node.nodeType !== Node.ELEMENT_NODE || !node.isConnected) continue;
+
           for (const rule of this._rules) {
             const inputs = node.matches(rule.selector) ? [node] : node.querySelectorAll(rule.selector);
             inputs.forEach((input) => this._released.has(input) || this._initSingle(input, rule.options));
           }
         }
       }
+
       if (removed) for (const [input, picker] of this.instances) if (!input.isConnected) picker._remove();
     }).observe(document.body || document.documentElement, { childList: true, subtree: true });
 
     const syncAll = () => this.instances.forEach((picker) => picker.syncTheme());
+
     new MutationObserver(syncAll).observe(document.documentElement, {
       attributes: true,
       attributeFilter: ["data-theme", "data-bs-theme"],
     });
+
     this._night()?.addEventListener("change", syncAll);
   }
 
@@ -2142,17 +2344,21 @@ export class NepaliDatePicker {
   static async useCalendar(source) {
     const turn = (this._calendarTurn = (this._calendarTurn || 0) + 1);
     let data = source ?? {};
+
     if (typeof data === "string") {
       const response = await fetch(data, { headers: { Accept: "application/json" } });
       if (!response.ok) throw new Error(`Calendar data: ${data} answered ${response.status}`);
       data = await response.json();
     }
+
     const wasm = await this._loadWasm().catch((error) => {
       // Blocked by the page's security policy, for example: the picker checks simple data itself.
       console.warn("NepaliDatePicker: the WASM library is not available.", error);
     });
+
     if (turn !== this._calendarTurn) return this.calendarYears; // a later call was made meanwhile
     let { years, confirmed } = this._calendarParts(data);
+
     if (wasm?.setCalendar) {
       try {
         years = JSON.parse(wasm.setCalendar(JSON.stringify(data)));
@@ -2162,6 +2368,7 @@ export class NepaliDatePicker {
     } else if (Array.isArray(years)) {
       years = Object.fromEntries(years.map((row) => [row.year, row.months]));
     }
+
     this._setYears(years, confirmed);
     return this.calendarYears;
   }
@@ -2183,10 +2390,12 @@ export class NepaliDatePicker {
     if (!Number.isInteger(confirmed) || confirmed < FIRST_BS_YEAR || confirmed > LAST_BS_YEAR) {
       throw new Error(`Calendar data: confirmed must be a year from ${FIRST_BS_YEAR} to ${LAST_BS_YEAR}`);
     }
+
     if (JSON.stringify(years) === JSON.stringify(this.calendarYears) && confirmed === this.confirmedYear) return;
     useYears(years);
     this.confirmedYear = confirmed;
     this.calendarYears = years;
+
     // Limits, holidays and values were read with the old calendar.
     for (const picker of this.instances.values()) {
       picker.close();
@@ -2201,10 +2410,12 @@ export class NepaliDatePicker {
     if (this._calendarOption === key) return;
     this._calendarOption = key;
     const failed = (error) => console.error("NepaliDatePicker: the built-in calendar stays in use.", error);
+
     if (typeof data === "string" || Array.isArray(data) || data.years) {
       this.useCalendar(data).catch(failed);
       return;
     }
+
     try {
       const { years, confirmed } = this._calendarParts(data);
       this._setYears(years, confirmed);
@@ -2228,14 +2439,17 @@ export class NepaliDatePicker {
     // Django's blank formset row is a template; its copies get a picker when they are added.
     if (this.instances.has(input) || input.name.includes("__prefix__")) return undefined;
     let options = { ...defaults };
+
     try {
       options = { ...options, ...JSON.parse(input.getAttribute("data-npdate-config") || "{}") };
     } catch (error) {
       console.error("NepaliDatePicker: data-npdate-config is not valid JSON.", input, error);
     }
+
     if (options.endInput === undefined && options.kind && options.kind !== "date") {
       options.endInput = input.closest("[data-npdate-range]")?.querySelector("[data-npdate-end]");
     }
+
     const picker = new NepaliDatePicker(input, options);
     input.dispatchEvent(new CustomEvent("npd:ready", { detail: { picker }, bubbles: true }));
     return picker;

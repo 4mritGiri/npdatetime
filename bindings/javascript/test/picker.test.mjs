@@ -7,6 +7,7 @@ import * as picker from "../picker.js";
 const { CALENDARS, FIRST, LAST, contrast, createText, exact, iso, nearSerial, palette, toSerial, useYears } = picker;
 const today = toSerial("AD:2026-12-31", "AD");
 const text = (options = {}) => createText({ today, language: "en", ...options });
+
 const read = (raw, calendar, options, settings) => {
   const r = text(settings).parse(raw, calendar, options);
   return r.err ? "error" : iso(r.s, "AD");
@@ -19,7 +20,9 @@ test("BS month lengths are those of data/calendar_bs.csv", () => {
     .slice(1)
     .map((line) => line.split(",").map(Number))
     .filter(([year]) => year >= 1975 && year <= 2100);
+
   assert.equal(rows.length, 126);
+
   for (const [year, ...months] of rows) {
     assert.deepEqual(
       Array.from({ length: 12 }, (_, i) => CALENDARS.BS.len(year, i + 1)),
@@ -43,6 +46,7 @@ test("every supported day converts to one BS date and one AD date and back", () 
   assert.equal(iso(today, "BS"), "2083-09-16");
   assert.equal(iso(FIRST, "BS"), "1975-01-01");
   assert.equal(iso(LAST, "BS"), "2100-12-30");
+
   for (let s = FIRST; s <= LAST; s++) {
     for (const c of ["BS", "AD"]) {
       const { y, m, d } = CALENDARS[c].parts(s);
@@ -53,9 +57,11 @@ test("every supported day converts to one BS date and one AD date and back", () 
 
 test("dates that do not exist are refused, never rolled forward", () => {
   assert.equal(exact(2083, 8, 30, "BS"), null);
+
   for (const raw of ["2083-08-30", "2083-13-01", "32 jan 2027", "31/02/2027 ad", "2083-09-00"]) {
     assert.equal(read(raw, "BS"), "error", raw);
   }
+
   const r = text().parse("2083-08-30", "BS");
   assert.equal(iso(r.alt.s, "BS"), "2083-08-29");
 });
@@ -88,9 +94,11 @@ test("typed dates are read in any common form", () => {
     "2027-01-01T10:30:00",
     "2027-01-01",
   ];
+
   for (const raw of forms) assert.equal(read(raw, "BS"), "2027-01-01", raw);
   assert.equal(read("2083-09-17", "AD"), "2027-01-01");
   assert.equal(read("+3m", "BS"), "2027-03-30");
+
   for (const raw of ["hello", "1 foo 2027", "01/02/27", "1 jan 2083 bs", "<b>1 jan 2027", "constructor"]) {
     assert.equal(read(raw, "BS"), "error", raw);
   }
@@ -105,6 +113,7 @@ test("whatever is shown can be typed back", () => {
   for (const language of ["en", "np"]) {
     for (const format of ["long", "%Y-%m-%d", "%Y/%m/%d", "%d-%m-%Y", "%m/%d/%Y", "%d %B %Y"]) {
       const { show, parse } = text({ language, format });
+
       for (const c of ["BS", "AD"]) {
         for (let s = today - 400; s < today + 400; s++) assert.equal(parse(show(s, c), c).s, s, show(s, c));
       }
@@ -140,16 +149,20 @@ const swapped = (months, a, b) => months.map((d, i) => (i === a ? months[b] : i 
 test("corrected years are used, and data that cannot be right is refused", () => {
   const usual = monthsOf(2083);
   const corrected = swapped(usual, 8, 9); // Poush 29 days, Magh 30
+
   try {
     useYears({ 2083: corrected });
     assert.equal(iso(toSerial("BS:2083-10-01", "BS"), "AD"), "2027-01-14");
     assert.equal(iso(toSerial("BS:2084-01-01", "BS"), "AD"), "2027-04-14");
     assert.equal(toSerial("BS:2083-09-30", "BS"), null);
+
     for (let s = FIRST; s <= LAST; s++) {
       const { y, m, d } = CALENDARS.BS.parts(s);
       assert.equal(CALENDARS.BS.serial(y, m, d), s);
     }
+
     const longer = usual.map((d, i) => (i === 7 ? d + 1 : d));
+
     for (const bad of [
       { 2083: usual.slice(1) },
       { 2083: [33, ...usual.slice(1)] },
@@ -163,18 +176,22 @@ test("corrected years are used, and data that cannot be right is refused", () =>
   } finally {
     useYears({});
   }
+
   assert.deepEqual(monthsOf(2083), usual);
 });
 
 const { NepaliDatePicker } = picker;
+
 test("the last final year comes from the calendar data, in every form", () => {
   const usual = NepaliDatePicker.confirmedYear;
   const corrected = swapped(monthsOf(2083), 8, 9);
+
   const use = (data) => {
     const { years, confirmed } = NepaliDatePicker._calendarParts(data);
     NepaliDatePicker._setYears(years, confirmed);
     return [NepaliDatePicker.confirmedYear, monthsOf(2083)[8]];
   };
+
   try {
     assert.deepEqual(use({ confirmed: 2084 }), [2084, 30]);
     assert.deepEqual(use({ 2083: corrected, confirmed: 2085 }), [2085, 29]);
@@ -185,10 +202,12 @@ test("the last final year comes from the calendar data, in every form", () => {
   } finally {
     use({});
   }
+
   assert.deepEqual([NepaliDatePicker.confirmedYear, monthsOf(2083)[8]], [usual, 30]);
 });
 
 const wasmFile = new URL("../pkg/npdatetime_wasm_bg.wasm", import.meta.url);
+
 test("the Rust library and the picker agree about the last final year", { skip: !existsSync(wasmFile) }, async () => {
   const wasm = await import("../pkg/npdatetime_wasm.js");
   wasm.initSync({ module: readFileSync(wasmFile) });
@@ -196,12 +215,14 @@ test("the Rust library and the picker agree about the last final year", { skip: 
   assert.equal(last, NepaliDatePicker.confirmedYear);
   assert.equal(new wasm.NepaliDate(last, 12, 30).isConfirmed, true);
   assert.equal(new wasm.NepaliDate(last + 1, 1, 1).isConfirmed, false);
+
   try {
     assert.equal(wasm.setCalendar(JSON.stringify({ confirmed: last + 1 })), "{}");
     assert.equal(new wasm.NepaliDate(last + 1, 1, 1).isConfirmed, true);
   } finally {
     wasm.resetCalendar();
   }
+
   assert.equal(wasm.confirmedYear(), last);
 });
 
@@ -211,12 +232,15 @@ test("the Rust library and the picker agree about corrected years", { skip: !exi
   const corrected = swapped(monthsOf(2083), 8, 9);
   const years = JSON.parse(wasm.setCalendar(JSON.stringify({ years: [{ year: 2083, months: corrected }] })));
   assert.deepEqual(years, { 2083: corrected });
+
   try {
     useYears(years);
+
     for (let s = toSerial("BS:2080-01-01", "BS"); s <= toSerial("BS:2086-12-30", "BS"); s++) {
       const [y, m, d] = iso(s, "AD").split("-").map(Number);
       assert.equal(wasm.NepaliDate.fromGregorian(y, m, d).toString(), iso(s, "BS"));
     }
+
     assert.throws(() => wasm.setCalendar('{"2083": [31]}'));
   } finally {
     useYears({});
@@ -228,6 +252,7 @@ test("every day is read back from its ISO date, also in the first and last AD ye
   for (let day = FIRST; day <= LAST; day++) {
     for (const c of ["BS", "AD"]) assert.equal(toSerial(iso(day, c), c), day, iso(day, c));
   }
+
   assert.equal(toSerial("AD:2044-04-13", "AD"), null);
 });
 
@@ -243,10 +268,12 @@ test("the library gives the panchang with moments for Date", async () => {
   const { BsDate, NepaliDate, panchang } = await library();
   const day = new NepaliDate(2083, 9, 18).panchang();
   assert.deepEqual(day, panchang(2027, 1, 2));
+
   assert.deepEqual(
     day.tithi.map((x) => x.name),
     ["Krishna Dashami", "Krishna Ekadashi"],
   );
+
   assert.equal(new Date(day.sunrise).toISOString().slice(0, 16), "2027-01-02T01:09");
   assert.equal(day.lunarMonth.nameNp, "पौष");
   assert.equal(day.sankranti, null);
@@ -256,6 +283,7 @@ test("the library gives the panchang with moments for Date", async () => {
 
 test("the tithi of a day is the first of its panchang", async () => {
   const { NepaliDate } = await library();
+
   for (let day = FIRST; day <= LAST; day += 5) {
     const { y, m, d } = CALENDARS.BS.parts(day);
     const date = new NepaliDate(y, m, d);
@@ -272,12 +300,15 @@ test("the library gives the festivals of any year, and the months of the astrono
   const { BsDate, festivals } = await library();
   const tika = festivals(2083).find((x) => x.name === "Tihar (Bhai Tika)");
   assert.deepEqual(tika, { name: "Tihar (Bhai Tika)", nameNp: "तिहार (भाई टीका)", holiday: true, bs: [2083, 7, 25], ad: [2026, 11, 11] });
+
   for (const year of [1, 1974, 2083, 2101, 9999]) {
     const starts = BsDate.monthStarts(year);
     assert.equal(starts.length, 13);
+
     for (const { bs, ad } of festivals(year, true)) {
       assert.equal(starts[bs[1] - 1] + bs[2] - 1, new Date(0).setUTCFullYear(ad[0], ad[1] - 1, ad[2]) / 86400000);
     }
   }
+
   assert.throws(() => festivals(10000));
 });

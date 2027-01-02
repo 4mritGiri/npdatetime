@@ -1,4 +1,5 @@
 /** The moon of the patro: its face, where it is now, its way over the sky, and how the light moves through a lunar month. */
+
 import { el } from "./calendar.js";
 import { clock, dayOf, moon, moonPhase } from "./panchang.js";
 
@@ -11,6 +12,7 @@ const LEAN = 0.7; // the largest lean in the file
 const FILE_RADIUS = 254 / 256;
 let photo = null;
 let early = []; // faces from before the photo was there
+
 /** Done when faces are drawn with the photo. Without it they are only light and shadow. */
 export const ready = (async () => {
   const image = new Image();
@@ -23,10 +25,12 @@ export const ready = (async () => {
 })().catch(() => {});
 
 const grounds = new Map();
+
 /** For a face of `size` pixels: of each pixel how much is on the disc, its colour, and the direction its ground looks at. */
 function ground(size) {
   if (grounds.has(size)) return grounds.get(size);
   let maps = null;
+
   if (photo) {
     const context = Object.assign(document.createElement("canvas"), { width: size * 4, height: size }).getContext("2d", { willReadFrequently: true });
     context.imageSmoothingQuality = "high";
@@ -35,7 +39,9 @@ function ground(size) {
     // The corner is grey. Some browsers give other colours than are there, against tracking.
     if (Math.abs(maps[0] - 128) > 6 || Math.abs(maps[1] - 128) > 6) maps = null;
   }
+
   const n = size * size;
+
   const made = {
     cover: new Float32Array(n),
     colour: new Float32Array(n * 3),
@@ -44,7 +50,9 @@ function ground(size) {
     x: new Float32Array(n),
     y: new Float32Array(n),
   };
+
   const radius = (size / 2) * FILE_RADIUS;
+
   for (let i = 0; i < n; i++) {
     const column = i % size;
     const row = (i - column) / size;
@@ -61,15 +69,19 @@ function ground(size) {
     const long = Math.hypot(...look) || 1;
     const rgb = maps ? [at(0, 0), at(0, 1), at(0, 2)] : [176, 172, 166];
     const grey = (rgb[0] + rgb[1] + rgb[2]) / 3;
+
     for (let k = 0; k < 3; k++) {
       made.looks[i * 3 + k] = look[k] / long;
       made.colour[i * 3 + k] = ((grey + rgb[k]) / 2 / 255) ** 2.2 * 1.45; // as light, and half as colourful
     }
+
     [made.x[i], made.y[i], made.depth[i]] = [x, y, z];
   }
+
   grounds.set(size, made);
   return made;
 }
+
 // From an amount of light to a value of the screen.
 const SCREEN = Uint8ClampedArray.from({ length: 4097 }, (_, i) => 255 * (i / 4096) ** (1 / 2.2));
 
@@ -87,21 +99,25 @@ function light(canvas, elongation, { edge = turn(elongation) < 180 ? 270 : 90, n
   const earth = 0.006 + 0.012 * (1 + Math.cos(elongation * rad)); // light from the Earth, most at new moon
   const context = canvas.getContext("2d");
   const image = context.createImageData(size, size);
+
   for (let i = 0; i < cover.length; i++) {
     if (!cover[i]) continue;
     const k = i * 3;
     const high = x[i] * sun[0] + y[i] * sun[1] + depth[i] * sun[2]; // how high the sun is there
     const hits = looks[k] * sun[0] + looks[k + 1] * sun[1] + looks[k + 2] * sun[2];
     let lit = 0;
+
     if (hits > 0 && high > -0.06) {
       // The dust of the moon sends light back to where it comes from, so a full moon is as bright at its edge (Lommel-Seeliger).
       lit = (2 * hits) / (hits + depth[i] + 0.02);
       if (lit > 1) lit = 1 + (lit - 1) * 0.25;
       if (high < 0.1) lit *= (high + 0.06) / 0.16; // the shadows of the hills
     }
+
     for (let c = 0; c < 3; c++) image.data[i * 4 + c] = SCREEN[Math.min(4096, (colour[k + c] * (lit + earth * (1 + c * 0.25)) * 4096) | 0)];
     image.data[i * 4 + 3] = cover[i] * 255;
   }
+
   context.putImageData(image, 0, 0);
   canvas.style.transform = north ? `rotate(${-north}deg)` : "";
 }
@@ -130,6 +146,7 @@ const when = (moment, beside) => `${clock(moment)}${beside !== undefined && dayO
 export function drawMoon(box, moment, phase, live) {
   const now = moon(moment);
   const height = `${Math.abs(now.altitude).toFixed(1)}° ${now.altitude < 0 ? "below" : "above"} the horizon`;
+
   const rows = {
     Time: live ? SECONDS.format(moment) : when(moment),
     Direction: `${now.azimuth.toFixed(1)}° ${WINDS[Math.round(now.azimuth / 45) % 8]}`,
@@ -139,9 +156,12 @@ export function drawMoon(box, moment, phase, live) {
     "Next full moon": when(now.nextFull),
     [now.up ? "Moonset" : "Next moonrise"]: when(now.up ? now.set : now.rise, moment),
   };
+
   const key = Object.keys(rows).join();
+
   if (box.dataset.rows !== key) {
     box.dataset.rows = key;
+
     box.replaceChildren(
       el("div", { className: "np-luna-face" }, el("div"), el("b"), el("span", {})),
       el(
@@ -154,19 +174,24 @@ export function drawMoon(box, moment, phase, live) {
       ),
     );
   }
+
   const [picture, percent, name] = box.firstChild.children;
   const look = [now.elongation, now.litEdge, now.north].map(Math.round).join();
+
   if (picture.dataset.look !== look) {
     picture.dataset.look = look;
     const moon = face(200, now.elongation, { edge: now.litEdge, north: now.north }, picture.firstChild);
     if (!moon.parentNode) picture.append(moon);
   }
+
   const put = (node, text) => node.textContent !== text && (node.textContent = text);
   put(percent, `${now.lit.toFixed(1)}% lit`);
+
   if (name.dataset.phase !== phase.name) {
     name.dataset.phase = phase.name;
     name.replaceChildren(`${phase.name} `, el("span", { lang: "ne" }, phase.nameNp));
   }
+
   box.querySelectorAll("dd > span").forEach((node, i) => put(node, Object.values(rows)[i]));
   box.querySelector(".np-arrow").style.transform = `rotate(${now.azimuth}deg)`;
 }
@@ -182,6 +207,7 @@ const PRESETS = [
   ["Last quarter", 270],
   ["Waning crescent", 315],
 ];
+
 const [CX, CY, R] = [196, 150, 96];
 
 /** The model in `box`. Returns a function that puts it on a day, by its elongation and phase, unless someone is using it. */
@@ -192,13 +218,17 @@ export function moonMonth(box) {
   let follows = true;
   let frame = 0;
   const on = (a, r = R) => [CX - r * Math.cos((a * Math.PI) / 180), CY + r * Math.sin((a * Math.PI) / 180)];
+
   const marks = PRESETS.map(([, a]) => on(a))
     .map(([x, y]) => `<circle class="mark" cx="${x}" cy="${y}" r="3"/>`)
     .join("");
+
   const rays = [-34, 0, 34].map((y) => `<path class="ray" d="M46 ${CY + y}H84M78 ${CY + y - 4}l7 4l-7 4"/>`).join("");
   const options = (rows) => rows.map(([value, text]) => `<option value="${value}">${text}</option>`).join("");
+
   const sky = (id, title, facing, left, right) =>
     `<div class="np-sky-view" data-sky="${id}"><b>${title}</b><small>${facing}</small><div><span>${left}</span><div></div><span>${right}</span></div><small class="np-side"></small></div>`;
+
   box.innerHTML = `<div class="np-orbit-top">
       <svg class="np-orbit" viewBox="0 0 320 300" role="img" aria-label="The moon on its way around the Earth, seen from above the North Pole, with the sun on the left">
         <defs><linearGradient id="np-sunlight"><stop offset="0" stop-color="#ffc83d" stop-opacity=".5"/><stop offset="1" stop-color="#ffc83d" stop-opacity="0"/></linearGradient></defs>
@@ -221,6 +251,7 @@ export function moonMonth(box) {
         ["south", "The south"],
       ])}</select></label>
     </div>`;
+
   const q = (selector) => box.querySelector(selector);
   const [phase, tithi, lit, degrees] = box.querySelectorAll(".np-orbit-says dd");
   const slider = q("input");
@@ -237,11 +268,13 @@ export function moonMonth(box) {
     q(".line").setAttribute("d", `M${CX} ${CY}L${x} ${y}`);
     const names = { ...moonPhase(angle), ...(follows && phaseOfDay) }; // the day has the phase that falls on it
     const grows = angle < 180;
+
     for (const view of box.querySelectorAll("[data-sky]")) {
       const south = view.dataset.sky === "south";
       const place = view.querySelector(":scope > div > div");
       const moon = face(150, angle, south ? { edge: grows ? 90 : 270, north: 180 } : {}, place.firstChild);
       if (!moon.parentNode) place.append(moon);
+
       view.querySelector(".np-side").textContent =
         names.name === "New moon"
           ? "Dark"
@@ -249,6 +282,7 @@ export function moonMonth(box) {
             ? "All lit"
             : `Lit on the ${grows === south ? "left" : "right"}, it ${grows ? "grows" : "shrinks"}`;
     }
+
     phase.replaceChildren(`${names.name} `, el("span", { lang: "ne" }, names.nameNp));
     tithi.replaceChildren(`${names.tithi} `, el("span", { lang: "ne" }, names.tithiNp));
     lit.textContent = `${(50 - 50 * Math.cos((angle * Math.PI) / 180)).toFixed(1)}%`;
@@ -258,43 +292,53 @@ export function moonMonth(box) {
     slider.setAttribute("aria-valuetext", `Day ${days}, ${names.name}`);
     q("output").textContent = `${days} days`;
   }
+
   function stop() {
     cancelAnimationFrame(frame);
     frame = 0;
     play.textContent = "Play";
   }
+
   function set(next, preset = "own") {
     angle = turn(next);
     presets.value = preset;
     follows = preset === "day";
     draw();
   }
+
   play.addEventListener("click", () => {
     if (frame) return stop();
     play.textContent = "Pause";
     let last = performance.now();
+
     const step = (now) => {
       set(angle + ((now - last) / 1000) * 20); // a month in 18 seconds
       last = now;
       frame = requestAnimationFrame(step);
     };
+
     frame = requestAnimationFrame(step);
   });
+
   slider.addEventListener("input", () => (stop(), set((Number(slider.value) / MONTH) * 360)));
+
   presets.addEventListener("change", () => {
     stop();
     if (presets.value === "own") follows = false;
     else set(presets.value === "day" ? ofDay : Number(presets.value), presets.value);
   });
+
   skies.addEventListener("change", () => (box.dataset.skies = skies.value));
 
   // the moon is moved by hand along its path
   const svg = q(".np-orbit");
+
   const toward = (e) => {
     const box = svg.getBoundingClientRect();
     const scale = 320 / box.width;
     set((Math.atan2((e.clientY - box.top) * scale - CY, CX - (e.clientX - box.left) * scale) * 180) / Math.PI);
   };
+
   for (const part of [q(".grab"), q(".moon")]) {
     part.addEventListener("pointerdown", (e) => {
       stop();
@@ -303,9 +347,11 @@ export function moonMonth(box) {
       e.preventDefault();
     });
   }
+
   svg.addEventListener("pointermove", (e) => svg.hasPointerCapture(e.pointerId) && toward(e));
 
   stop();
+
   return (elongation, { name, nameNp }) => {
     ofDay = elongation;
     phaseOfDay = { name, nameNp };
