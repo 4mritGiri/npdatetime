@@ -23,25 +23,31 @@ const PAGE = `<!doctype html><html lang="en" data-design="lokta"><meta charset="
 <link rel="stylesheet" href="/assets/themes.css"><link rel="stylesheet" href="/assets/site.css">
 <style>
   html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; }
-  body { display: grid; grid-template-columns: 640px minmax(0, 1fr); gap: 44px; padding: 0 44px 0 36px; box-sizing: border-box; align-items: center;
+  body { display: grid; grid-template-columns: 590px minmax(0, 1fr); gap: 36px; padding: 0 32px 0 30px; box-sizing: border-box; align-items: center;
     font-size: 27px; line-height: 1.35; color: #1c2327; background: linear-gradient(#efe5cfb0, #efe5cfb0), url(/assets/lokta.webp); font-family: "Alegreya Sans", Mukta, sans-serif; }
   #month { max-width: none; margin: 0; } .np-turn, .np-curl { visibility: hidden; }
   button { padding: 0; border: 0; background: none; } #month .today { background: #ffe79070; }
   #month table { height: 440px; } #month.six td b { font-size: 5.4cqi; } #month.six .np-ring { width: 10.1cqi; height: 7.5cqi; top: 36%; }
   #month .np-month-head strong { font-size: 11cqi; }
-  p { margin: 0; } .day { font: 800 104px/1.1 Eczar, Mukta; color: #a3231d; white-space: nowrap; }
-  .year { font: 700 42px/1.3 Eczar, Mukta; } .ad { margin-top: 14px; font-size: 38px; font-weight: 700; }
-  .more { color: #4c4a42; } .feast { margin-top: 14px; font: 700 32px/1.3 Mukta; color: #24437c; } .feast.holiday { color: #b8141f; }
-  .site { margin-top: 30px; padding-top: 14px; border-top: 2px solid #0003; font-size: 24px; color: #4c4a42; }
+  p, dl, dd { margin: 0; } .top { display: grid; grid-template-columns: minmax(0, 1fr) 112px; gap: 14px; align-items: center; } .top canvas { width: 112px; height: 112px; }
+  .day { font: 800 92px/1.1 Eczar, Mukta; color: #a3231d; white-space: nowrap; } .year { font: 700 34px/1.25 Eczar, Mukta; white-space: nowrap; }
+  .feast { font: 700 29px/1.3 Mukta; color: #24437c; white-space: nowrap; } .feast.holiday { color: #b8141f; }
+  dl { margin-top: 10px; } dl div { display: grid; grid-template-columns: 130px minmax(0, 1fr); border-top: 2px solid #0002; padding: 5px 0; }
+  dt { color: #4c4a42; } dd { font-weight: 700; white-space: nowrap; } small { font-size: .84em; font-weight: 500; color: #4c4a42; }
+  .site { padding-top: 8px; border-top: 2px solid #0003; font-size: 22px; color: #4c4a42; }
 </style>
 <body><div class="np-month" id="month"></div><div id="about"></div>
 <script type="module">
   import { CALENDARS } from "/picker.js";
   import { SHORT, WEEKDAYS, drawMonth, el, longAD, longBS, nepali, weekday } from "/assets/calendar.js";
   import { clock, dayOf, events, panchang } from "/assets/panchang.js";
+  import { face, ready } from "/assets/moon.js";
   const BS = CALENDARS.BS;
   const two = (x) => String(x).padStart(2, "0");
   const fit = (node, size) => { for (node.style.fontSize = size + "px"; node.scrollWidth > node.clientWidth; ) node.style.fontSize = --size + "px"; };
+
+  /** When a part of the panchang ends: "4:24 PM", and with the date when that is on another day. */
+  const end = (x, at) => clock(x.end) + (dayOf(x.end) === at ? "" : ", " + longAD(dayOf(x.end)).replace(/,.*/, ""));
 
   /** Every day that gets a page, with the texts of its link. */
   window.days = (today) => {
@@ -50,13 +56,12 @@ const PAGE = `<!doctype html><html lang="en" data-design="lokta"><meta charset="
       const { y, m, d } = BS.parts(at);
       const sky = panchang(at);
       const [now] = sky.tithi;
-      const until = dayOf(now.end) === at ? ", until " + clock(now.end) : "";
       out.push({
         at,
         id: y + "-" + two(m) + "-" + two(d),
         title: longBS(at, BS, 1) + " " + SHORT[weekday(at)] + "बार - " + longAD(at),
-        text: [...events(at, BS).map((x) => x.nameNp + " - " + x.name), longBS(at) + ", " + WEEKDAYS[weekday(at)], now.name + until,
-          "Sunrise " + clock(sky.sunrise) + ", sunset " + clock(sky.sunset)].join(". ") + ".",
+        text: [...events(at, BS).map((x) => x.nameNp + " - " + x.name), longBS(at) + ", " + WEEKDAYS[weekday(at)], now.name + " until " + end(now, at),
+          sky.moonPhase.name + ", " + sky.moonLit + "% lit", "Sunrise " + clock(sky.sunrise) + ", sunset " + clock(sky.sunset), sky.nakshatra[0].name + " nakshatra"].join(". ") + ".",
       });
     }
     return out;
@@ -69,18 +74,31 @@ const PAGE = `<!doctype html><html lang="en" data-design="lokta"><meta charset="
     box.dataset.day = at; // the ring is not drawn stroke by stroke
     drawMonth(box, at, at, () => {}, (day) => events(day, BS).filter((x) => x.holiday).map((x) => ({ ...x, nameNp: "" })));
     box.classList.toggle("six", box.querySelectorAll("tbody tr").length > 5);
+    const sky = panchang(at); // what is there at sunrise, as in a printed patro: the picture does not change during the day
     const big = el("p", { className: "day" }, longBS(at, BS, 1).replace(/,.*/, ""));
-    document.getElementById("about").replaceChildren(
-      big,
-      el("p", { className: "year" }, nepali.n(y) + ", " + SHORT[weekday(at)] + "बार"),
-      el("p", { className: "ad" }, longAD(at)),
-      el("p", { className: "more" }, WEEKDAYS[weekday(at)] + ", " + panchang(at).tithi[0].name),
-      ...events(at, BS).slice(0, 2).map((x) => el("p", { className: "feast" + (x.holiday ? " holiday" : "") }, x.nameNp)),
-      el("p", { className: "site" }, "npdatetime · Nepali patro"),
+    const row = (name, value, more) => el("div", {}, el("dt", {}, name), el("dd", {}, value, " ", el("small", {}, more)));
+    const part = (name, [x]) => row(name, x.name, "until " + end(x, at));
+    const feasts = events(at, BS).slice(0, 2).map((x) => el("p", { className: "feast" + (x.holiday ? " holiday" : "") }, x.nameNp));
+    const year = el("p", { className: "year" }, nepali.n(y) + ", " + SHORT[weekday(at)] + "बार · " + longAD(at));
+    const rows = el("dl", {},
+      row("Moon", sky.moonPhase.name, sky.moonLit + "% lit"),
+      row("Sun", clock(sky.sunrise) + " – " + clock(sky.sunset), ""),
+      part("Tithi", sky.tithi),
+      part("Nakshatra", sky.nakshatra),
+      part("Yoga", sky.yoga),
+      part("Karana", sky.karana),
     );
-    fit(big, 104);
+    document.getElementById("about").replaceChildren(
+      el("div", { className: "top" }, big, face(112, sky.elongation)),
+      year, ...feasts, rows,
+      el("p", { className: "site" }, "Panchang at sunrise in Kathmandu · npdatetime"),
+    );
+    fit(big, 92);
+    fit(year, 34);
+    feasts.forEach((x) => fit(x, 29));
+    rows.querySelectorAll("dd").forEach((x) => fit(x, 27));
   };
-  await document.fonts.ready;
+  await Promise.all([document.fonts.ready, ready]);
   window.ready = true;
 </script>`;
 
@@ -173,7 +191,7 @@ try {
 
   const now = days.find((day) => day.at === today);
   retag(join(SITE, "patro/index.html"), tags({ ...now, title: `Nepali patro: ${now.title}` }, "patro/"));
-  const { "og:title": _, ...home } = tags({ ...now, text: `Today is ${now.title}. Convert BS and AD dates, and add a Nepali date picker to your page.` }, "");
+  const { "og:title": _, ...home } = tags({ ...now, text: `Today: ${now.text} Convert BS and AD dates, and add a Nepali date picker to your page.` }, "");
   retag(join(SITE, "index.html"), home);
   console.log(`Link previews for ${days.length} days. Today is ${now.id}.`);
 } finally {

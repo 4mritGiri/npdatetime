@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Point at the tab of the website to see today's full BS date, the weekday and the tithi of this minute.
 - A link to a day of the patro, such as `/patro/2083-09-18`, shows that day on a calendar in WhatsApp, Facebook, Slack and others. The
   first page and the patro show today. There are pages for this and the next BS year.
+  Beside the calendar are the moon and its phase, sunrise and sunset, and the tithi, nakshatra, yoga and karana at sunrise.
 - The Java, .NET and C packages of a release also work on a Mac with an Intel processor.
 - The patro can be copied as a picture, alone or with the chosen day, and saved as a wallpaper in the size of the screen.
 - The patro shows the tithi, nakshatra, yoga, karana and bar of this minute beside the calendar, with when each ends and what
