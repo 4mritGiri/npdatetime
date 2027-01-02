@@ -82,7 +82,8 @@ A form with the date picker, and the controller that reads it: [Spring with Thym
 
 ## Other computers
 
-`build.sh` adds the library for the computer it runs on. For a jar that also works elsewhere, run it there too and
+`build.sh` adds the library for the computer it runs on. The jar of a
+[release](https://github.com/4mritGiri/npdatetime/releases/latest) has Linux, Mac and Windows. To make such a jar yourself, run it there too and
 copy the file into `src/main/resources/npdatetime/native/`, in a folder such as `linux-x86_64`, `macos-aarch64` or
 `windows-x86_64`. On Android, put the library in `jniLibs`. To use a file from elsewhere, start Java with
 `-Dnpdatetime.library=/path/to/file`.

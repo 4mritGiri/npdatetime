@@ -1,0 +1,15 @@
+{% extends "main.html" %}
+{% block extrahead %}
+  {{ super() }}
+  {#- A day of the patro that has no page of its own, see website/previews.mjs -#}
+  <script>
+    (function () {
+      var day = /\/patro\/(\d{4}-\d\d-\d\d)\/?$/.exec(location.pathname);
+      if (day) location.replace({{ ("patro/" | url) | tojson }} + "?date=BS:" + day[1]);
+    })();
+  </script>
+{% endblock %}
+{% block content %}
+  <h1>404 - Not found</h1>
+  <p>This page is not here. Go to the <a href="{{ config.site_url }}">first page</a>, or search.</p>
+{% endblock %}

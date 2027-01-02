@@ -43,7 +43,7 @@ Copy it to your PHP extensions directory or load it directly:
 php -i | grep extension_dir
 
 # Copy the extension
-sudo cp target/release/libnpdatetime_php.so /path/to/php/extensions/
+sudo cp target/release/libnpdatetime_php.so /path/to/php/extensions/npdatetime_php.so
 ```
 
 4. **Enable the extension:**

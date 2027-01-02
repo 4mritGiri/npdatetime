@@ -171,13 +171,21 @@ function drawYear(y) {
 /* ---- the chosen day ---- */
 let day = today();
 
+/** Whether website/previews.mjs made a page for the day. Its address has no "?", so a shared link shows that day. */
+function hasPage() {
+  const { y } = BS.parts(day);
+  return BS !== SKY && y >= BS.parts(today() - 90).y && y <= BS.parts(today()).y + 1;
+}
+
 function choose(next) {
   day = Math.max(BS.serial(BS.min, 1, 1), Math.min(BS.serial(BS.max, 12, BS.len(BS.max, 12)), next));
   draw();
   const { y, m, d } = BS.parts(day);
-  const link = new URL(location.href);
-  link.search = `?date=BS:${String(y).padStart(4, "0")}-${two(m)}-${two(d)}${BS === SKY ? "&calendar=astronomical" : ""}`;
+  const date = `${String(y).padStart(4, "0")}-${two(m)}-${two(d)}`;
+  const link = new URL(hasPage() ? date : `./?date=BS:${date}${BS === SKY ? "&calendar=astronomical" : ""}`, location.href);
+  link.hash = location.hash;
   history.replaceState(null, "", link);
+  document.querySelector("link[rel=canonical]").href = link; // what a phone shares
 }
 function goTo(next) {
   choose(next);

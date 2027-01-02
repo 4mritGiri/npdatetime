@@ -1,7 +1,7 @@
 .PHONY: help hooks build test check clean lint publish \
        build-rust test-rust bench-rust \
        build-python test-python \
-       build-js test-js demo-js playground site serve-site \
+       build-js test-js demo-js playground site previews serve-site \
        build-django test-django run-django \
        build-native test-c test-java test-csharp test-go test-dart \
        build-all test-all
@@ -82,6 +82,11 @@ MKDOCS := uvx --with "mkdocs-material>=9.7,<10" --from "mkdocs>=1.6,<2" mkdocs
 
 site: ## Build the website into site/
 	$(MKDOCS) build --strict
+
+previews: site ## Draw the pictures that chats show for links to the website
+	npm install --no-save --no-package-lock playwright-core@1.66.1
+	npx playwright-core install chromium-headless-shell
+	node website/previews.mjs
 
 serve-site: ## Preview the website on :8000/npdatetime/
 	$(MKDOCS) serve

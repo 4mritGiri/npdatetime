@@ -8,6 +8,9 @@ on:
   workflow_run:
     workflows: [Publish All Packages]
     types: [completed]
+  # Just after midnight in Nepal, so that the previews of links show the new day.
+  schedule:
+    - cron: "17 18 * * *"
   workflow_dispatch:
 
 permissions:
@@ -44,6 +47,17 @@ jobs:
 
       - name: Build MkDocs site
         run: mkdocs build --strict
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Draw the previews of links
+        run: |
+          npm install --no-save --no-package-lock playwright-core@1.66.1
+          npx playwright-core install --with-deps chromium-headless-shell
+          node website/previews.mjs
 
       - name: Merge documentation
         run: |

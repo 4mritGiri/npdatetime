@@ -24,13 +24,18 @@ If you only store AD dates, leave `mode` out. PHP then receives a normal `YYYY-M
 
 ## Conversion in PHP
 
-The extension is built from the repository. It is not on Packagist. You need Rust, and PHP 8 with its development files.
+For PHP 8.0 to 8.3 on Linux and Mac, download the file for your version from the
+[latest release](https://github.com/4mritGiri/npdatetime/releases/latest), such as `npdatetime_php-php8.3-linux-x86_64.so`. Save it as
+`npdatetime_php.so` in PHP's `extension_dir` and add `extension=npdatetime_php` to `php.ini`. These are for PHP without thread
+safety, the usual kind.
+
+Or build it from the repository. You need Rust, and PHP 8 with its development files. It is not on Packagist.
 
 ```bash
 git clone https://github.com/4mritGiri/npdatetime
 cd npdatetime/bindings/php
 cargo build --release
-# copy target/release/libnpdatetime_php.so to PHP's extension_dir,
+# copy target/release/libnpdatetime_php.so to PHP's extension_dir as npdatetime_php.so,
 # and add extension=npdatetime_php to php.ini
 ```
 

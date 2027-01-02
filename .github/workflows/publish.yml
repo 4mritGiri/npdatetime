@@ -312,7 +312,7 @@ jobs:
       runs-on: ${{ matrix.os }}
       strategy:
          matrix:
-            os: [ubuntu-24.04, macos-latest]
+            os: [ubuntu-22.04, macos-latest]
             php-version: ['8.0', '8.1', '8.2', '8.3']
       steps:
          - name: Checkout code
@@ -344,23 +344,28 @@ jobs:
            run: |
               cd bindings/php
               cargo build --release
+              # one name for each file of the release; PHP loads .so on a Mac too
+              mkdir dist
+              cp target/release/libnpdatetime_php.* dist/ && rm -f dist/*.d
+              mv dist/libnpdatetime_php.* "dist/npdatetime_php-php${{ matrix.php-version }}-$(uname -s | tr A-Z a-z)-$(uname -m).so"
 
          - name: Upload PHP extension artifact
            uses: actions/upload-artifact@v4
            with:
               name: php-extension-${{ matrix.os }}-php${{ matrix.php-version }}
-              path: |
-                 bindings/php/target/release/libnpdatetime_php.*
-                 bindings/php/target/release/npdatetime_php.*
+              path: bindings/php/dist/
 
    # Build the C library for each system. Java and .NET take all of them into one package.
    build-native:
-      name: 📦 Build C library
+      name: 📦 Build C library (${{ matrix.os }} ${{ matrix.target }})
       needs: sync-version-to-main
       runs-on: ${{ matrix.os }}
       strategy:
          matrix:
             os: [ubuntu-22.04, ubuntu-22.04-arm, macos-latest, windows-latest]
+            target: [""]
+            include:
+               - { os: macos-latest, target: x86_64-apple-darwin } # Macs with an Intel processor
       steps:
          - name: Checkout code
            uses: actions/checkout@v4
@@ -376,12 +381,16 @@ jobs:
 
          - name: Build
            shell: bash
-           run: bindings/c/build.sh
+           env:
+              TARGET: ${{ matrix.target }}
+           run: |
+              if [ -n "$TARGET" ]; then rustup target add "$TARGET"; fi
+              bindings/c/build.sh
 
          - name: Upload libraries
            uses: actions/upload-artifact@v4
            with:
-              name: native-${{ matrix.os }}
+              name: native-${{ matrix.os }}${{ matrix.target }}
               # the folders are kept from bindings/ on
               path: |
                  bindings/java/src/main/resources/npdatetime/native/
@@ -449,6 +458,13 @@ jobs:
               name: native-packages
               path: native-packages
 
+         - name: Download PHP extensions
+           uses: actions/download-artifact@v4
+           with:
+              pattern: php-extension-*
+              merge-multiple: true
+              path: php-extensions
+
          - name: Create Release
            uses: softprops/action-gh-release@v2
            with:
@@ -462,10 +478,12 @@ jobs:
                   - 🌐 JavaScript: [`@4mritgiri/npdatetime`](https://www.npmjs.com/package/@4mritgiri/npdatetime) v${{ steps.version.outputs.VERSION }}
                   - 🎯 Django: [`django-npdt`](https://pypi.org/project/django-npdt/) v${{ steps.version.outputs.VERSION }}
                   - ☕ Java and Kotlin, .NET, C: the jar, the NuGet package and the libraries below
-                  - 🐘 PHP: Extension binaries available in release assets
+                  - 🐘 PHP 8.0 to 8.3 (not thread-safe builds): the `npdatetime_php-*.so` files below
 
                  See [CHANGELOG.md](CHANGELOG.md) for details.
-              files: native-packages/*
+              files: |
+                 native-packages/*
+                 php-extensions/*
               draft: false
               prerelease: false
            env:
