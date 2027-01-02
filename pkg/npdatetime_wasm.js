@@ -668,6 +668,48 @@ export function init() {
 }
 
 /**
+ * The moon as it is seen from Kathmandu at a moment
+ *
+ * @param {number} moment - Milliseconds since 1970, as in Date
+ * @returns {Object} Degrees: azimuth (from north by east), altitude, elongation (from the sun), and litEdge and north
+ *   (from straight up towards the left). distance in km, lit from 0 to 100. Moments: nextNew, nextFull, and rise, highest
+ *   and set of the way over the sky that it is on, or of the next one when up is false. highestAltitude in degrees.
+ *
+ * @example
+ * moon(Date.now()).altitude; // below 0 it is down
+ * @param {number} moment
+ * @returns {any}
+ */
+export function moon(moment) {
+    try {
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        wasm.moon(retptr, moment);
+        var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
+        var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
+        var r2 = getDataViewMemory0().getInt32(retptr + 4 * 2, true);
+        if (r2) {
+            throw takeObject(r1);
+        }
+        return takeObject(r0);
+    } finally {
+        wasm.__wbindgen_add_to_stack_pointer(16);
+    }
+}
+
+/**
+ * The names of a phase
+ *
+ * @param {number} elongation - From the sun to the moon, in degrees: 0 at new moon, 180 at full moon
+ * @returns {Object} {name, nameNp, tithi, tithiNp}
+ * @param {number} elongation
+ * @returns {any}
+ */
+export function moonPhase(elongation) {
+    const ret = wasm.moonPhase(elongation);
+    return takeObject(ret);
+}
+
+/**
  * The panchang of an AD date. See `NepaliDate.panchang()`.
  * @param {number} year
  * @param {number} month

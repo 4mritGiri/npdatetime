@@ -85,173 +85,193 @@
 <a href=#85 id=85 data-nosnippet>85</a>    LunarTerm::new(<span class="number">2</span>, <span class="number">0</span>, <span class="number">0</span>, <span class="number">1</span>, <span class="number">0.032573</span>),
 <a href=#86 id=86 data-nosnippet>86</a>];
 <a href=#87 id=87 data-nosnippet>87</a>
-<a href=#88 id=88 data-nosnippet>88</a><span class="doccomment">/// Periodic terms for Moon's distance (unit: km)
+<a href=#88 id=88 data-nosnippet>88</a><span class="doccomment">/// Periodic terms for Moon's distance (unit: km), those of table 47.A above 10 km
 <a href=#89 id=89 data-nosnippet>89</a></span><span class="kw">const </span>DIST_TERMS: <span class="kw-2">&amp;</span>[LunarTerm] = <span class="kw-2">&amp;</span>[
 <a href=#90 id=90 data-nosnippet>90</a>    LunarTerm::new(<span class="number">0</span>, <span class="number">0</span>, <span class="number">1</span>, <span class="number">0</span>, -<span class="number">20905.355</span>),
 <a href=#91 id=91 data-nosnippet>91</a>    LunarTerm::new(<span class="number">2</span>, <span class="number">0</span>, -<span class="number">1</span>, <span class="number">0</span>, -<span class="number">3699.111</span>),
-<a href=#92 id=92 data-nosnippet>92</a>    LunarTerm::new(<span class="number">2</span>, <span class="number">0</span>, <span class="number">0</span>, <span class="number">0</span>, -<span class="number">2955.962</span>),
+<a href=#92 id=92 data-nosnippet>92</a>    LunarTerm::new(<span class="number">2</span>, <span class="number">0</span>, <span class="number">0</span>, <span class="number">0</span>, -<span class="number">2955.968</span>),
 <a href=#93 id=93 data-nosnippet>93</a>    LunarTerm::new(<span class="number">0</span>, <span class="number">0</span>, <span class="number">2</span>, <span class="number">0</span>, -<span class="number">569.925</span>),
-<a href=#94 id=94 data-nosnippet>94</a>    LunarTerm::new(<span class="number">2</span>, <span class="number">0</span>, <span class="number">1</span>, <span class="number">0</span>, <span class="number">108.743</span>),
-<a href=#95 id=95 data-nosnippet>95</a>    LunarTerm::new(<span class="number">2</span>, -<span class="number">1</span>, -<span class="number">1</span>, <span class="number">0</span>, -<span class="number">104.755</span>),
-<a href=#96 id=96 data-nosnippet>96</a>];
-<a href=#97 id=97 data-nosnippet>97</a>
-<a href=#98 id=98 data-nosnippet>98</a><span class="doccomment">/// Fundamental arguments of Moon's motion
-<a href=#99 id=99 data-nosnippet>99</a></span><span class="attr">#[derive(Debug, Clone, Copy)]
-<a href=#100 id=100 data-nosnippet>100</a></span><span class="kw">struct </span>FundamentalArgs {
-<a href=#101 id=101 data-nosnippet>101</a>    l_prime: f64, <span class="comment">// Mean longitude of Moon
-<a href=#102 id=102 data-nosnippet>102</a>    </span>d: f64,       <span class="comment">// Mean elongation of Moon (Moon - Sun)
-<a href=#103 id=103 data-nosnippet>103</a>    </span>m: f64,       <span class="comment">// Mean anomaly of Sun
-<a href=#104 id=104 data-nosnippet>104</a>    </span>m_prime: f64, <span class="comment">// Mean anomaly of Moon
-<a href=#105 id=105 data-nosnippet>105</a>    </span>f: f64,       <span class="comment">// Mean distance of Moon from its ascending node
-<a href=#106 id=106 data-nosnippet>106</a></span>}
-<a href=#107 id=107 data-nosnippet>107</a>
-<a href=#108 id=108 data-nosnippet>108</a><span class="kw">impl </span>FundamentalArgs {
-<a href=#109 id=109 data-nosnippet>109</a>    <span class="kw">fn </span>calculate(jd: JulianDay) -&gt; <span class="self">Self </span>{
-<a href=#110 id=110 data-nosnippet>110</a>        <span class="kw">let </span>t = jd.centuries_since_j2000();
-<a href=#111 id=111 data-nosnippet>111</a>        <span class="kw">let </span>t2 = t * t;
-<a href=#112 id=112 data-nosnippet>112</a>        <span class="kw">let </span>t3 = t * t * t;
-<a href=#113 id=113 data-nosnippet>113</a>        <span class="kw">let </span>t4 = t * t * t * t;
-<a href=#114 id=114 data-nosnippet>114</a>
-<a href=#115 id=115 data-nosnippet>115</a>        <span class="comment">// Meeus, Formulas 47.1 - 47.5
-<a href=#116 id=116 data-nosnippet>116</a>        </span><span class="kw">let </span>l_prime =
-<a href=#117 id=117 data-nosnippet>117</a>            <span class="number">218.3164477 </span>+ <span class="number">481267.88123421 </span>* t - <span class="number">0.0015786 </span>* t2 + t3 / <span class="number">538841.0 </span>- t4 / <span class="number">65194000.0</span>;
-<a href=#118 id=118 data-nosnippet>118</a>        <span class="kw">let </span>d =
-<a href=#119 id=119 data-nosnippet>119</a>            <span class="number">297.8501921 </span>+ <span class="number">445267.1114034 </span>* t - <span class="number">0.0018819 </span>* t2 + t3 / <span class="number">545868.0 </span>- t4 / <span class="number">113065000.0</span>;
-<a href=#120 id=120 data-nosnippet>120</a>        <span class="kw">let </span>m = <span class="number">357.5291092 </span>+ <span class="number">35999.0502909 </span>* t - <span class="number">0.0001536 </span>* t2 + t3 / <span class="number">24490000.0</span>;
-<a href=#121 id=121 data-nosnippet>121</a>        <span class="kw">let </span>m_prime =
-<a href=#122 id=122 data-nosnippet>122</a>            <span class="number">134.9633964 </span>+ <span class="number">477198.8675055 </span>* t + <span class="number">0.0087414 </span>* t2 + t3 / <span class="number">69699.0 </span>- t4 / <span class="number">14712000.0</span>;
-<a href=#123 id=123 data-nosnippet>123</a>        <span class="kw">let </span>f =
-<a href=#124 id=124 data-nosnippet>124</a>            <span class="number">93.2720950 </span>+ <span class="number">483202.0175233 </span>* t - <span class="number">0.0036539 </span>* t2 - t3 / <span class="number">3526000.0 </span>+ t4 / <span class="number">863310000.0</span>;
-<a href=#125 id=125 data-nosnippet>125</a>
-<a href=#126 id=126 data-nosnippet>126</a>        <span class="self">Self </span>{
-<a href=#127 id=127 data-nosnippet>127</a>            l_prime: l_prime.rem_euclid(<span class="number">360.0</span>),
-<a href=#128 id=128 data-nosnippet>128</a>            d: d.rem_euclid(<span class="number">360.0</span>),
-<a href=#129 id=129 data-nosnippet>129</a>            m: m.rem_euclid(<span class="number">360.0</span>),
-<a href=#130 id=130 data-nosnippet>130</a>            m_prime: m_prime.rem_euclid(<span class="number">360.0</span>),
-<a href=#131 id=131 data-nosnippet>131</a>            f: f.rem_euclid(<span class="number">360.0</span>),
-<a href=#132 id=132 data-nosnippet>132</a>        }
-<a href=#133 id=133 data-nosnippet>133</a>    }
-<a href=#134 id=134 data-nosnippet>134</a>}
-<a href=#135 id=135 data-nosnippet>135</a>
-<a href=#136 id=136 data-nosnippet>136</a><span class="kw">pub struct </span>Elp2000Calculator;
-<a href=#137 id=137 data-nosnippet>137</a>
-<a href=#138 id=138 data-nosnippet>138</a><span class="kw">impl </span>Elp2000Calculator {
-<a href=#139 id=139 data-nosnippet>139</a>    <span class="doccomment">/// Calculate Moon's geocentric longitude (in degrees)
-<a href=#140 id=140 data-nosnippet>140</a>    </span><span class="kw">pub fn </span>geocentric_longitude(jd: JulianDay) -&gt; f64 {
-<a href=#141 id=141 data-nosnippet>141</a>        <span class="kw">let </span>args = FundamentalArgs::calculate(jd);
-<a href=#142 id=142 data-nosnippet>142</a>        <span class="kw">let </span>t = jd.centuries_since_j2000();
-<a href=#143 id=143 data-nosnippet>143</a>        <span class="kw">let </span>e = <span class="number">1.0 </span>- <span class="number">0.002516 </span>* t - <span class="number">0.0000074 </span>* t * t;
+<a href=#94 id=94 data-nosnippet>94</a>    LunarTerm::new(<span class="number">2</span>, <span class="number">0</span>, -<span class="number">2</span>, <span class="number">0</span>, <span class="number">246.158</span>),
+<a href=#95 id=95 data-nosnippet>95</a>    LunarTerm::new(<span class="number">2</span>, -<span class="number">1</span>, <span class="number">0</span>, <span class="number">0</span>, -<span class="number">204.586</span>),
+<a href=#96 id=96 data-nosnippet>96</a>    LunarTerm::new(<span class="number">2</span>, <span class="number">0</span>, <span class="number">1</span>, <span class="number">0</span>, -<span class="number">170.733</span>),
+<a href=#97 id=97 data-nosnippet>97</a>    LunarTerm::new(<span class="number">2</span>, -<span class="number">1</span>, -<span class="number">1</span>, <span class="number">0</span>, -<span class="number">152.138</span>),
+<a href=#98 id=98 data-nosnippet>98</a>    LunarTerm::new(<span class="number">0</span>, <span class="number">1</span>, -<span class="number">1</span>, <span class="number">0</span>, -<span class="number">129.620</span>),
+<a href=#99 id=99 data-nosnippet>99</a>    LunarTerm::new(<span class="number">1</span>, <span class="number">0</span>, <span class="number">0</span>, <span class="number">0</span>, <span class="number">108.743</span>),
+<a href=#100 id=100 data-nosnippet>100</a>    LunarTerm::new(<span class="number">0</span>, <span class="number">1</span>, <span class="number">1</span>, <span class="number">0</span>, <span class="number">104.755</span>),
+<a href=#101 id=101 data-nosnippet>101</a>    LunarTerm::new(<span class="number">0</span>, <span class="number">0</span>, <span class="number">1</span>, -<span class="number">2</span>, <span class="number">79.661</span>),
+<a href=#102 id=102 data-nosnippet>102</a>    LunarTerm::new(<span class="number">0</span>, <span class="number">1</span>, <span class="number">0</span>, <span class="number">0</span>, <span class="number">48.888</span>),
+<a href=#103 id=103 data-nosnippet>103</a>    LunarTerm::new(<span class="number">4</span>, <span class="number">0</span>, -<span class="number">1</span>, <span class="number">0</span>, -<span class="number">34.782</span>),
+<a href=#104 id=104 data-nosnippet>104</a>    LunarTerm::new(<span class="number">2</span>, <span class="number">1</span>, <span class="number">0</span>, <span class="number">0</span>, <span class="number">30.824</span>),
+<a href=#105 id=105 data-nosnippet>105</a>    LunarTerm::new(<span class="number">2</span>, <span class="number">1</span>, -<span class="number">1</span>, <span class="number">0</span>, <span class="number">24.208</span>),
+<a href=#106 id=106 data-nosnippet>106</a>    LunarTerm::new(<span class="number">0</span>, <span class="number">0</span>, <span class="number">3</span>, <span class="number">0</span>, -<span class="number">23.210</span>),
+<a href=#107 id=107 data-nosnippet>107</a>    LunarTerm::new(<span class="number">4</span>, <span class="number">0</span>, -<span class="number">2</span>, <span class="number">0</span>, -<span class="number">21.636</span>),
+<a href=#108 id=108 data-nosnippet>108</a>    LunarTerm::new(<span class="number">1</span>, <span class="number">1</span>, <span class="number">0</span>, <span class="number">0</span>, -<span class="number">16.675</span>),
+<a href=#109 id=109 data-nosnippet>109</a>    LunarTerm::new(<span class="number">2</span>, <span class="number">0</span>, -<span class="number">3</span>, <span class="number">0</span>, <span class="number">14.403</span>),
+<a href=#110 id=110 data-nosnippet>110</a>    LunarTerm::new(<span class="number">2</span>, -<span class="number">1</span>, <span class="number">1</span>, <span class="number">0</span>, -<span class="number">12.831</span>),
+<a href=#111 id=111 data-nosnippet>111</a>    LunarTerm::new(<span class="number">4</span>, <span class="number">0</span>, <span class="number">0</span>, <span class="number">0</span>, -<span class="number">11.650</span>),
+<a href=#112 id=112 data-nosnippet>112</a>    LunarTerm::new(<span class="number">2</span>, <span class="number">0</span>, <span class="number">2</span>, <span class="number">0</span>, -<span class="number">10.445</span>),
+<a href=#113 id=113 data-nosnippet>113</a>    LunarTerm::new(<span class="number">2</span>, <span class="number">0</span>, <span class="number">0</span>, -<span class="number">2</span>, <span class="number">10.321</span>),
+<a href=#114 id=114 data-nosnippet>114</a>    LunarTerm::new(<span class="number">2</span>, -<span class="number">1</span>, -<span class="number">2</span>, <span class="number">0</span>, <span class="number">10.056</span>),
+<a href=#115 id=115 data-nosnippet>115</a>];
+<a href=#116 id=116 data-nosnippet>116</a>
+<a href=#117 id=117 data-nosnippet>117</a><span class="doccomment">/// Fundamental arguments of Moon's motion
+<a href=#118 id=118 data-nosnippet>118</a></span><span class="attr">#[derive(Debug, Clone, Copy)]
+<a href=#119 id=119 data-nosnippet>119</a></span><span class="kw">struct </span>FundamentalArgs {
+<a href=#120 id=120 data-nosnippet>120</a>    l_prime: f64, <span class="comment">// Mean longitude of Moon
+<a href=#121 id=121 data-nosnippet>121</a>    </span>d: f64,       <span class="comment">// Mean elongation of Moon (Moon - Sun)
+<a href=#122 id=122 data-nosnippet>122</a>    </span>m: f64,       <span class="comment">// Mean anomaly of Sun
+<a href=#123 id=123 data-nosnippet>123</a>    </span>m_prime: f64, <span class="comment">// Mean anomaly of Moon
+<a href=#124 id=124 data-nosnippet>124</a>    </span>f: f64,       <span class="comment">// Mean distance of Moon from its ascending node
+<a href=#125 id=125 data-nosnippet>125</a></span>}
+<a href=#126 id=126 data-nosnippet>126</a>
+<a href=#127 id=127 data-nosnippet>127</a><span class="kw">impl </span>FundamentalArgs {
+<a href=#128 id=128 data-nosnippet>128</a>    <span class="kw">fn </span>calculate(jd: JulianDay) -&gt; <span class="self">Self </span>{
+<a href=#129 id=129 data-nosnippet>129</a>        <span class="kw">let </span>t = jd.centuries_since_j2000();
+<a href=#130 id=130 data-nosnippet>130</a>        <span class="kw">let </span>t2 = t * t;
+<a href=#131 id=131 data-nosnippet>131</a>        <span class="kw">let </span>t3 = t * t * t;
+<a href=#132 id=132 data-nosnippet>132</a>        <span class="kw">let </span>t4 = t * t * t * t;
+<a href=#133 id=133 data-nosnippet>133</a>
+<a href=#134 id=134 data-nosnippet>134</a>        <span class="comment">// Meeus, Formulas 47.1 - 47.5
+<a href=#135 id=135 data-nosnippet>135</a>        </span><span class="kw">let </span>l_prime =
+<a href=#136 id=136 data-nosnippet>136</a>            <span class="number">218.3164477 </span>+ <span class="number">481267.88123421 </span>* t - <span class="number">0.0015786 </span>* t2 + t3 / <span class="number">538841.0 </span>- t4 / <span class="number">65194000.0</span>;
+<a href=#137 id=137 data-nosnippet>137</a>        <span class="kw">let </span>d =
+<a href=#138 id=138 data-nosnippet>138</a>            <span class="number">297.8501921 </span>+ <span class="number">445267.1114034 </span>* t - <span class="number">0.0018819 </span>* t2 + t3 / <span class="number">545868.0 </span>- t4 / <span class="number">113065000.0</span>;
+<a href=#139 id=139 data-nosnippet>139</a>        <span class="kw">let </span>m = <span class="number">357.5291092 </span>+ <span class="number">35999.0502909 </span>* t - <span class="number">0.0001536 </span>* t2 + t3 / <span class="number">24490000.0</span>;
+<a href=#140 id=140 data-nosnippet>140</a>        <span class="kw">let </span>m_prime =
+<a href=#141 id=141 data-nosnippet>141</a>            <span class="number">134.9633964 </span>+ <span class="number">477198.8675055 </span>* t + <span class="number">0.0087414 </span>* t2 + t3 / <span class="number">69699.0 </span>- t4 / <span class="number">14712000.0</span>;
+<a href=#142 id=142 data-nosnippet>142</a>        <span class="kw">let </span>f =
+<a href=#143 id=143 data-nosnippet>143</a>            <span class="number">93.2720950 </span>+ <span class="number">483202.0175233 </span>* t - <span class="number">0.0036539 </span>* t2 - t3 / <span class="number">3526000.0 </span>+ t4 / <span class="number">863310000.0</span>;
 <a href=#144 id=144 data-nosnippet>144</a>
-<a href=#145 id=145 data-nosnippet>145</a>        <span class="kw">let </span><span class="kw-2">mut </span>delta_l = <span class="number">0.0</span>;
-<a href=#146 id=146 data-nosnippet>146</a>        <span class="kw">for </span>term <span class="kw">in </span>LONG_TERMS {
-<a href=#147 id=147 data-nosnippet>147</a>            <span class="kw">let </span>arg = (term.d <span class="kw">as </span>f64 * args.d
-<a href=#148 id=148 data-nosnippet>148</a>                + term.m <span class="kw">as </span>f64 * args.m
-<a href=#149 id=149 data-nosnippet>149</a>                + term.m_prime <span class="kw">as </span>f64 * args.m_prime
-<a href=#150 id=150 data-nosnippet>150</a>                + term.f <span class="kw">as </span>f64 * args.f)
-<a href=#151 id=151 data-nosnippet>151</a>                * DEG_TO_RAD;
-<a href=#152 id=152 data-nosnippet>152</a>
-<a href=#153 id=153 data-nosnippet>153</a>            <span class="kw">let </span><span class="kw-2">mut </span>coeff = term.amplitude;
-<a href=#154 id=154 data-nosnippet>154</a>            <span class="comment">// Correction for Sun's eccentricity (Meeus formula 47)
-<a href=#155 id=155 data-nosnippet>155</a>            </span><span class="kw">if </span>term.m == <span class="number">1 </span>|| term.m == -<span class="number">1 </span>{
-<a href=#156 id=156 data-nosnippet>156</a>                coeff <span class="kw-2">*</span>= e;
-<a href=#157 id=157 data-nosnippet>157</a>            } <span class="kw">else if </span>term.m == <span class="number">2 </span>|| term.m == -<span class="number">2 </span>{
-<a href=#158 id=158 data-nosnippet>158</a>                coeff <span class="kw-2">*</span>= e * e;
-<a href=#159 id=159 data-nosnippet>159</a>            }
-<a href=#160 id=160 data-nosnippet>160</a>
-<a href=#161 id=161 data-nosnippet>161</a>            delta_l += coeff * arg.sin();
-<a href=#162 id=162 data-nosnippet>162</a>        }
+<a href=#145 id=145 data-nosnippet>145</a>        <span class="self">Self </span>{
+<a href=#146 id=146 data-nosnippet>146</a>            l_prime: l_prime.rem_euclid(<span class="number">360.0</span>),
+<a href=#147 id=147 data-nosnippet>147</a>            d: d.rem_euclid(<span class="number">360.0</span>),
+<a href=#148 id=148 data-nosnippet>148</a>            m: m.rem_euclid(<span class="number">360.0</span>),
+<a href=#149 id=149 data-nosnippet>149</a>            m_prime: m_prime.rem_euclid(<span class="number">360.0</span>),
+<a href=#150 id=150 data-nosnippet>150</a>            f: f.rem_euclid(<span class="number">360.0</span>),
+<a href=#151 id=151 data-nosnippet>151</a>        }
+<a href=#152 id=152 data-nosnippet>152</a>    }
+<a href=#153 id=153 data-nosnippet>153</a>}
+<a href=#154 id=154 data-nosnippet>154</a>
+<a href=#155 id=155 data-nosnippet>155</a><span class="kw">pub struct </span>Elp2000Calculator;
+<a href=#156 id=156 data-nosnippet>156</a>
+<a href=#157 id=157 data-nosnippet>157</a><span class="kw">impl </span>Elp2000Calculator {
+<a href=#158 id=158 data-nosnippet>158</a>    <span class="doccomment">/// Calculate Moon's geocentric longitude (in degrees)
+<a href=#159 id=159 data-nosnippet>159</a>    </span><span class="kw">pub fn </span>geocentric_longitude(jd: JulianDay) -&gt; f64 {
+<a href=#160 id=160 data-nosnippet>160</a>        <span class="kw">let </span>args = FundamentalArgs::calculate(jd);
+<a href=#161 id=161 data-nosnippet>161</a>        <span class="kw">let </span>t = jd.centuries_since_j2000();
+<a href=#162 id=162 data-nosnippet>162</a>        <span class="kw">let </span>e = <span class="number">1.0 </span>- <span class="number">0.002516 </span>* t - <span class="number">0.0000074 </span>* t * t;
 <a href=#163 id=163 data-nosnippet>163</a>
-<a href=#164 id=164 data-nosnippet>164</a>        <span class="comment">// Venus, Jupiter and the flattening of the Earth (Meeus p. 338)
-<a href=#165 id=165 data-nosnippet>165</a>        </span><span class="kw">let </span>a1 = (<span class="number">119.75 </span>+ <span class="number">131.849 </span>* t).rem_euclid(<span class="number">360.0</span>) * DEG_TO_RAD;
-<a href=#166 id=166 data-nosnippet>166</a>        <span class="kw">let </span>a2 = (<span class="number">53.09 </span>+ <span class="number">479264.290 </span>* t).rem_euclid(<span class="number">360.0</span>) * DEG_TO_RAD;
-<a href=#167 id=167 data-nosnippet>167</a>
-<a href=#168 id=168 data-nosnippet>168</a>        delta_l += <span class="number">39.58 </span>* a1.sin();
-<a href=#169 id=169 data-nosnippet>169</a>        delta_l += <span class="number">19.62 </span>* ((args.l_prime - args.f) * DEG_TO_RAD).sin();
-<a href=#170 id=170 data-nosnippet>170</a>        delta_l += <span class="number">3.18 </span>* a2.sin();
+<a href=#164 id=164 data-nosnippet>164</a>        <span class="kw">let </span><span class="kw-2">mut </span>delta_l = <span class="number">0.0</span>;
+<a href=#165 id=165 data-nosnippet>165</a>        <span class="kw">for </span>term <span class="kw">in </span>LONG_TERMS {
+<a href=#166 id=166 data-nosnippet>166</a>            <span class="kw">let </span>arg = (term.d <span class="kw">as </span>f64 * args.d
+<a href=#167 id=167 data-nosnippet>167</a>                + term.m <span class="kw">as </span>f64 * args.m
+<a href=#168 id=168 data-nosnippet>168</a>                + term.m_prime <span class="kw">as </span>f64 * args.m_prime
+<a href=#169 id=169 data-nosnippet>169</a>                + term.f <span class="kw">as </span>f64 * args.f)
+<a href=#170 id=170 data-nosnippet>170</a>                * DEG_TO_RAD;
 <a href=#171 id=171 data-nosnippet>171</a>
-<a href=#172 id=172 data-nosnippet>172</a>        (args.l_prime + delta_l / <span class="number">10000.0</span>).rem_euclid(<span class="number">360.0</span>)
-<a href=#173 id=173 data-nosnippet>173</a>    }
-<a href=#174 id=174 data-nosnippet>174</a>
-<a href=#175 id=175 data-nosnippet>175</a>    <span class="doccomment">/// Calculate Moon's latitude (in degrees), good to about 0.03
-<a href=#176 id=176 data-nosnippet>176</a>    </span><span class="kw">pub fn </span>latitude(jd: JulianDay) -&gt; f64 {
-<a href=#177 id=177 data-nosnippet>177</a>        <span class="kw">let </span>args = FundamentalArgs::calculate(jd);
-<a href=#178 id=178 data-nosnippet>178</a>        LAT_TERMS
-<a href=#179 id=179 data-nosnippet>179</a>            .iter()
-<a href=#180 id=180 data-nosnippet>180</a>            .map(|term| {
-<a href=#181 id=181 data-nosnippet>181</a>                <span class="kw">let </span>arg = term.d <span class="kw">as </span>f64 * args.d
-<a href=#182 id=182 data-nosnippet>182</a>                    + term.m_prime <span class="kw">as </span>f64 * args.m_prime
-<a href=#183 id=183 data-nosnippet>183</a>                    + term.f <span class="kw">as </span>f64 * args.f;
-<a href=#184 id=184 data-nosnippet>184</a>                term.amplitude * (arg * DEG_TO_RAD).sin()
-<a href=#185 id=185 data-nosnippet>185</a>            })
-<a href=#186 id=186 data-nosnippet>186</a>            .sum()
-<a href=#187 id=187 data-nosnippet>187</a>    }
-<a href=#188 id=188 data-nosnippet>188</a>
-<a href=#189 id=189 data-nosnippet>189</a>    <span class="doccomment">/// Calculate Moon's distance from Earth (in km)
-<a href=#190 id=190 data-nosnippet>190</a>    </span><span class="kw">pub fn </span>distance(jd: JulianDay) -&gt; f64 {
-<a href=#191 id=191 data-nosnippet>191</a>        <span class="kw">let </span>args = FundamentalArgs::calculate(jd);
-<a href=#192 id=192 data-nosnippet>192</a>        <span class="kw">let </span>t = jd.centuries_since_j2000();
-<a href=#193 id=193 data-nosnippet>193</a>        <span class="kw">let </span>e = <span class="number">1.0 </span>- <span class="number">0.002516 </span>* t - <span class="number">0.0000074 </span>* t * t;
-<a href=#194 id=194 data-nosnippet>194</a>
-<a href=#195 id=195 data-nosnippet>195</a>        <span class="kw">let </span><span class="kw-2">mut </span>delta_r = <span class="number">0.0</span>;
-<a href=#196 id=196 data-nosnippet>196</a>        <span class="kw">for </span>term <span class="kw">in </span>DIST_TERMS {
-<a href=#197 id=197 data-nosnippet>197</a>            <span class="kw">let </span>arg = (term.d <span class="kw">as </span>f64 * args.d
-<a href=#198 id=198 data-nosnippet>198</a>                + term.m <span class="kw">as </span>f64 * args.m
-<a href=#199 id=199 data-nosnippet>199</a>                + term.m_prime <span class="kw">as </span>f64 * args.m_prime
-<a href=#200 id=200 data-nosnippet>200</a>                + term.f <span class="kw">as </span>f64 * args.f)
-<a href=#201 id=201 data-nosnippet>201</a>                * DEG_TO_RAD;
-<a href=#202 id=202 data-nosnippet>202</a>
-<a href=#203 id=203 data-nosnippet>203</a>            <span class="kw">let </span><span class="kw-2">mut </span>coeff = term.amplitude;
-<a href=#204 id=204 data-nosnippet>204</a>            <span class="kw">if </span>term.m == <span class="number">1 </span>|| term.m == -<span class="number">1 </span>{
-<a href=#205 id=205 data-nosnippet>205</a>                coeff <span class="kw-2">*</span>= e;
-<a href=#206 id=206 data-nosnippet>206</a>            } <span class="kw">else if </span>term.m == <span class="number">2 </span>|| term.m == -<span class="number">2 </span>{
-<a href=#207 id=207 data-nosnippet>207</a>                coeff <span class="kw-2">*</span>= e * e;
-<a href=#208 id=208 data-nosnippet>208</a>            }
-<a href=#209 id=209 data-nosnippet>209</a>
-<a href=#210 id=210 data-nosnippet>210</a>            delta_r += coeff * arg.cos();
-<a href=#211 id=211 data-nosnippet>211</a>        }
-<a href=#212 id=212 data-nosnippet>212</a>
-<a href=#213 id=213 data-nosnippet>213</a>        <span class="number">385000.56 </span>+ delta_r
-<a href=#214 id=214 data-nosnippet>214</a>    }
-<a href=#215 id=215 data-nosnippet>215</a>
-<a href=#216 id=216 data-nosnippet>216</a>    <span class="doccomment">/// Calculate Moon's apparent longitude (includes nutation)
-<a href=#217 id=217 data-nosnippet>217</a>    </span><span class="kw">pub fn </span>apparent_longitude(jd: JulianDay) -&gt; f64 {
-<a href=#218 id=218 data-nosnippet>218</a>        <span class="kw">let </span>geo_long = <span class="self">Self</span>::geocentric_longitude(jd);
-<a href=#219 id=219 data-nosnippet>219</a>
-<a href=#220 id=220 data-nosnippet>220</a>        <span class="comment">// Nutation in longitude (simplified). Aberration, -0.00569 for the Sun, is not for the Moon.
-<a href=#221 id=221 data-nosnippet>221</a>        </span><span class="kw">let </span>t = jd.centuries_since_j2000();
-<a href=#222 id=222 data-nosnippet>222</a>        <span class="kw">let </span>omega = <span class="number">125.04 </span>- <span class="number">1934.136 </span>* t;
-<a href=#223 id=223 data-nosnippet>223</a>        <span class="kw">let </span>omega_rad = omega * DEG_TO_RAD;
-<a href=#224 id=224 data-nosnippet>224</a>        <span class="kw">let </span>nutation = -<span class="number">0.00478 </span>* omega_rad.sin();
-<a href=#225 id=225 data-nosnippet>225</a>
-<a href=#226 id=226 data-nosnippet>226</a>        (geo_long + nutation).rem_euclid(<span class="number">360.0</span>)
-<a href=#227 id=227 data-nosnippet>227</a>    }
-<a href=#228 id=228 data-nosnippet>228</a>}
-<a href=#229 id=229 data-nosnippet>229</a>
-<a href=#230 id=230 data-nosnippet>230</a><span class="attr">#[cfg(test)]
-<a href=#231 id=231 data-nosnippet>231</a></span><span class="kw">mod </span>tests {
-<a href=#232 id=232 data-nosnippet>232</a>    <span class="kw">use super</span>::<span class="kw-2">*</span>;
-<a href=#233 id=233 data-nosnippet>233</a>
-<a href=#234 id=234 data-nosnippet>234</a>    <span class="attr">#[test]
-<a href=#235 id=235 data-nosnippet>235</a>    </span><span class="kw">fn </span>test_moon_longitude_j2000() {
-<a href=#236 id=236 data-nosnippet>236</a>        <span class="kw">let </span>jd = JulianDay(J2000_0);
-<a href=#237 id=237 data-nosnippet>237</a>        <span class="kw">let </span>lon = Elp2000Calculator::geocentric_longitude(jd);
+<a href=#172 id=172 data-nosnippet>172</a>            <span class="kw">let </span><span class="kw-2">mut </span>coeff = term.amplitude;
+<a href=#173 id=173 data-nosnippet>173</a>            <span class="comment">// Correction for Sun's eccentricity (Meeus formula 47)
+<a href=#174 id=174 data-nosnippet>174</a>            </span><span class="kw">if </span>term.m == <span class="number">1 </span>|| term.m == -<span class="number">1 </span>{
+<a href=#175 id=175 data-nosnippet>175</a>                coeff <span class="kw-2">*</span>= e;
+<a href=#176 id=176 data-nosnippet>176</a>            } <span class="kw">else if </span>term.m == <span class="number">2 </span>|| term.m == -<span class="number">2 </span>{
+<a href=#177 id=177 data-nosnippet>177</a>                coeff <span class="kw-2">*</span>= e * e;
+<a href=#178 id=178 data-nosnippet>178</a>            }
+<a href=#179 id=179 data-nosnippet>179</a>
+<a href=#180 id=180 data-nosnippet>180</a>            delta_l += coeff * arg.sin();
+<a href=#181 id=181 data-nosnippet>181</a>        }
+<a href=#182 id=182 data-nosnippet>182</a>
+<a href=#183 id=183 data-nosnippet>183</a>        <span class="comment">// Venus, Jupiter and the flattening of the Earth (Meeus p. 338)
+<a href=#184 id=184 data-nosnippet>184</a>        </span><span class="kw">let </span>a1 = (<span class="number">119.75 </span>+ <span class="number">131.849 </span>* t).rem_euclid(<span class="number">360.0</span>) * DEG_TO_RAD;
+<a href=#185 id=185 data-nosnippet>185</a>        <span class="kw">let </span>a2 = (<span class="number">53.09 </span>+ <span class="number">479264.290 </span>* t).rem_euclid(<span class="number">360.0</span>) * DEG_TO_RAD;
+<a href=#186 id=186 data-nosnippet>186</a>
+<a href=#187 id=187 data-nosnippet>187</a>        delta_l += <span class="number">39.58 </span>* a1.sin();
+<a href=#188 id=188 data-nosnippet>188</a>        delta_l += <span class="number">19.62 </span>* ((args.l_prime - args.f) * DEG_TO_RAD).sin();
+<a href=#189 id=189 data-nosnippet>189</a>        delta_l += <span class="number">3.18 </span>* a2.sin();
+<a href=#190 id=190 data-nosnippet>190</a>
+<a href=#191 id=191 data-nosnippet>191</a>        (args.l_prime + delta_l / <span class="number">10000.0</span>).rem_euclid(<span class="number">360.0</span>)
+<a href=#192 id=192 data-nosnippet>192</a>    }
+<a href=#193 id=193 data-nosnippet>193</a>
+<a href=#194 id=194 data-nosnippet>194</a>    <span class="doccomment">/// Calculate Moon's latitude (in degrees), good to about 0.03
+<a href=#195 id=195 data-nosnippet>195</a>    </span><span class="kw">pub fn </span>latitude(jd: JulianDay) -&gt; f64 {
+<a href=#196 id=196 data-nosnippet>196</a>        <span class="kw">let </span>args = FundamentalArgs::calculate(jd);
+<a href=#197 id=197 data-nosnippet>197</a>        LAT_TERMS
+<a href=#198 id=198 data-nosnippet>198</a>            .iter()
+<a href=#199 id=199 data-nosnippet>199</a>            .map(|term| {
+<a href=#200 id=200 data-nosnippet>200</a>                <span class="kw">let </span>arg = term.d <span class="kw">as </span>f64 * args.d
+<a href=#201 id=201 data-nosnippet>201</a>                    + term.m_prime <span class="kw">as </span>f64 * args.m_prime
+<a href=#202 id=202 data-nosnippet>202</a>                    + term.f <span class="kw">as </span>f64 * args.f;
+<a href=#203 id=203 data-nosnippet>203</a>                term.amplitude * (arg * DEG_TO_RAD).sin()
+<a href=#204 id=204 data-nosnippet>204</a>            })
+<a href=#205 id=205 data-nosnippet>205</a>            .sum()
+<a href=#206 id=206 data-nosnippet>206</a>    }
+<a href=#207 id=207 data-nosnippet>207</a>
+<a href=#208 id=208 data-nosnippet>208</a>    <span class="doccomment">/// Calculate Moon's distance from Earth (in km)
+<a href=#209 id=209 data-nosnippet>209</a>    </span><span class="kw">pub fn </span>distance(jd: JulianDay) -&gt; f64 {
+<a href=#210 id=210 data-nosnippet>210</a>        <span class="kw">let </span>args = FundamentalArgs::calculate(jd);
+<a href=#211 id=211 data-nosnippet>211</a>        <span class="kw">let </span>t = jd.centuries_since_j2000();
+<a href=#212 id=212 data-nosnippet>212</a>        <span class="kw">let </span>e = <span class="number">1.0 </span>- <span class="number">0.002516 </span>* t - <span class="number">0.0000074 </span>* t * t;
+<a href=#213 id=213 data-nosnippet>213</a>
+<a href=#214 id=214 data-nosnippet>214</a>        <span class="kw">let </span><span class="kw-2">mut </span>delta_r = <span class="number">0.0</span>;
+<a href=#215 id=215 data-nosnippet>215</a>        <span class="kw">for </span>term <span class="kw">in </span>DIST_TERMS {
+<a href=#216 id=216 data-nosnippet>216</a>            <span class="kw">let </span>arg = (term.d <span class="kw">as </span>f64 * args.d
+<a href=#217 id=217 data-nosnippet>217</a>                + term.m <span class="kw">as </span>f64 * args.m
+<a href=#218 id=218 data-nosnippet>218</a>                + term.m_prime <span class="kw">as </span>f64 * args.m_prime
+<a href=#219 id=219 data-nosnippet>219</a>                + term.f <span class="kw">as </span>f64 * args.f)
+<a href=#220 id=220 data-nosnippet>220</a>                * DEG_TO_RAD;
+<a href=#221 id=221 data-nosnippet>221</a>
+<a href=#222 id=222 data-nosnippet>222</a>            <span class="kw">let </span><span class="kw-2">mut </span>coeff = term.amplitude;
+<a href=#223 id=223 data-nosnippet>223</a>            <span class="kw">if </span>term.m == <span class="number">1 </span>|| term.m == -<span class="number">1 </span>{
+<a href=#224 id=224 data-nosnippet>224</a>                coeff <span class="kw-2">*</span>= e;
+<a href=#225 id=225 data-nosnippet>225</a>            } <span class="kw">else if </span>term.m == <span class="number">2 </span>|| term.m == -<span class="number">2 </span>{
+<a href=#226 id=226 data-nosnippet>226</a>                coeff <span class="kw-2">*</span>= e * e;
+<a href=#227 id=227 data-nosnippet>227</a>            }
+<a href=#228 id=228 data-nosnippet>228</a>
+<a href=#229 id=229 data-nosnippet>229</a>            delta_r += coeff * arg.cos();
+<a href=#230 id=230 data-nosnippet>230</a>        }
+<a href=#231 id=231 data-nosnippet>231</a>
+<a href=#232 id=232 data-nosnippet>232</a>        <span class="number">385000.56 </span>+ delta_r
+<a href=#233 id=233 data-nosnippet>233</a>    }
+<a href=#234 id=234 data-nosnippet>234</a>
+<a href=#235 id=235 data-nosnippet>235</a>    <span class="doccomment">/// Calculate Moon's apparent longitude (includes nutation)
+<a href=#236 id=236 data-nosnippet>236</a>    </span><span class="kw">pub fn </span>apparent_longitude(jd: JulianDay) -&gt; f64 {
+<a href=#237 id=237 data-nosnippet>237</a>        <span class="kw">let </span>geo_long = <span class="self">Self</span>::geocentric_longitude(jd);
 <a href=#238 id=238 data-nosnippet>238</a>
-<a href=#239 id=239 data-nosnippet>239</a>        <span class="comment">// At J2000.0, Moon should be near 218.31° (mean longitude)
-<a href=#240 id=240 data-nosnippet>240</a>        // With periodic terms, it should be within a reasonable range.
-<a href=#241 id=241 data-nosnippet>241</a>        </span><span class="macro">assert!</span>(
-<a href=#242 id=242 data-nosnippet>242</a>            (lon - <span class="number">218.31</span>).abs() &lt; <span class="number">7.0</span>,
-<a href=#243 id=243 data-nosnippet>243</a>            <span class="string">"Moon longitude at J2000.0 = {}"</span>,
-<a href=#244 id=244 data-nosnippet>244</a>            lon
-<a href=#245 id=245 data-nosnippet>245</a>        );
+<a href=#239 id=239 data-nosnippet>239</a>        <span class="comment">// Nutation in longitude (simplified). Aberration, -0.00569 for the Sun, is not for the Moon.
+<a href=#240 id=240 data-nosnippet>240</a>        </span><span class="kw">let </span>t = jd.centuries_since_j2000();
+<a href=#241 id=241 data-nosnippet>241</a>        <span class="kw">let </span>omega = <span class="number">125.04 </span>- <span class="number">1934.136 </span>* t;
+<a href=#242 id=242 data-nosnippet>242</a>        <span class="kw">let </span>omega_rad = omega * DEG_TO_RAD;
+<a href=#243 id=243 data-nosnippet>243</a>        <span class="kw">let </span>nutation = -<span class="number">0.00478 </span>* omega_rad.sin();
+<a href=#244 id=244 data-nosnippet>244</a>
+<a href=#245 id=245 data-nosnippet>245</a>        (geo_long + nutation).rem_euclid(<span class="number">360.0</span>)
 <a href=#246 id=246 data-nosnippet>246</a>    }
-<a href=#247 id=247 data-nosnippet>247</a>
-<a href=#248 id=248 data-nosnippet>248</a>    <span class="attr">#[test]
-<a href=#249 id=249 data-nosnippet>249</a>    </span><span class="kw">fn </span>test_moon_longitude_meeus_example() {
-<a href=#250 id=250 data-nosnippet>250</a>        <span class="comment">// Meeus, example 47.a: 1992 April 12, 0h TD
-<a href=#251 id=251 data-nosnippet>251</a>        </span><span class="kw">let </span>jd = JulianDay(<span class="number">2448724.5</span>);
-<a href=#252 id=252 data-nosnippet>252</a>        <span class="macro">assert!</span>((Elp2000Calculator::geocentric_longitude(jd) - <span class="number">133.162655</span>).abs() &lt; <span class="number">0.005</span>);
-<a href=#253 id=253 data-nosnippet>253</a>        <span class="macro">assert!</span>((Elp2000Calculator::apparent_longitude(jd) - <span class="number">133.167265</span>).abs() &lt; <span class="number">0.006</span>);
-<a href=#254 id=254 data-nosnippet>254</a>        <span class="macro">assert!</span>((Elp2000Calculator::latitude(jd) + <span class="number">3.229126</span>).abs() &lt; <span class="number">0.03</span>);
-<a href=#255 id=255 data-nosnippet>255</a>    }
-<a href=#256 id=256 data-nosnippet>256</a>}
+<a href=#247 id=247 data-nosnippet>247</a>}
+<a href=#248 id=248 data-nosnippet>248</a>
+<a href=#249 id=249 data-nosnippet>249</a><span class="attr">#[cfg(test)]
+<a href=#250 id=250 data-nosnippet>250</a></span><span class="kw">mod </span>tests {
+<a href=#251 id=251 data-nosnippet>251</a>    <span class="kw">use super</span>::<span class="kw-2">*</span>;
+<a href=#252 id=252 data-nosnippet>252</a>
+<a href=#253 id=253 data-nosnippet>253</a>    <span class="attr">#[test]
+<a href=#254 id=254 data-nosnippet>254</a>    </span><span class="kw">fn </span>test_moon_longitude_j2000() {
+<a href=#255 id=255 data-nosnippet>255</a>        <span class="kw">let </span>jd = JulianDay(J2000_0);
+<a href=#256 id=256 data-nosnippet>256</a>        <span class="kw">let </span>lon = Elp2000Calculator::geocentric_longitude(jd);
+<a href=#257 id=257 data-nosnippet>257</a>
+<a href=#258 id=258 data-nosnippet>258</a>        <span class="comment">// At J2000.0, Moon should be near 218.31° (mean longitude)
+<a href=#259 id=259 data-nosnippet>259</a>        // With periodic terms, it should be within a reasonable range.
+<a href=#260 id=260 data-nosnippet>260</a>        </span><span class="macro">assert!</span>(
+<a href=#261 id=261 data-nosnippet>261</a>            (lon - <span class="number">218.31</span>).abs() &lt; <span class="number">7.0</span>,
+<a href=#262 id=262 data-nosnippet>262</a>            <span class="string">"Moon longitude at J2000.0 = {}"</span>,
+<a href=#263 id=263 data-nosnippet>263</a>            lon
+<a href=#264 id=264 data-nosnippet>264</a>        );
+<a href=#265 id=265 data-nosnippet>265</a>    }
+<a href=#266 id=266 data-nosnippet>266</a>
+<a href=#267 id=267 data-nosnippet>267</a>    <span class="attr">#[test]
+<a href=#268 id=268 data-nosnippet>268</a>    </span><span class="kw">fn </span>test_moon_longitude_meeus_example() {
+<a href=#269 id=269 data-nosnippet>269</a>        <span class="comment">// Meeus, example 47.a: 1992 April 12, 0h TD
+<a href=#270 id=270 data-nosnippet>270</a>        </span><span class="kw">let </span>jd = JulianDay(<span class="number">2448724.5</span>);
+<a href=#271 id=271 data-nosnippet>271</a>        <span class="macro">assert!</span>((Elp2000Calculator::geocentric_longitude(jd) - <span class="number">133.162655</span>).abs() &lt; <span class="number">0.005</span>);
+<a href=#272 id=272 data-nosnippet>272</a>        <span class="macro">assert!</span>((Elp2000Calculator::apparent_longitude(jd) - <span class="number">133.167265</span>).abs() &lt; <span class="number">0.006</span>);
+<a href=#273 id=273 data-nosnippet>273</a>        <span class="macro">assert!</span>((Elp2000Calculator::latitude(jd) + <span class="number">3.229126</span>).abs() &lt; <span class="number">0.03</span>);
+<a href=#274 id=274 data-nosnippet>274</a>        <span class="macro">assert!</span>((Elp2000Calculator::distance(jd) - <span class="number">368409.7</span>).abs() &lt; <span class="number">30.0</span>);
+<a href=#275 id=275 data-nosnippet>275</a>    }
+<a href=#276 id=276 data-nosnippet>276</a>}
 </code></pre></div></section></main></body></html>

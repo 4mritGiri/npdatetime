@@ -1983,6 +1983,9 @@ and this project adheres to <a href="https://semver.org/spec/v2.0.0.html">Semant
 <li><code>panchang()</code> has the choghadiya in every language: <code>day_choghadiya</code> (दिन फल) and <code>night_choghadiya</code> (रात्रि फल), eight parts each with
   name, start, end and whether it is a good one. <code>moon_phase</code> is the phase in words, such as Waning crescent, घट्दो अर्धचन्द्र.</li>
 <li>The patro shows both tables with the part of this minute marked, the phase of the moon, and the way of the sun from sunrise to sunset.</li>
+<li>The patro has the way of the moon from moonrise to moonset, the moon of this second (direction, height, distance, next new and full
+  moon), and a model of the lunar month in which the moon can be moved.</li>
+<li><code>Moon::at</code> in Rust and <code>moon(Date.now())</code> in the JavaScript package: the moon as it is seen from Kathmandu at any moment.</li>
 <li>A date knows whether the calendar of its year is final: <code>is_confirmed</code> in Python, and the same in every language. The calendar is
   published up to BS 2083. When the next one is out, <code>{"confirmed": 2084}</code> in your calendar data says so before you update.</li>
 <li><code>warnUnconfirmed</code> of the picker, <code>warn_unconfirmed</code> in Django: under a date in a later year the field says that the date can still
@@ -2001,6 +2004,7 @@ and this project adheres to <a href="https://semver.org/spec/v2.0.0.html">Semant
 </div><div class="np-change" data-kind="Fixed"><h3 id="fixed"><span class="np-badge">Fixed</span> <a class="headerlink" href="#fixed" title="Permanent link">&para;</a></h3>
 <ul>
 <li>On a phone the button for light and dark was partly outside the screen on the website.</li>
+<li>The distance of the moon in Rust (<code>moon_distance</code>) was up to some hundred kilometres off.</li>
 <li>The PHP extensions are in the files of a release, as it said. They need an older Linux than before (glibc 2.35).</li>
 </ul>
 </div></div></section><section class="np-release"><header><h2 id="030">0.3.0<a class="headerlink" href="#030" title="Permanent link">&para;</a></h2></header><div class="np-changes">
