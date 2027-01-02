@@ -14,6 +14,12 @@ theme:
   favicon: assets/favicon.svg
   font: false  # the fonts belong to the design, see website/templates/main.html
   palette:
+    - media: "(prefers-color-scheme)"
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/brightness-auto
+        name: Follows your system. Switch to light mode
     - media: "(prefers-color-scheme: light)"
       scheme: default
       primary: custom
@@ -27,7 +33,7 @@ theme:
       accent: custom
       toggle:
         icon: material/weather-sunny
-        name: Switch to light mode
+        name: Switch to your system setting
   features:
     - navigation.sections
     - navigation.expand

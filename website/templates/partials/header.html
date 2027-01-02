@@ -40,6 +40,18 @@
       </div>
     </details>
     {% include "partials/palette.html" %}
+    {#- The setting of the system, unless the visitor chose another. Kept before the page is drawn, so that it does not flash.
+        What was kept when there were only two settings has another place in the list: it is not known if anyone chose it. -#}
+    <script>
+      (function () {
+        var media = "(prefers-color-scheme)";
+        var inputs = document.querySelectorAll("[name=__palette]");
+        var kept = __md_get("__palette");
+        var input = kept && kept.color && inputs[kept.index];
+        if (!input || input.getAttribute("data-md-color-media") !== kept.color.media)
+          __md_set("__palette", { index: 0, color: { media: media, scheme: "default", primary: "custom", accent: "custom" } });
+      })();
+    </script>
     {% include "partials/javascripts/palette.html" %}
   </nav>
   <div class="np-bar" id="np-bar" aria-label="The date used in the examples"></div>

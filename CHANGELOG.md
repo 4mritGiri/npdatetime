@@ -11,6 +11,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A link to a day of the patro, such as `/patro/2083-09-18`, shows that day on a calendar in WhatsApp, Facebook, Slack and others. The
   first page and the patro show today. There are pages for this and the next BS year.
 - The Java, .NET and C packages of a release also work on a Mac with an Intel processor.
+- The patro can be copied as a picture, alone or with the chosen day, and saved as a wallpaper in the size of the screen.
+- The patro shows the tithi, nakshatra, yoga, karana and bar of this minute beside the calendar, with when each ends and what
+  comes next. It changes by itself. Other days show what is there at sunrise.
 - A date knows whether the calendar of its year is final: `is_confirmed` in Python, and the same in every language. The calendar is
   published up to BS 2083. When the next one is out, `{"confirmed": 2084}` in your calendar data says so before you update.
 - `warnUnconfirmed` of the picker, `warn_unconfirmed` in Django: under a date in a later year the field says that the date can still
@@ -19,11 +22,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 - The website, every README and llms.txt say that **future BS dates can change**: Nepal finalizes each year only shortly before it
   begins. They also say how to update, and how to use your own calendar data in each language.
+- The website follows the light or dark setting of the system, also when that changes. The button at the top still chooses one.
 - The Lokta design of the website is a record on handmade paper, without printed borders, and red is only for days off and today.
 - The heading of the calendar shows the year, then the month. For the month first, as before: `headerOrder: "month-year"`, in
   Django `header_order="month-year"`.
 
 ### Fixed
+- On a phone the button for light and dark was partly outside the screen on the website.
 - The PHP extensions are in the files of a release, as it said. They need an older Linux than before (glibc 2.35).
 
 ## 0.3.0
