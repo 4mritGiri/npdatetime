@@ -17,6 +17,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `panchang()` has the choghadiya in every language: `day_choghadiya` (दिन फल) and `night_choghadiya` (रात्रि फल), eight parts each with
   name, start, end and whether it is a good one. `moon_phase` is the phase in words, such as Waning crescent, घट्दो अर्धचन्द्र.
 - The patro shows both tables with the part of this minute marked, the phase of the moon, and the way of the sun from sunrise to sunset.
+- The patro has the way of the moon from moonrise to moonset, the moon of this second (direction, height, distance, next new and full
+  moon), and a model of the lunar month in which the moon can be moved.
+- `Moon::at` in Rust and `moon(Date.now())` in the JavaScript package: the moon as it is seen from Kathmandu at any moment.
 - A date knows whether the calendar of its year is final: `is_confirmed` in Python, and the same in every language. The calendar is
   published up to BS 2083. When the next one is out, `{"confirmed": 2084}` in your calendar data says so before you update.
 - `warnUnconfirmed` of the picker, `warn_unconfirmed` in Django: under a date in a later year the field says that the date can still
@@ -33,6 +36,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 - On a phone the button for light and dark was partly outside the screen on the website.
+- The distance of the moon in Rust (`moon_distance`) was up to some hundred kilometres off.
 - The PHP extensions are in the files of a release, as it said. They need an older Linux than before (glibc 2.35).
 
 ## 0.3.0

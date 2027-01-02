@@ -37,7 +37,7 @@ Call `free()` on dates you make in large numbers. They live outside JavaScript's
 ## Panchang and festivals
 
 ```javascript
-import { festivals } from "@4mritgiri/npdatetime/pkg/npdatetime_wasm.js";
+import { festivals, moon } from "@4mritgiri/npdatetime/pkg/npdatetime_wasm.js";
 
 const day = new NepaliDate(2083, 9, 18).panchang();
 day.tithi[0].name;                         // Krishna Dashami, and it can change during the day
@@ -45,6 +45,8 @@ new Date(day.nakshatra[0].end);            // moments are milliseconds, as in Da
 new Date(day.sunrise);
 day.moonPhase.nameNp;                      // घट्दो अर्धचन्द्र
 day.dayChoghadiya.filter((x) => x.good);   // Shubh, Labh and Amrit, each with start and end; nightChoghadiya too
+
+moon(Date.now());                          // { altitude, azimuth, distance, lit, nextFull, rise, set, … } from Kathmandu
 
 // also for years before 1975 and after 2100
 festivals(2083).filter((x) => x.holiday);  // [{ name: "New Year", nameNp: "नयाँ वर्ष", bs: [2083, 1, 1], ad: [2026, 4, 14], … }, …]

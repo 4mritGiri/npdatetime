@@ -85,14 +85,33 @@ const LAT_TERMS: &[LunarTerm] = &[
     LunarTerm::new(2, 0, 0, 1, 0.032573),
 ];
 
-/// Periodic terms for Moon's distance (unit: km)
+/// Periodic terms for Moon's distance (unit: km), those of table 47.A above 10 km
 const DIST_TERMS: &[LunarTerm] = &[
     LunarTerm::new(0, 0, 1, 0, -20905.355),
     LunarTerm::new(2, 0, -1, 0, -3699.111),
-    LunarTerm::new(2, 0, 0, 0, -2955.962),
+    LunarTerm::new(2, 0, 0, 0, -2955.968),
     LunarTerm::new(0, 0, 2, 0, -569.925),
-    LunarTerm::new(2, 0, 1, 0, 108.743),
-    LunarTerm::new(2, -1, -1, 0, -104.755),
+    LunarTerm::new(2, 0, -2, 0, 246.158),
+    LunarTerm::new(2, -1, 0, 0, -204.586),
+    LunarTerm::new(2, 0, 1, 0, -170.733),
+    LunarTerm::new(2, -1, -1, 0, -152.138),
+    LunarTerm::new(0, 1, -1, 0, -129.620),
+    LunarTerm::new(1, 0, 0, 0, 108.743),
+    LunarTerm::new(0, 1, 1, 0, 104.755),
+    LunarTerm::new(0, 0, 1, -2, 79.661),
+    LunarTerm::new(0, 1, 0, 0, 48.888),
+    LunarTerm::new(4, 0, -1, 0, -34.782),
+    LunarTerm::new(2, 1, 0, 0, 30.824),
+    LunarTerm::new(2, 1, -1, 0, 24.208),
+    LunarTerm::new(0, 0, 3, 0, -23.210),
+    LunarTerm::new(4, 0, -2, 0, -21.636),
+    LunarTerm::new(1, 1, 0, 0, -16.675),
+    LunarTerm::new(2, 0, -3, 0, 14.403),
+    LunarTerm::new(2, -1, 1, 0, -12.831),
+    LunarTerm::new(4, 0, 0, 0, -11.650),
+    LunarTerm::new(2, 0, 2, 0, -10.445),
+    LunarTerm::new(2, 0, 0, -2, 10.321),
+    LunarTerm::new(2, -1, -2, 0, 10.056),
 ];
 
 /// Fundamental arguments of Moon's motion
@@ -252,5 +271,6 @@ mod tests {
         assert!((Elp2000Calculator::geocentric_longitude(jd) - 133.162655).abs() < 0.005);
         assert!((Elp2000Calculator::apparent_longitude(jd) - 133.167265).abs() < 0.006);
         assert!((Elp2000Calculator::latitude(jd) + 3.229126).abs() < 0.03);
+        assert!((Elp2000Calculator::distance(jd) - 368409.7).abs() < 30.0);
     }
 }

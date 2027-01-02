@@ -5,9 +5,11 @@
  * `day` is the number of a day from 1 January 1970, as in picker.js. Moments are milliseconds, as in Date.
  */
 import { CALENDARS } from "../picker.js";
-import init, { BsDate, festivals, panchang as ofDate } from "../pkg/npdatetime_wasm.js";
+import init, { BsDate, festivals, moon, moonPhase, panchang as ofDate } from "../pkg/npdatetime_wasm.js";
 
 await init();
+
+export { moon, moonPhase };
 
 /** Ask once for each key. */
 function kept(ask) {

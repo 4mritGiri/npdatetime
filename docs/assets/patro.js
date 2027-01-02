@@ -1,6 +1,7 @@
 /** The patro: a month on the wall, the panchang of a day and of a month, and the whole year with its festivals. */
 import { CALENDARS, fiscalQuarter, fiscalYear, toSerial } from "../picker.js";
 import { MONTHS, SHORT, WEEKDAYS, drawMonth, el, isOfficial, keepDay, keptDay, longAD, longBS, nepali, today, weekday } from "./calendar.js";
+import { drawMoon, face, moonMonth, moonWay } from "./moon.js";
 import { copy, picture, save } from "./picture.js";
 import { SKY, clock, dayOf, events as eventsOf, panchang } from "./panchang.js";
 
@@ -18,17 +19,6 @@ const both = (x) => [x.name, " ", el("span", { lang: "ne" }, x.nameNp)];
 const list = (rows) => el("dl", { className: "np-answers" }, ...rows.flatMap(([name, ...value]) => [el("dt", {}, name), el("dd", {}, el("span", {}, ...value.flat()))]));
 
 /* ---- one day ---- */
-/** The moon as it looks from Nepal: lit on the right while it grows. */
-function moonPicture(angle) {
-  const grows = angle < 180;
-  const bulge = Math.cos((angle * Math.PI) / 180);
-  const outer = `M50 6A44 44 0 0 ${grows ? 1 : 0} 50 94`;
-  const inner = `A${44 * Math.abs(bulge)} 44 0 0 ${bulge > 0 === grows ? 0 : 1} 50 6`;
-  const box = el("div", { className: "np-moon" });
-  box.innerHTML = `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44"/><path d="${outer}${inner}"/></svg>`;
-  return box;
-}
-
 const PARTS = [["Tithi", "tithi"], ["Nakshatra", "nakshatra"], ["Yoga", "yoga"], ["Karana", "karana"]];
 /** What is there at a moment after the sunrise of `from`, and what comes after it. */
 function at(part, moment, from) {
@@ -65,7 +55,7 @@ function drawDay(sky) {
   const away = day - today();
   const [now] = sky.tithi;
   $("np-day").replaceChildren(
-    el("div", { className: "np-day-head" }, el("div", {}, el("p", { className: "np-big", lang: "ne" }, short(longBS(day, BS, 1))), el("p", { lang: "ne" }, `${nepali.n(y)}, ${now.nameNp}`)), moonPicture(sky.elongation)),
+    el("div", { className: "np-day-head" }, el("div", {}, el("p", { className: "np-big", lang: "ne" }, short(longBS(day, BS, 1))), el("p", { lang: "ne" }, `${nepali.n(y)}, ${now.nameNp}`)), el("div", { className: "np-moon", innerHTML: face(sky.elongation) })),
     ...events(day).map((x) => el("p", { className: `np-feast${x.holiday ? " holiday" : ""}` }, el("b", { lang: "ne" }, x.nameNp), ` ${x.name}`)),
     list([
       ["AD", longAD(day)],
@@ -80,39 +70,63 @@ function drawDay(sky) {
   );
 }
 
-/* ---- the sun of the day, and its eight parts ---- */
+/* ---- the ways of the sun and the moon, and the eight parts of the day ---- */
 const SVG = "http://www.w3.org/2000/svg";
 const shape = (name, attributes) => {
   const node = document.createElementNS(SVG, name);
   for (const [key, value] of Object.entries(attributes)) node.setAttribute(key, value);
   return node;
 };
-/** Where the sun is on the curve, `t` from 0 at sunrise to 1 at sunset. */
+/** A point of the curve, `t` from 0 at the rise to 1 at the set. */
 const onCurve = (t) => [24 + 432 * t, 124 - 96 * Math.sin(Math.PI * t)];
 const curve = (to) => Array.from({ length: 61 }, (_, i) => onCurve((to * i) / 60).map((x) => x.toFixed(1)).join(" ")).join("L");
 
-function drawSun() {
-  const { sunrise, sunset } = panchang(day);
-  const minutes = Math.round((sunset - sunrise) / 60000);
-  const gone = day === today() ? (Date.now() - sunrise) / (sunset - sunrise) : 0;
-  const part = Math.max(0, Math.min(1, gone));
+/** A way over the sky in the figure `id`. `gone` is the moment until which it is done, if any; `mark(x, y)` draws what is there. */
+function drawWay(id, { from, to, gone, says, labels, mark }) {
   const svg = shape("svg", { viewBox: "0 0 480 146", "aria-hidden": "true" });
   svg.append(shape("path", { class: "all", d: `M${curve(1)}Z` }));
-  if (part > 0) svg.append(shape("path", { class: "gone", d: `M${curve(part)}L${onCurve(part)[0].toFixed(1)} 124L24 124Z` }));
+  const part = gone === null ? 0 : (gone - from) / (to - from);
+  if (part > 0) svg.append(shape("path", { class: "gone", d: `M${curve(Math.min(1, part))}L${onCurve(Math.min(1, part))[0].toFixed(1)} 124L24 124Z` }));
   svg.append(shape("path", { class: "ground", d: "M6 124H474" }), shape("path", { class: "way", d: `M${curve(1)}` }));
-  if (gone > 0 && gone < 1) {
-    const [cx, cy] = onCurve(part);
-    svg.append(shape("circle", { class: "glow", cx, cy, r: 17 }), shape("circle", { class: "sun", cx, cy, r: 9 }));
-  }
-  const at = (name, moment) => el("span", {}, `${name} `, el("b", {}, clock(moment)));
-  const left = Math.ceil((sunset - Date.now()) / 60000);
-  const length = (m) => `${m >= 60 ? `${Math.floor(m / 60)} h ` : ""}${m % 60} min`;
-  const now = gone > 0 && gone < 1 ? `, ${length(left)} left` : "";
-  $("np-sun").replaceChildren(
-    el("figcaption", {}, `${length(minutes)} of daylight${now}`),
-    svg,
-    el("div", {}, at("Sunrise", sunrise), at("Midday", (sunrise + sunset) / 2), at("Sunset", sunset)),
-  );
+  if (part > 0 && part < 1) svg.append(...mark(...onCurve(part)));
+  $(id).replaceChildren(el("figcaption", {}, says), svg, el("div", {}, ...labels.map(([name, text]) => el("span", {}, `${name} `, el("b", {}, text)))));
+}
+
+function drawSun() {
+  const { sunrise, sunset } = panchang(day);
+  const length = (ms) => `${Math.floor(Math.round(ms / 60000) / 60)} h ${Math.round(ms / 60000) % 60} min`;
+  const now = Date.now();
+  const shines = day === today() && now > sunrise && now < sunset;
+  drawWay("np-sun", {
+    from: sunrise,
+    to: sunset,
+    gone: day === today() ? now : null,
+    says: `${length(sunset - sunrise)} of daylight${shines ? `, ${length(sunset - now)} left` : ""}`,
+    labels: [["Sunrise", clock(sunrise)], ["Midday", clock((sunrise + sunset) / 2)], ["Sunset", clock(sunset)]],
+    mark: (cx, cy) => [shape("circle", { class: "glow", cx, cy, r: 17 }), shape("circle", { class: "sun", cx, cy, r: 9 })],
+  });
+}
+
+/** Today: the way the moon is on, or the next one. Another day: the one that begins on that day, or else the next. */
+function drawMoonWay() {
+  const live = day === today();
+  const { moonrise, sunrise } = panchang(day);
+  const way = moonWay(live ? Date.now() : moonrise ? moonrise + 60000 : sunrise, live, sunrise);
+  drawWay("np-moonway", {
+    ...way,
+    mark(x, y) {
+      const disc = shape("svg", { x: x - 14, y: y - 14, width: 28, height: 28, viewBox: "0 0 100 100" });
+      disc.innerHTML = face(way.elongation);
+      return [shape("circle", { class: "glow", cx: x, cy: y, r: 19 }), disc];
+    },
+  });
+}
+
+/** The moon of this second today, and at sunrise on another day. */
+function drawLuna() {
+  const live = day === today();
+  const { sunrise, moonPhase } = panchang(day);
+  drawMoon($("np-luna"), live ? Date.now() : sunrise, moonPhase, live);
 }
 
 /** Choghadiya: eight parts of the day or the night. The one of this minute is marked. */
@@ -137,6 +151,7 @@ function drawClock() {
   const sky = panchang(day);
   drawNow();
   drawSun();
+  drawMoonWay();
   drawEight("np-eight-day", sky.dayChoghadiya);
   drawEight("np-eight-night", sky.nightChoghadiya);
 }
@@ -175,7 +190,7 @@ function drawPanchang(sky) {
         ["Moon phase", both(sky.moonPhase), ` ${sky.moonLit}% lit`],
         ["Sun in", both(sky.sunRashi)],
         ["Moon in", runs(sky.moonRashi)],
-      ]),
+      ], el("figure", { id: "np-moonway", className: "np-sun np-moonway" })),
       group("Month and year", [
         ["Lunar month", sky.leapMonth ? "Leap month (adhik) of " : "", both(sky.lunarMonth)],
         ["Paksha", both(sky.paksha), sky.paksha.name === "Shukla" ? ", the moon grows" : ", the moon shrinks"],
@@ -270,6 +285,7 @@ function drawYear(y) {
 }
 
 /* ---- the chosen day ---- */
+const turnModel = moonMonth($("np-orbit"));
 let day = today();
 
 /** Whether website/previews.mjs made a page for the day. Its address has no "?", so a shared link shows that day. */
@@ -306,6 +322,9 @@ function draw() {
   drawDay(sky);
   drawPanchang(sky);
   drawClock();
+  $("np-luna-title").textContent = day === today() ? "The moon now" : `The moon at sunrise of ${longBS(day, BS)}`;
+  drawLuna();
+  turnModel(sky.elongation, sky.moonPhase);
   drawTable();
   drawYear(y);
 }
@@ -454,5 +473,9 @@ function tick() {
     wait();
   }, 60000 - (Date.now() % 60000) + 50);
 })();
+// The moon moves each second, while someone can see it.
+let lunaInView = false;
+new IntersectionObserver(([x]) => (lunaInView = x.isIntersecting)).observe($("np-luna"));
+setInterval(() => lunaInView && !document.hidden && day === today() && day === shownToday && drawLuna(), 1000);
 // Timers sleep in a hidden page.
 document.addEventListener("visibilitychange", () => document.hidden || tick());

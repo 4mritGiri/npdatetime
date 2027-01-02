@@ -5,13 +5,14 @@
 //! turning of the Earth was not measured then ([`utc_to_dynamical`]).
 
 use crate::astronomical::calendar::BsDate;
-use crate::astronomical::core::time::{get_ayanamsha, npt_to_utc, utc_to_dynamical};
+use crate::astronomical::core::time::{get_ayanamsha, utc_to_dynamical};
 use crate::astronomical::core::{JulianDay, constants::*};
 use crate::astronomical::fields::{Fields, Value};
 use crate::astronomical::lunar::{Elp2000Calculator, TithiCalculator};
+use crate::astronomical::moon::moon_times;
 use crate::astronomical::solar::position::SolarCalculator;
 use crate::astronomical::solar::sankranti::SankrantiFinder;
-use crate::astronomical::solar::sunrise::{obliquity, sun_times};
+use crate::astronomical::solar::sunrise::sun_times;
 use crate::core::date::{days_to_gregorian, gregorian_days_in_month, gregorian_to_days};
 use crate::core::error::{NpdatetimeError, Result};
 
@@ -221,7 +222,7 @@ impl Angle {
     }
 
     /// Degrees in a day, on average
-    fn speed(self) -> f64 {
+    pub(crate) fn speed(self) -> f64 {
         match self {
             Angle::Elongation => 12.1907,
             Angle::Moon => 13.1764,
@@ -583,50 +584,20 @@ fn karana(index: u8) -> Name {
     } as usize]
 }
 
-/// Height of the moon's upper edge over the horizon of Kathmandu, in degrees
-fn moon_height(jd: JulianDay) -> f64 {
-    let even = utc_to_dynamical(jd);
-    let longitude = Elp2000Calculator::apparent_longitude(even) * DEG_TO_RAD;
-    let latitude = Elp2000Calculator::latitude(even) * DEG_TO_RAD;
-    let tilt = obliquity(even) * DEG_TO_RAD;
-    let ascension =
-        (longitude.sin() * tilt.cos() - latitude.tan() * tilt.sin()).atan2(longitude.cos());
-    let declination =
-        (latitude.sin() * tilt.cos() + latitude.cos() * tilt.sin() * longitude.sin()).asin();
-    // Meeus, formula 12.4, for the turning of the Earth
-    let hour = 280.46061837 + 360.98564736629 * (jd.0 - J2000_0) + NEPAL_LONGITUDE;
-    let hour_angle = hour.rem_euclid(FULL_CIRCLE) * DEG_TO_RAD - ascension;
-    let here = NEPAL_LATITUDE * DEG_TO_RAD;
-    let height =
-        (here.sin() * declination.sin() + here.cos() * declination.cos() * hour_angle.cos()).asin();
-    // At its rise the centre stands at 0.125 degrees: parallax, less refraction and its radius
-    height * RAD_TO_DEG - 0.125
+/// The name of a phase at a moment: new, half or full for about half a day on both sides
+pub fn phase_name(elongation: f64) -> Name {
+    let turn = elongation.rem_euclid(FULL_CIRCLE);
+    let nearest = (turn / 90.0).round();
+    MOON_PHASES[if (turn - nearest * 90.0).abs() < 6.1 {
+        nearest as usize % 4 * 2
+    } else {
+        (turn / 90.0) as usize * 2 + 1
+    }]
 }
 
-/// Moonrise and moonset between midnight and midnight in Nepal
-fn moon_times(day: i64) -> (Option<JulianDay>, Option<JulianDay>) {
-    let midnight = npt_to_utc(JulianDay::from_day(day, 0.0));
-    let (mut rise, mut set) = (None, None);
-    let mut was_up = moon_height(midnight) > 0.0;
-    for i in 1..=48 {
-        let mut high = midnight.add_days(f64::from(i) / 48.0);
-        let up = moon_height(high) > 0.0;
-        if up == was_up {
-            continue;
-        }
-        was_up = up;
-        let mut low = high.add_days(-1.0 / 48.0);
-        while high.diff_days(&low) > 1e-5 {
-            let middle = low.add_days(high.diff_days(&low) / 2.0);
-            if (moon_height(middle) > 0.0) == up {
-                high = middle;
-            } else {
-                low = middle;
-            }
-        }
-        *if up { &mut rise } else { &mut set } = Some(high);
-    }
-    (rise, set)
+/// The tithi at a moment
+pub fn tithi_name(elongation: f64) -> Name {
+    TITHIS[(elongation.rem_euclid(FULL_CIRCLE) / TITHI_DEGREES) as usize % 30]
 }
 
 #[cfg(test)]

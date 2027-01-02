@@ -17,6 +17,8 @@ hide:
 
 **What is choghadiya (दिन फल, रात्रि फल)?** The time from sunrise to sunset has eight equal parts, and so has the night. The weekday decides which of seven names comes first. By tradition Amrit, Shubh and Labh are good for beginning something, and Char is used for journeys. Between midnight and sunrise the night still belongs to the day before.
 
+**Where do the numbers of the moon come from?** They are calculated each second for Kathmandu: the direction from north by east, the height with the bending of light by the air, and the distance from the centre of the Earth. They agree with astronomical tables to about 0.1 degrees, and the distance to about 50 km. The picture is turned as the moon is in the sky. In the model of the lunar month the moon goes around evenly, and the sizes are not to scale.
+
 **How are festivals found?** Most depend on a tithi. Dashain's Tika, for example, is on the tenth tithi of the bright half of Ashwin. Each has a rule: the lunar month, the tithi, and the hour at which that tithi must be there. Leap months are passed over. National days have a fixed date.
 
 **Are the festivals official?** The government's calendar committee has the last word. Holidays of the years 2075 to 2083 were compared with published calendars, and six days that the committee chose differently are corrected. In all other years a festival can be a day earlier or later than announced.

@@ -346,6 +346,62 @@ pub fn panchang(year: i32, month: u8, day: u8) -> Result<JsValue, JsValue> {
         .map_err(|e| JsValue::from_str(&e.to_string()))
 }
 
+/// The moon as it is seen from Kathmandu at a moment
+///
+/// @param {number} moment - Milliseconds since 1970, as in Date
+/// @returns {Object} Degrees: azimuth (from north by east), altitude, elongation (from the sun), and litEdge and north
+///   (from straight up towards the left). distance in km, lit from 0 to 100. Moments: nextNew, nextFull, and rise, highest
+///   and set of the way over the sky that it is on, or of the next one when up is false. highestAltitude in degrees.
+///
+/// @example
+/// moon(Date.now()).altitude; // below 0 it is down
+#[wasm_bindgen]
+pub fn moon(moment: f64) -> Result<JsValue, JsValue> {
+    use npdatetime::astronomical::core::JulianDay;
+    // The years that the panchang has
+    if !(-64_000_000_000_000.0..=254_000_000_000_000.0).contains(&moment) {
+        return Err(JsValue::from_str("The moon is for the years -56 to 9999 AD"));
+    }
+    let moon = npdatetime::astronomical::Moon::at(JulianDay(moment / 86_400_000.0 + 2440587.5));
+    let result = object(vec![
+        ("next_new", Value::Time(moon.next_new)),
+        ("next_full", Value::Time(moon.next_full)),
+        ("up", Value::Flag(moon.up)),
+        ("rise", Value::Time(moon.rise)),
+        ("highest", Value::Time(moon.highest)),
+        ("set", Value::Time(moon.set)),
+    ]);
+    for (name, value) in [
+        ("azimuth", moon.azimuth),
+        ("altitude", moon.altitude),
+        ("distance", moon.distance),
+        ("lit", moon.lit),
+        ("elongation", moon.elongation),
+        ("litEdge", moon.lit_edge),
+        ("north", moon.north),
+        ("highestAltitude", moon.highest_altitude),
+    ] {
+        js_sys::Reflect::set(&result, &name.into(), &value.into())?;
+    }
+    Ok(result)
+}
+
+/// The names of a phase
+///
+/// @param {number} elongation - From the sun to the moon, in degrees: 0 at new moon, 180 at full moon
+/// @returns {Object} {name, nameNp, tithi, tithiNp}
+#[wasm_bindgen(js_name = moonPhase)]
+pub fn moon_phase(elongation: f64) -> JsValue {
+    use npdatetime::astronomical::panchang::{phase_name, tithi_name};
+    let (phase, tithi) = (phase_name(elongation), tithi_name(elongation));
+    object(vec![
+        ("name", Value::Text(phase.en)),
+        ("name_np", Value::Text(phase.np)),
+        ("tithi", Value::Text(tithi.en)),
+        ("tithi_np", Value::Text(tithi.np)),
+    ])
+}
+
 /// The holidays and festivals of a BS year, in the order of their days
 ///
 /// @param {number} bsYear - 1 to 9999

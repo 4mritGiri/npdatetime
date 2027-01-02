@@ -200,6 +200,27 @@ export function festivals(bs_year: number, astronomical?: boolean | null): Array
 export function init(): void;
 
 /**
+ * The moon as it is seen from Kathmandu at a moment
+ *
+ * @param {number} moment - Milliseconds since 1970, as in Date
+ * @returns {Object} Degrees: azimuth (from north by east), altitude, elongation (from the sun), and litEdge and north
+ *   (from straight up towards the left). distance in km, lit from 0 to 100. Moments: nextNew, nextFull, and rise, highest
+ *   and set of the way over the sky that it is on, or of the next one when up is false. highestAltitude in degrees.
+ *
+ * @example
+ * moon(Date.now()).altitude; // below 0 it is down
+ */
+export function moon(moment: number): any;
+
+/**
+ * The names of a phase
+ *
+ * @param {number} elongation - From the sun to the moon, in degrees: 0 at new moon, 180 at full moon
+ * @returns {Object} {name, nameNp, tithi, tithiNp}
+ */
+export function moonPhase(elongation: number): any;
+
+/**
  * The panchang of an AD date. See `NepaliDate.panchang()`.
  */
 export function panchang(year: number, month: number, day: number): any;
@@ -238,6 +259,8 @@ export interface InitOutput {
     readonly confirmedYear: () => number;
     readonly festivals: (a: number, b: number, c: number) => void;
     readonly init: () => void;
+    readonly moon: (a: number, b: number) => void;
+    readonly moonPhase: (a: number) => number;
     readonly nepalidate_addDays: (a: number, b: number, c: number) => void;
     readonly nepalidate_fiscalQuarter: (a: number) => number;
     readonly nepalidate_fiscalYear: (a: number, b: number) => void;
