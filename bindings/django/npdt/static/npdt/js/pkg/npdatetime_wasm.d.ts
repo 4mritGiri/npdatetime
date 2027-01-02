@@ -231,6 +231,13 @@ export function panchang(year: number, month: number, day: number): any;
 export function resetCalendar(): void;
 
 /**
+ * The equinoxes and solstices of an AD year
+ *
+ * @returns {Array} Four of {name, nameNp, at}, from March to December. `at` is a moment in milliseconds.
+ */
+export function seasons(year: number): Array<any>;
+
+/**
  * Use corrected BS years for every conversion.
  *
  * @param {string} json - Month lengths: {"2083": [31, 31, ...]},
@@ -240,6 +247,27 @@ export function resetCalendar(): void;
  * @throws {string} when the data cannot be right; the calendar stays as it was
  */
 export function setCalendar(json: string): string;
+
+/**
+ * The sky over Kathmandu at a moment: the sun, the moon, the planets and how the stars are turned
+ *
+ * @param {number} moment - Milliseconds since 1970, as in Date
+ * @returns {Object} sun and moon: {azimuth, altitude, distance}, in degrees and km. planets: the same with name, nameNp and
+ *   magnitude, from Mercury to Saturn. stars: nine numbers, the rows of a matrix. Multiplied with the direction of a star in
+ *   the coordinates of 2000 (x to ascension 0, y to 6 hours, z to the pole) they give how far it is to the east, north and up.
+ *
+ * @example
+ * sky(Date.now()).sun.altitude; // below 0 it is night
+ */
+export function sky(moment: number): any;
+
+/**
+ * The light of an AD date in Kathmandu
+ *
+ * @returns {Object} Moments: astronomicalDawn, nauticalDawn and civilDawn (the sun is 18, 12 and 6 degrees below the
+ *   horizon), sunrise, noon (the sun is highest), sunset, civilDusk, nauticalDusk and astronomicalDusk
+ */
+export function sunDay(year: number, month: number, day: number): any;
 
 export type InitInput = RequestInfo | URL | Response | BufferSource | WebAssembly.Module;
 
@@ -280,7 +308,10 @@ export interface InitOutput {
     readonly nepalidate_today: (a: number) => void;
     readonly panchang: (a: number, b: number, c: number, d: number) => void;
     readonly resetCalendar: () => void;
+    readonly seasons: (a: number, b: number) => void;
     readonly setCalendar: (a: number, b: number, c: number) => void;
+    readonly sky: (a: number, b: number) => void;
+    readonly sunDay: (a: number, b: number, c: number, d: number) => void;
     readonly __wbg_nepalidate_free: (a: number, b: number) => void;
     readonly nepalidate_year: (a: number) => number;
     readonly nepalidate_month: (a: number) => number;

@@ -5,11 +5,11 @@
  * `day` is the number of a day from 1 January 1970, as in picker.js. Moments are milliseconds, as in Date.
  */
 import { CALENDARS } from "../picker.js";
-import init, { BsDate, festivals, moon, moonPhase, panchang as ofDate } from "../pkg/npdatetime_wasm.js";
+import init, { BsDate, festivals, moon, moonPhase, panchang as ofDate, seasons, sky, sunDay as lightOf } from "../pkg/npdatetime_wasm.js";
 
 await init();
 
-export { moon, moonPhase };
+export { moon, moonPhase, seasons, sky };
 
 /** Ask once for each key. */
 function kept(ask) {
@@ -24,6 +24,12 @@ function kept(ask) {
 export const panchang = kept((day) => {
   const { y, m, d } = CALENDARS.AD.parts(day);
   return ofDate(y, m, d);
+});
+
+/** Dawn, sunrise, noon, sunset and dusk of a day: see `sunDay()` of the library. */
+export const sunDay = kept((day) => {
+  const { y, m, d } = CALENDARS.AD.parts(day);
+  return lightOf(y, m, d);
 });
 
 /** { name: "Krishna Navami", nameNp: "नवमी" }: the tithi at sunrise, which a printed calendar gives for the day. */
@@ -44,6 +50,9 @@ const offset = kept((year) => {
 export const clock = (moment) => CLOCK.format(moment + 30000);
 /** The day it is in Nepal at a moment, by the clock of that time. */
 export const dayOf = (moment) => Math.floor((moment + 30000 + offset(new Date(moment).getUTCFullYear())) / 86400000);
+
+/** The moment at which a day begins. */
+export const midnight = (day) => day * 86400000 - offset(CALENDARS.AD.parts(day).y);
 
 /* ---- the astronomical calendar ---- */
 const starts = kept((year) => BsDate.monthStarts(year));

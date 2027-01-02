@@ -37,7 +37,7 @@ Call `free()` on dates you make in large numbers. They live outside JavaScript's
 ## Panchang and festivals
 
 ```javascript
-import { festivals, moon } from "@4mritgiri/npdatetime/pkg/npdatetime_wasm.js";
+import { festivals, moon, seasons, sky, sunDay } from "@4mritgiri/npdatetime/pkg/npdatetime_wasm.js";
 
 const day = new NepaliDate(2083, 9, 18).panchang();
 day.tithi[0].name;                         // Krishna Dashami, and it can change during the day
@@ -47,12 +47,15 @@ day.moonPhase.nameNp;                      // घट्दो अर्धचन
 day.dayChoghadiya.filter((x) => x.good);   // Shubh, Labh and Amrit, each with start and end; nightChoghadiya too
 
 moon(Date.now());                          // { altitude, azimuth, distance, lit, nextFull, rise, set, … } from Kathmandu
+sky(Date.now()).sun.altitude;              // below 0 it is down; also moon, and planets from Mercury to Saturn
+sunDay(2027, 1, 2).civilDawn;              // first light of an AD date; also sunrise, noon, sunset, nauticalDusk, …
+seasons(2027)[0];                          // { name: "March equinox", nameNp: "वसन्त विषुव", at: … }
 
 // also for years before 1975 and after 2100
 festivals(2083).filter((x) => x.holiday);  // [{ name: "New Year", nameNp: "नयाँ वर्ष", bs: [2083, 1, 1], ad: [2026, 4, 14], … }, …]
 ```
 
-Festivals are calculated from their tithi. The government can announce the neighbouring day. See the [patro](patro.md).
+Festivals are calculated from their tithi. The government can announce the neighbouring day. See the [patro](patro.md), and the [sky](sky.md) for the sun, the moon and the stars.
 
 ## Your own calendar
 

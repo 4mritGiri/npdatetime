@@ -357,12 +357,7 @@ pub fn panchang(year: i32, month: u8, day: u8) -> Result<JsValue, JsValue> {
 /// moon(Date.now()).altitude; // below 0 it is down
 #[wasm_bindgen]
 pub fn moon(moment: f64) -> Result<JsValue, JsValue> {
-    use npdatetime::astronomical::core::JulianDay;
-    // The years that the panchang has
-    if !(-64_000_000_000_000.0..=254_000_000_000_000.0).contains(&moment) {
-        return Err(JsValue::from_str("The moon is for the years -56 to 9999 AD"));
-    }
-    let moon = npdatetime::astronomical::Moon::at(JulianDay(moment / 86_400_000.0 + 2440587.5));
+    let moon = npdatetime::astronomical::Moon::at(julian_day(moment)?);
     let result = object(vec![
         ("next_new", Value::Time(moon.next_new)),
         ("next_full", Value::Time(moon.next_full)),
@@ -371,7 +366,7 @@ pub fn moon(moment: f64) -> Result<JsValue, JsValue> {
         ("highest", Value::Time(moon.highest)),
         ("set", Value::Time(moon.set)),
     ]);
-    for (name, value) in [
+    with_numbers(result, &[
         ("azimuth", moon.azimuth),
         ("altitude", moon.altitude),
         ("distance", moon.distance),
@@ -380,10 +375,89 @@ pub fn moon(moment: f64) -> Result<JsValue, JsValue> {
         ("litEdge", moon.lit_edge),
         ("north", moon.north),
         ("highestAltitude", moon.highest_altitude),
-    ] {
-        js_sys::Reflect::set(&result, &name.into(), &value.into())?;
+    ])
+}
+
+/// A moment of JavaScript, in the years that the panchang has
+fn julian_day(moment: f64) -> Result<npdatetime::astronomical::core::JulianDay, JsValue> {
+    if !(-64_000_000_000_000.0..=254_000_000_000_000.0).contains(&moment) {
+        return Err(JsValue::from_str("The sky is for the years -56 to 9999 AD"));
     }
-    Ok(result)
+    Ok(npdatetime::astronomical::core::JulianDay(moment / 86_400_000.0 + 2440587.5))
+}
+
+fn with_numbers(object: JsValue, numbers: &[(&str, f64)]) -> Result<JsValue, JsValue> {
+    for (name, value) in numbers {
+        js_sys::Reflect::set(&object, &(*name).into(), &(*value).into())?;
+    }
+    Ok(object)
+}
+
+/// The sky over Kathmandu at a moment: the sun, the moon, the planets and how the stars are turned
+///
+/// @param {number} moment - Milliseconds since 1970, as in Date
+/// @returns {Object} sun and moon: {azimuth, altitude, distance}, in degrees and km. planets: the same with name, nameNp and
+///   magnitude, from Mercury to Saturn. stars: nine numbers, the rows of a matrix. Multiplied with the direction of a star in
+///   the coordinates of 2000 (x to ascension 0, y to 6 hours, z to the pole) they give how far it is to the east, north and up.
+///
+/// @example
+/// sky(Date.now()).sun.altitude; // below 0 it is night
+#[wasm_bindgen]
+pub fn sky(moment: f64) -> Result<JsValue, JsValue> {
+    use npdatetime::astronomical::{Sun, moon::moon_place, planets, sky::star_turn};
+    let jd = julian_day(moment)?;
+    let place = |object, azimuth, altitude, distance| {
+        with_numbers(object, &[("azimuth", azimuth), ("altitude", altitude), ("distance", distance)])
+    };
+    let sun = Sun::at(jd);
+    let (azimuth, altitude, distance) = moon_place(jd);
+    let result = js_sys::Object::new();
+    let set = |name: &str, value: &JsValue| js_sys::Reflect::set(&result, &name.into(), value);
+    set("sun", &place(object(vec![]), sun.azimuth, sun.altitude, sun.distance)?)?;
+    set("moon", &place(object(vec![]), azimuth, altitude, distance)?)?;
+    let list = js_sys::Array::new();
+    for x in planets(jd) {
+        let names = object(vec![("name", Value::Text(x.name.en)), ("name_np", Value::Text(x.name.np))]);
+        list.push(&with_numbers(place(names, x.azimuth, x.altitude, x.distance)?, &[("magnitude", x.magnitude)])?);
+    }
+    set("planets", &list)?;
+    let stars: js_sys::Array = star_turn(jd).into_iter().flatten().map(JsValue::from).collect();
+    set("stars", &stars)?;
+    Ok(result.into())
+}
+
+/// The light of an AD date in Kathmandu
+///
+/// @returns {Object} Moments: astronomicalDawn, nauticalDawn and civilDawn (the sun is 18, 12 and 6 degrees below the
+///   horizon), sunrise, noon (the sun is highest), sunset, civilDusk, nauticalDusk and astronomicalDusk
+#[wasm_bindgen(js_name = sunDay)]
+pub fn sun_day(year: i32, month: u8, day: u8) -> Result<JsValue, JsValue> {
+    let day = npdatetime::astronomical::SunDay::of_day(year, month, day).map_err(|e| JsValue::from_str(&e.to_string()))?;
+    Ok(object(vec![
+        ("astronomical_dawn", Value::Time(day.astronomical_dawn)),
+        ("nautical_dawn", Value::Time(day.nautical_dawn)),
+        ("civil_dawn", Value::Time(day.civil_dawn)),
+        ("sunrise", Value::Time(day.sunrise)),
+        ("noon", Value::Time(day.noon)),
+        ("sunset", Value::Time(day.sunset)),
+        ("civil_dusk", Value::Time(day.civil_dusk)),
+        ("nautical_dusk", Value::Time(day.nautical_dusk)),
+        ("astronomical_dusk", Value::Time(day.astronomical_dusk)),
+    ]))
+}
+
+/// The equinoxes and solstices of an AD year
+///
+/// @returns {Array} Four of {name, nameNp, at}, from March to December. `at` is a moment in milliseconds.
+#[wasm_bindgen]
+pub fn seasons(year: i32) -> Result<js_sys::Array, JsValue> {
+    if !(-55..=9998).contains(&year) {
+        return Err(JsValue::from_str("The seasons are for the years -55 to 9998 AD"));
+    }
+    Ok(npdatetime::astronomical::seasons(year)
+        .iter()
+        .map(|x| object(vec![("name", Value::Text(x.name.en)), ("name_np", Value::Text(x.name.np)), ("at", Value::Time(x.at))]))
+        .collect())
 }
 
 /// The names of a phase

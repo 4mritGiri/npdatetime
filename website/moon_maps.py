@@ -38,43 +38,66 @@ def look_up(image, row, column):
 
 def smaller(image, by):
     height, width = (x // by * by for x in image.shape)
-    return image[:height, :width].reshape(height // by, by, width // by, by).mean((1, 3))
+    return (
+        image[:height, :width].reshape(height // by, by, width // by, by).mean((1, 3))
+    )
 
 
 def main(colours, heights, out):
     colour = np.asarray(Image.open(colours).convert("RGB"), dtype=float)
-    height = smaller(tifffile.imread(heights).astype(float) / 2000, 2)  # half metres to km
+    height = smaller(
+        tifffile.imread(heights).astype(float) / 2000, 2
+    )  # half metres to km
 
     y, x = np.mgrid[0:SIZE, 0:SIZE] + 0.5 - SIZE / 2
     x, y = x / RADIUS, -y / RADIUS
     edge = np.hypot(x, y)
-    far = np.maximum(edge, 1)  # around the disc its edge goes on, so that it can be made smaller
+    far = np.maximum(
+        edge, 1
+    )  # around the disc its edge goes on, so that it can be made smaller
     x, y = x / far, y / far
     z = np.sqrt(np.maximum(1 - x * x - y * y, 0))
     latitude, longitude = np.arcsin(y), np.arctan2(x, z)
 
     def on_disc(image):
         rows, columns = image.shape[:2]
-        return look_up(image, (0.5 - latitude / np.pi) * rows - 0.5, (0.5 + longitude / (2 * np.pi)) * columns - 0.5)
+        return look_up(
+            image,
+            (0.5 - latitude / np.pi) * rows - 0.5,
+            (0.5 + longitude / (2 * np.pi)) * columns - 0.5,
+        )
 
     # km up for each km to the north and to the east
     rows = len(height)
     step = np.pi / rows * 1737.4
     parallel = np.cos((0.5 - (np.arange(rows) + 0.5) / rows) * np.pi)[:, None]
     north = -np.gradient(height, axis=0) / step
-    east = (np.roll(height, -1, 1) - np.roll(height, 1, 1)) / (2 * step * np.maximum(parallel, 0.05))
+    east = (np.roll(height, -1, 1) - np.roll(height, 1, 1)) / (
+        2 * step * np.maximum(parallel, 0.05)
+    )
     north, east = on_disc(north) * RELIEF, on_disc(east) * RELIEF
 
-    sin_lat, cos_lat, sin_lon, cos_lon = np.sin(latitude), np.cos(latitude), np.sin(longitude), np.cos(longitude)
+    sin_lat, cos_lat, sin_lon, cos_lon = (
+        np.sin(latitude),
+        np.cos(latitude),
+        np.sin(longitude),
+        np.cos(longitude),
+    )
     lean = [
         -(east * cos_lon - north * sin_lat * sin_lon),
         -(north * cos_lat),
         -(-east * sin_lon - north * sin_lat * cos_lon),
     ]
-    squares = [on_disc(colour)] + [np.repeat((128 + 127 * np.clip(a / LEAN, -1, 1))[..., None], 3, 2) for a in lean]
+    squares = [on_disc(colour)] + [
+        np.repeat((128 + 127 * np.clip(a / LEAN, -1, 1))[..., None], 3, 2) for a in lean
+    ]
     for square in squares:
-        square[edge > 1.05] = 128  # plain grey away from the disc; moon.js looks at the corner
-    Image.fromarray(np.clip(np.hstack(squares).round(), 0, 255).astype("uint8")).save(out, quality=86, method=6)
+        square[edge > 1.05] = (
+            128  # plain grey away from the disc; moon.js looks at the corner
+        )
+    Image.fromarray(np.clip(np.hstack(squares).round(), 0, 255).astype("uint8")).save(
+        out, quality=86, method=6
+    )
 
 
 if __name__ == "__main__":

@@ -109,8 +109,8 @@ export function face(width, elongation, turned, canvas) {
 }
 
 /* ---- at a moment ---- */
-const WINDS = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"];
-const SECONDS = new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Kathmandu", hour: "numeric", minute: "2-digit", second: "2-digit" });
+export const WINDS = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"];
+export const SECONDS = new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Kathmandu", hour: "numeric", minute: "2-digit", second: "2-digit" });
 const DATE = new Intl.DateTimeFormat("en-US", { timeZone: "UTC", month: "short", day: "numeric" });
 const date = (moment) => DATE.format(dayOf(moment) * 86400000);
 /** The time, with its date when it is on another day than `beside`. */

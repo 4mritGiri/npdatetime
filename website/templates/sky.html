@@ -1,0 +1,59 @@
+{% extends "main.html" %}
+{% block container %}
+<div class="np-page np-in np-heaven">
+  <div class="np-patro-top">
+    <h1>Sun, moon and stars</h1>
+    <div class="np-patro-go">
+      <button type="button" data-go="-1" aria-label="The day before">‹</button>
+      <div class="np-when"><label for="np-date">Day</label><input id="np-date" name="date"></div>
+      <button type="button" data-go="1" aria-label="The next day">›</button>
+      <button type="button" id="np-now">Now</button>
+    </div>
+  </div>
+  <p class="np-sub">The sky over Kathmandu <span id="np-moment"></span></p>
+  <noscript>This page needs JavaScript.</noscript>
+  <div class="np-pair">
+    <section><h2>The sun</h2><div class="np-luna" id="np-sol"></div></section>
+    <section><h2>The moon</h2><div class="np-luna" id="np-luna"></div></section>
+  </div>
+  <section>
+    <h2>The night sky</h2>
+    <p>Drag to look around. Click a star to see its name.</p>
+    <div class="np-map" id="np-map"></div>
+  </section>
+  <section>
+    <h2 id="np-day-title"></h2>
+    <p>How high the sun and the moon are through the day. Point at the chart to see another time, click to stay there.</p>
+    <div class="np-graph" id="np-day-graph"></div>
+    <div class="np-light">
+      <div><h3>Light of the day</h3><div id="np-light"></div></div>
+      <div><h3>Length of the day</h3><div id="np-length"></div></div>
+    </div>
+  </section>
+  <section>
+    <div class="np-head"><h2 id="np-month-title"></h2>
+      <div class="np-tabs" role="group" aria-label="Table"><button type="button" data-table="sun">Sun</button><button type="button" data-table="moon">Moon</button></div>
+    </div>
+    <div class="np-table" id="np-month-table" tabindex="0" role="region" aria-labelledby="np-month-title"></div>
+  </section>
+  <section>
+    <div class="np-head"><h2 id="np-year-title"></h2>
+      <div class="np-tabs" role="group" aria-label="Chart"><button type="button" data-graph="times">Times</button><button type="button" data-graph="length">Day length</button></div>
+    </div>
+    <div class="np-graph" id="np-year-graph"></div>
+    <div class="np-light">
+      <div><h3>Equinoxes and solstices</h3><div id="np-seasons"></div></div>
+      <div><h3>First and last</h3><div id="np-extremes"></div></div>
+    </div>
+  </section>
+  <section class="md-typeset np-words">{{ page.content }}</section>
+</div>
+{% endblock %}
+{% block styles %}
+  {{ super() }}
+  <link rel="stylesheet" href="{{ 'picker.css' | url }}">
+{% endblock %}
+{% block scripts %}
+  {{ super() }}
+  <script type="module" src="{{ 'assets/sky.js' | url }}"></script>
+{% endblock %}

@@ -5,7 +5,7 @@ use crate::astronomical::core::{JulianDay, constants::*, time::utc_to_dynamical}
 use crate::core::date::gregorian_to_days;
 
 /// Altitude of the Sun's centre at sunrise, with refraction and the radius of its disc
-const SUNRISE_ALTITUDE: f64 = -0.833;
+pub(crate) const SUNRISE_ALTITUDE: f64 = -0.833;
 
 /// Sunrise in Kathmandu on an AD date, as a Julian Day in UTC. Good to less than a minute.
 pub fn kathmandu_sunrise(year: i32, month: u8, day: u8) -> JulianDay {
@@ -19,6 +19,12 @@ pub fn kathmandu_sunset(year: i32, month: u8, day: u8) -> JulianDay {
 
 /// Sunrise and sunset of a day that has its number from `gregorian_to_days`
 pub(crate) fn sun_times(day: i64) -> (JulianDay, JulianDay) {
+    let (rise, _, set) = sun_way(day, SUNRISE_ALTITUDE);
+    (rise, set)
+}
+
+/// When the centre of the sun goes up through `altitude` on a day, when it is highest, and when it goes down again
+pub(crate) fn sun_way(day: i64, altitude: f64) -> (JulianDay, JulianDay, JulianDay) {
     let noon = JulianDay::from_day(day, 12.0 - NEPAL_LONGITUDE / 15.0);
     let jd = utc_to_dynamical(noon);
     let sun = SolarCalculator::apparent_longitude(jd) * DEG_TO_RAD;
@@ -31,11 +37,15 @@ pub(crate) fn sun_times(day: i64) -> (JulianDay, JulianDay) {
     let transit = noon.add_days(-((ahead + 180.0).rem_euclid(FULL_CIRCLE) - 180.0) / FULL_CIRCLE);
 
     let declination = (sun.sin() * tilt.sin()).asin();
-    let hour_angle = (((SUNRISE_ALTITUDE * DEG_TO_RAD).sin() - latitude.sin() * declination.sin())
+    let hour_angle = (((altitude * DEG_TO_RAD).sin() - latitude.sin() * declination.sin())
         / (latitude.cos() * declination.cos()))
     .acos();
     let half_day = hour_angle * RAD_TO_DEG / FULL_CIRCLE;
-    (transit.add_days(-half_day), transit.add_days(half_day))
+    (
+        transit.add_days(-half_day),
+        transit,
+        transit.add_days(half_day),
+    )
 }
 
 /// The tilt of the Earth's axis, in degrees

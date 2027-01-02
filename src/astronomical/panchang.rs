@@ -23,7 +23,7 @@ pub struct Name {
     pub np: &'static str,
 }
 
-const fn name(en: &'static str, np: &'static str) -> Name {
+pub(crate) const fn name(en: &'static str, np: &'static str) -> Name {
     Name { en, np }
 }
 
@@ -355,20 +355,25 @@ pub struct Panchang {
     pub night_choghadiya: [Choghadiya; 8],
 }
 
+/// The number of an AD date, if it is one of the years that can be calculated
+pub(crate) fn day_number(year: i32, month: u8, day: u8) -> Result<i64> {
+    if !(-56..=9999).contains(&year) {
+        return Err(NpdatetimeError::OutOfRange(format!(
+            "The panchang is for the years -56 to 9999 AD, got {year}"
+        )));
+    }
+    if day < 1 || day > gregorian_days_in_month(year, month) {
+        return Err(NpdatetimeError::InvalidDate(format!(
+            "{year}-{month}-{day} is not a date"
+        )));
+    }
+    Ok(gregorian_to_days(year, month, day))
+}
+
 impl Panchang {
     /// The panchang of an AD date. Dates before 1582 are in the Gregorian calendar too.
     pub fn of_day(year: i32, month: u8, day: u8) -> Result<Self> {
-        if !(-56..=9999).contains(&year) {
-            return Err(NpdatetimeError::OutOfRange(format!(
-                "The panchang is for the years -56 to 9999 AD, got {year}"
-            )));
-        }
-        if day < 1 || day > gregorian_days_in_month(year, month) {
-            return Err(NpdatetimeError::InvalidDate(format!(
-                "{year}-{month}-{day} is not a date"
-            )));
-        }
-        let day = gregorian_to_days(year, month, day);
+        let day = day_number(year, month, day)?;
         let bs = BsDate::from_day(day)?;
         let (sunrise, sunset) = sun_times(day);
         let (next_sunrise, _) = sun_times(day + 1);

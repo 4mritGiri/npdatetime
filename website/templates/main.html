@@ -34,7 +34,7 @@
   </script>
 {% endblock %}
 {% block extrahead %}
-  {%- if page and page.meta and page.meta.template in ("home.html", "converter.html", "patro.html") %}
+  {%- if page and page.meta and page.meta.template in ("home.html", "converter.html", "patro.html", "sky.html") %}
   {#- The Rust library draws the calendar of these pages. -#}
   <link rel="modulepreload" href="{{ 'pkg/npdatetime_wasm.js' | url }}">
   <link rel="preload" href="{{ 'pkg/npdatetime_wasm_bg.wasm' | url }}" as="fetch" type="application/wasm" crossorigin>

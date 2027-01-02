@@ -740,6 +740,29 @@ export function resetCalendar() {
 }
 
 /**
+ * The equinoxes and solstices of an AD year
+ *
+ * @returns {Array} Four of {name, nameNp, at}, from March to December. `at` is a moment in milliseconds.
+ * @param {number} year
+ * @returns {Array<any>}
+ */
+export function seasons(year) {
+    try {
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        wasm.seasons(retptr, year);
+        var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
+        var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
+        var r2 = getDataViewMemory0().getInt32(retptr + 4 * 2, true);
+        if (r2) {
+            throw takeObject(r1);
+        }
+        return takeObject(r0);
+    } finally {
+        wasm.__wbindgen_add_to_stack_pointer(16);
+    }
+}
+
+/**
  * Use corrected BS years for every conversion.
  *
  * @param {string} json - Month lengths: {"2083": [31, 31, ...]},
@@ -774,6 +797,61 @@ export function setCalendar(json) {
     } finally {
         wasm.__wbindgen_add_to_stack_pointer(16);
         wasm.__wbindgen_export3(deferred3_0, deferred3_1, 1);
+    }
+}
+
+/**
+ * The sky over Kathmandu at a moment: the sun, the moon, the planets and how the stars are turned
+ *
+ * @param {number} moment - Milliseconds since 1970, as in Date
+ * @returns {Object} sun and moon: {azimuth, altitude, distance}, in degrees and km. planets: the same with name, nameNp and
+ *   magnitude, from Mercury to Saturn. stars: nine numbers, the rows of a matrix. Multiplied with the direction of a star in
+ *   the coordinates of 2000 (x to ascension 0, y to 6 hours, z to the pole) they give how far it is to the east, north and up.
+ *
+ * @example
+ * sky(Date.now()).sun.altitude; // below 0 it is night
+ * @param {number} moment
+ * @returns {any}
+ */
+export function sky(moment) {
+    try {
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        wasm.sky(retptr, moment);
+        var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
+        var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
+        var r2 = getDataViewMemory0().getInt32(retptr + 4 * 2, true);
+        if (r2) {
+            throw takeObject(r1);
+        }
+        return takeObject(r0);
+    } finally {
+        wasm.__wbindgen_add_to_stack_pointer(16);
+    }
+}
+
+/**
+ * The light of an AD date in Kathmandu
+ *
+ * @returns {Object} Moments: astronomicalDawn, nauticalDawn and civilDawn (the sun is 18, 12 and 6 degrees below the
+ *   horizon), sunrise, noon (the sun is highest), sunset, civilDusk, nauticalDusk and astronomicalDusk
+ * @param {number} year
+ * @param {number} month
+ * @param {number} day
+ * @returns {any}
+ */
+export function sunDay(year, month, day) {
+    try {
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        wasm.sunDay(retptr, year, month, day);
+        var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
+        var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
+        var r2 = getDataViewMemory0().getInt32(retptr + 4 * 2, true);
+        if (r2) {
+            throw takeObject(r1);
+        }
+        return takeObject(r0);
+    } finally {
+        wasm.__wbindgen_add_to_stack_pointer(16);
     }
 }
 function __wbg_get_imports() {

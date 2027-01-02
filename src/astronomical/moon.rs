@@ -51,7 +51,7 @@ pub struct Moon {
 }
 
 /// Right ascension and declination, in radians
-fn on_equator(longitude: f64, latitude: f64, tilt: f64) -> (f64, f64) {
+pub(crate) fn on_equator(longitude: f64, latitude: f64, tilt: f64) -> (f64, f64) {
     let ascension =
         (longitude.sin() * tilt.cos() - latitude.tan() * tilt.sin()).atan2(longitude.cos());
     let declination =
@@ -67,10 +67,23 @@ fn place(jd: JulianDay) -> (f64, f64, f64) {
         Elp2000Calculator::latitude(even) * DEG_TO_RAD,
         obliquity(even) * DEG_TO_RAD,
     );
-    // Meeus, formula 12.4, for the turning of the Earth
+    (ascension, declination, star_time(jd) - ascension)
+}
+
+/// How far the Earth has turned under the stars of Kathmandu, in radians: the ascension that is in the south
+pub(crate) fn star_time(jd: JulianDay) -> f64 {
+    // Meeus, formula 12.4
     let hour = 280.46061837 + 360.98564736629 * (jd.0 - J2000_0) + NEPAL_LONGITUDE;
-    let hour_angle = hour.rem_euclid(FULL_CIRCLE) * DEG_TO_RAD - ascension;
-    (ascension, declination, hour_angle)
+    hour.rem_euclid(FULL_CIRCLE) * DEG_TO_RAD
+}
+
+/// The direction from north by east, in degrees
+pub(crate) fn azimuth(declination: f64, hour_angle: f64) -> f64 {
+    let here = NEPAL_LATITUDE * DEG_TO_RAD;
+    let south = hour_angle
+        .sin()
+        .atan2(hour_angle.cos() * here.sin() - declination.tan() * here.cos());
+    (south * RAD_TO_DEG + 180.0).rem_euclid(FULL_CIRCLE)
 }
 
 /// Height over the horizon as from the centre of the Earth, in radians
@@ -131,7 +144,7 @@ pub(crate) fn moon_times(day: i64) -> (Option<JulianDay>, Option<JulianDay>) {
 }
 
 /// Height of the centre as it is seen: from the ground, through the air. In degrees.
-fn altitude(declination: f64, hour_angle: f64, distance: f64) -> f64 {
+pub(crate) fn altitude(declination: f64, hour_angle: f64, distance: f64) -> f64 {
     let from_centre = height(declination, hour_angle);
     let seen = (from_centre.sin() - EARTH_RADIUS / distance).atan2(from_centre.cos()) * RAD_TO_DEG;
     if seen < -1.0 {
@@ -142,9 +155,18 @@ fn altitude(declination: f64, hour_angle: f64, distance: f64) -> f64 {
 }
 
 fn altitude_at(jd: JulianDay) -> f64 {
+    moon_place(jd).1
+}
+
+/// Azimuth, altitude and distance of the moon. Much quicker than the whole [`Moon`].
+pub fn moon_place(jd: JulianDay) -> (f64, f64, f64) {
     let (_, declination, hour_angle) = place(jd);
     let distance = Elp2000Calculator::distance(utc_to_dynamical(jd));
-    altitude(declination, hour_angle, distance)
+    (
+        azimuth(declination, hour_angle),
+        altitude(declination, hour_angle, distance),
+        distance,
+    )
 }
 
 impl Moon {
@@ -153,9 +175,6 @@ impl Moon {
         let (ascension, declination, hour_angle) = place(jd);
         let distance = Elp2000Calculator::distance(even);
         let here = NEPAL_LATITUDE * DEG_TO_RAD;
-        let south = hour_angle
-            .sin()
-            .atan2(hour_angle.cos() * here.sin() - declination.tan() * here.cos());
 
         let tilt = obliquity(even) * DEG_TO_RAD;
         let sun = SolarCalculator::apparent_longitude(even) * DEG_TO_RAD;
@@ -201,7 +220,7 @@ impl Moon {
         let degrees = |x: f64| (x * RAD_TO_DEG).rem_euclid(FULL_CIRCLE);
 
         Moon {
-            azimuth: degrees(south + core::f64::consts::PI),
+            azimuth: azimuth(declination, hour_angle),
             altitude: altitude(declination, hour_angle, distance),
             distance,
             lit: 50.0 - 50.0 * between.cos(),

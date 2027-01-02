@@ -89,6 +89,9 @@ fn main() -> npdatetime::Result<()> {
 }
 ```
 
+`Sun::at`, `Moon::at` and `planets` tell where they are in the sky of Kathmandu at a moment, `SunDay::of_day` has the twilight of a
+day, and `seasons` the equinoxes and solstices of a year. The [sky](sky.md) page shows them.
+
 `Panchang` has the tithi, nakshatra, yoga, karana, sunrise, moonrise, moon phase, lunar month, Rahu kaal, choghadiya and more for a day from
 sunrise to sunrise. `festivals` works for BS 1 to 9999. It calculates them from their tithi, and the government can
 announce the neighbouring day. See the [patro](patro.md).
