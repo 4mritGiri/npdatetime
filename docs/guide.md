@@ -1,6 +1,6 @@
 ---
 title: Get started with npdatetime
-description: Add a Nepali date picker to a web page, or convert BS and AD dates in Django, Python, Rust, JavaScript and PHP.
+description: Add a Nepali date picker to a web page, or convert BS and AD dates in Django, Python, JavaScript, Java, C#, Go, Dart, Rust and PHP.
 ---
 
 # Get started
@@ -19,13 +19,14 @@ Choose what you work with. Each example is complete.
 
     The form sends `date=2083-09-16`. More in [Date picker](picker.md).
 
-=== "React or Vue"
+=== "React, Vue, Angular, Svelte"
 
     ```bash
     npm install @4mritgiri/npdatetime
     ```
 
-    Then copy a component from [Date picker](picker.md#react).
+    Then copy the component for [React](picker.md#react), [Vue](picker.md#vue), [Angular](picker.md#angular) or
+    [Svelte](picker.md#svelte).
 
 === "Django"
 
@@ -83,6 +84,21 @@ Choose what you work with. Each example is complete.
     ```
 
     More in [Rust](rust.md).
+
+=== "Java"
+
+    Build the package once from the repository, see [Java and Kotlin](java.md).
+
+    ```java
+    import java.time.LocalDate;
+    import npdatetime.NepaliDate;
+
+    NepaliDate date = NepaliDate.of(2083, 9, 16);
+    date.toLocalDate();                              // 2026-12-31
+    NepaliDate.from(LocalDate.of(2026, 12, 31));     // 2083-09-16
+    ```
+
+    C#, Go, Dart and C are in [Other languages](languages.md).
 
 ## Decide which calendar you store
 

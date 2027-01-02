@@ -59,6 +59,10 @@ impl NepaliDate {
             )));
         }
 
+        if year < BS_EPOCH_YEAR {
+            return Err(Self::before_epoch());
+        }
+
         let max_day = Self::days_in_month(year, month)?;
         if day < 1 || day > max_day {
             return Err(NpdatetimeError::InvalidDate(format!(
@@ -97,8 +101,15 @@ impl NepaliDate {
         )))
     }
 
+    fn before_epoch() -> NpdatetimeError {
+        NpdatetimeError::OutOfRange("Date is before the BS epoch".to_string())
+    }
+
     /// Days from 1975-01-01 BS to the first day of a `year` that is not in the table
     fn year_start(year: i32) -> Result<i64> {
+        if year < BS_EPOCH_YEAR {
+            return Err(Self::before_epoch());
+        }
         let (mut from, mut days) = Self::table_end();
         while from < year {
             days += Self::year_days(from)?;
@@ -196,14 +207,19 @@ impl NepaliDate {
         Self::from_days_since_epoch(i64::from(ordinal) - 1)
     }
 
-    /// Returns today's date in Nepali calendar
+    /// Returns today's date in Nepal, whatever the time zone of the computer
     pub fn today() -> Result<Self> {
         use std::time::{SystemTime, UNIX_EPOCH};
 
         let duration = SystemTime::now().duration_since(UNIX_EPOCH).unwrap();
 
-        let days_since_unix_epoch = duration.as_secs() / 86400;
-        let (year, month, day) = unix_epoch_to_gregorian(days_since_unix_epoch);
+        Self::in_nepal_at(duration.as_secs())
+    }
+
+    /// The date in Nepal (UTC+05:45) at a Unix time
+    fn in_nepal_at(unix_seconds: u64) -> Result<Self> {
+        let days = (unix_seconds + 20_700) / 86400;
+        let (year, month, day) = unix_epoch_to_gregorian(days);
 
         Self::from_gregorian(year, month, day)
     }
@@ -250,9 +266,7 @@ impl NepaliDate {
     pub fn add_days(&self, days: i32) -> Result<Self> {
         let total_days = self.days_since_epoch()? + i64::from(days);
         if total_days < 0 {
-            return Err(NpdatetimeError::OutOfRange(
-                "Date is before the BS epoch".to_string(),
-            ));
+            return Err(Self::before_epoch());
         }
         Self::from_days_since_epoch(total_days)
     }
@@ -346,6 +360,27 @@ pub fn unix_epoch_to_gregorian(days_since_epoch: u64) -> (i32, u8, u8) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_year_before_the_first_one_is_refused() {
+        assert!(NepaliDate::new(1974, 1, 1).is_err());
+        let by_hand = NepaliDate {
+            year: 1974,
+            month: 1,
+            day: 1,
+        };
+        assert!(by_hand.to_gregorian().is_err());
+    }
+
+    #[cfg(any(feature = "lookup-tables", feature = "astronomical"))]
+    #[test]
+    fn today_is_the_day_in_nepal() {
+        // 2026-12-31 18:14:59 and 18:15:00 UTC, the last second and midnight in Nepal
+        let midnight = 1_798_740_900;
+        let at = |seconds| NepaliDate::in_nepal_at(seconds).unwrap().to_string();
+        assert_eq!(at(midnight - 1), "2083-09-16");
+        assert_eq!(at(midnight), "2083-09-17");
+    }
 
     #[cfg(any(feature = "lookup-tables", feature = "astronomical"))]
     #[test]

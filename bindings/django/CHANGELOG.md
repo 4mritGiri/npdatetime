@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+- `{% nepali_date_today %}` is the date in Nepal. From midnight to 05:45 it was yesterday.
+
 ## 0.2.15
 
 ### Added

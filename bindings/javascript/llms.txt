@@ -1,14 +1,14 @@
 # npdatetime
 
-> Nepali (Bikram Sambat, BS) and Gregorian (AD) dates: a date picker for any web page, Django form fields, and conversion libraries for Python, Rust, JavaScript (WASM) and PHP.
+> Nepali (Bikram Sambat, BS) and Gregorian (AD) dates: a date picker for any web page, Django form fields, and conversion libraries for Python, Rust, JavaScript (WASM), Java, Kotlin, C#, Go, Dart, C and PHP.
 
-Written from the picker's own list of options. Supported years: BS 1975 to 2100.
+Written from the picker's own list of options. Supported years: BS 1975 to 2100. The npm package has TypeScript types.
 
 ## Packages
 
-- Any web page, React, Vue: `npm install @4mritgiri/npdatetime`, or https://cdn.jsdelivr.net/npm/@4mritgiri/npdatetime/picker.js and picker.css
+- Any web page, React, Vue, Angular, Svelte: `npm install @4mritgiri/npdatetime`, or https://cdn.jsdelivr.net/npm/@4mritgiri/npdatetime/picker.js and picker.css
 - Django: `pip install django-npdt`, app name `npdt`
-- Conversion only: `pip install npdatetime`, `cargo add npdatetime`. The PHP extension and the Symfony bundle are built from the repository, bindings/php and bindings/symfony; they are not on Packagist
+- Conversion only: `pip install npdatetime`, `cargo add npdatetime`. These are built from the repository and are not on a package server: Java and Kotlin (bindings/java), C# (bindings/csharp), Go (bindings/go), Dart (bindings/dart), C (bindings/c), the PHP extension (bindings/php) and the Symfony bundle (bindings/symfony)
 
 ## Rules
 
@@ -21,7 +21,7 @@ Written from the picker's own list of options. Supported years: BS 1975 to 2100.
 - Text that is refused is submitted with "? " before it, so check the value again on the server. NepaliDateField in Django does this; elsewhere write the check.
 - Do not add Intl, moment or hand-written BS month tables: convert with npdatetime on the server.
 - Load picker.js as a module. It finds inputs with data-npdate by itself, also ones added later. An input made with new NepaliDatePicker() must not have data-npdate too.
-- The picker wraps the input in a new element. In React and Vue give the input a parent element of its own, and call destroy() when the component unmounts.
+- The picker wraps the input in a new element. In React, Vue, Angular and Svelte give the input a parent element of its own, and call destroy() when the component unmounts.
 - Set an option only when it differs from its default.
 
 ## Options
@@ -124,6 +124,8 @@ page.html:
 DateField.jsx:
 
 ```jsx
+"use client"; // for Next.js
+
 import { useEffect, useLayoutEffect, useRef } from "react";
 import NepaliDatePicker from "@4mritgiri/npdatetime";
 import "@4mritgiri/npdatetime/picker.css";
@@ -194,6 +196,125 @@ onBeforeUnmount(() => picker.destroy());
   <!-- The picker wraps the input, so the input needs a parent of its own. -->
   <div><input ref="input" :name="name" aria-label="Date"></div>
 </template>
+```
+
+### Angular
+
+src/styles.css:
+
+```css
+@import "@4mritgiri/npdatetime/picker.css";
+```
+
+date-field.ts:
+
+```ts
+import { Component, ElementRef, OnDestroy, afterNextRender, forwardRef, input, viewChild } from "@angular/core";
+import { ControlValueAccessor, NG_VALUE_ACCESSOR } from "@angular/forms";
+import NepaliDatePicker, { NepaliDatePickerOptions } from "@4mritgiri/npdatetime";
+
+const options: NepaliDatePickerOptions = {
+  mode: "BS",
+};
+
+@Component({
+  selector: "app-date-field",
+  // The picker wraps the input, so the input needs a parent of its own.
+  template: `<div (focusout)="touched()"><input #field [attr.name]="name()" aria-label="Date"></div>`,
+  providers: [{ provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => DateField), multi: true }],
+})
+export class DateField implements ControlValueAccessor, OnDestroy {
+  readonly name = input<string>();
+  private readonly field = viewChild.required<ElementRef<HTMLInputElement>>("field");
+  private picker?: NepaliDatePicker;
+  private value = "";
+  private disabled = false;
+  private changed = (_value: string) => {};
+  protected touched = () => {};
+
+  constructor() {
+    // only in the browser, so that it also works with server-side rendering
+    afterNextRender(() => {
+      const element = this.field().nativeElement;
+      element.value = this.value;
+      element.disabled = this.disabled;
+      this.picker = new NepaliDatePicker(element, {
+        ...options,
+        onChange: () => this.changed((this.value = element.value)),
+      });
+    });
+  }
+
+  writeValue(value: string | null) {
+    this.value = value ?? "";
+    this.picker?.setValue(this.value);
+  }
+  registerOnChange(changed: (value: string) => void) {
+    this.changed = changed;
+  }
+  registerOnTouched(touched: () => void) {
+    this.touched = touched;
+  }
+  setDisabledState(disabled: boolean) {
+    this.disabled = disabled;
+    if (this.picker) this.picker.input.disabled = disabled;
+  }
+  ngOnDestroy() {
+    this.picker?.destroy();
+  }
+}
+```
+
+form.ts:
+
+```ts
+import { Component } from "@angular/core";
+import { FormControl, ReactiveFormsModule } from "@angular/forms";
+import { DateField } from "./date-field";
+
+@Component({
+  selector: "app-form",
+  imports: [DateField, ReactiveFormsModule],
+  template: `<app-date-field name="date" [formControl]="date" />`,
+})
+export class Form {
+  // works in a FormGroup and with [(ngModel)] too
+  readonly date = new FormControl("", { nonNullable: true });
+}
+```
+
+### Svelte
+
+DateField.svelte:
+
+```svelte
+<script>
+  import { onMount } from "svelte";
+  import NepaliDatePicker from "@4mritgiri/npdatetime";
+  import "@4mritgiri/npdatetime/picker.css";
+
+  const options = { mode: "BS" };
+
+  let { name, value = $bindable("") } = $props();
+  let input;
+  let picker;
+
+  onMount(() => {
+    input.value = value;
+    picker = new NepaliDatePicker(input, {
+      ...options,
+      onChange: () => (value = input.value),
+    });
+    return () => picker.destroy();
+  });
+  $effect(() => {
+    const wanted = value;
+    if (picker && input.value !== wanted) picker.setValue(wanted);
+  });
+</script>
+
+<!-- The picker wraps the input, so the input needs a parent of its own. -->
+<div><input bind:this={input} {name} aria-label="Date"></div>
 ```
 
 ### Django: a date
@@ -284,6 +405,132 @@ $picker = [
   data-npdate-config="<?= htmlspecialchars(json_encode($picker, JSON_THROW_ON_ERROR)) ?>">
 ```
 
+### Laravel
+
+resources/views/form.blade.php:
+
+```php
+@php
+$picker = [
+    'mode' => 'BS',
+];
+@endphp
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@4mritgiri/npdatetime/picker.css">
+<script type="module" src="https://cdn.jsdelivr.net/npm/@4mritgiri/npdatetime/picker.js"></script>
+
+<form method="post">
+    @csrf
+    <label for="date">Date</label>
+    <input id="date" name="date" value="{{ old('date') }}" data-npdate
+      data-npdate-config="{{ json_encode($picker) }}">
+    @error('date') <p>{{ $message }}</p> @enderror
+    <button>Save</button>
+</form>
+```
+
+routes/web.php:
+
+```php
+<?php
+
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Route;
+
+Route::view('/form', 'form');
+Route::post('/form', function (Request $request) {
+    // Text the picker refused starts with "? ", so this rule refuses it too.
+    $data = $request->validate(['date' => ['required', 'regex:/^\d{4}-\d{2}-\d{2}$/']]);
+
+    return $data['date'];
+});
+```
+
+### Spring, with Thymeleaf
+
+src/main/resources/templates/form.html:
+
+```html
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <title>Form</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@4mritgiri/npdatetime/picker.css">
+  <script type="module" src="https://cdn.jsdelivr.net/npm/@4mritgiri/npdatetime/picker.js"></script>
+</head>
+<body>
+<form method="post" th:action="@{/form}">
+  <label for="date">Date</label>
+  <input id="date" name="date" th:value="${date}" data-npdate
+    data-npdate-config='{"mode":"BS"}'>
+  <button>Save</button>
+</form>
+</body>
+</html>
+```
+
+FormController.java:
+
+```java
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+
+@Controller
+class FormController {
+    @GetMapping("/form")
+    String show() {
+        return "form";
+    }
+
+    @PostMapping("/form")
+    String save(@RequestParam("date") String date, Model model) {
+        // To check and read it, see Java under "Read the value".
+        model.addAttribute("date", date);
+        return "form";
+    }
+}
+```
+
+### ASP.NET, with Razor Pages
+
+Pages/Form.cshtml:
+
+```cshtml
+@page
+@model FormModel
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@@4mritgiri/npdatetime/picker.css">
+<script type="module" src="https://cdn.jsdelivr.net/npm/@@4mritgiri/npdatetime/picker.js"></script>
+
+<form method="post">
+    <label for="date">Date</label>
+    <input id="date" name="date" value="@Model.Date" data-npdate
+      data-npdate-config='{"mode":"BS"}'>
+    <button>Save</button>
+</form>
+```
+
+Pages/Form.cshtml.cs:
+
+```cs
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.RazorPages;
+
+public class FormModel : PageModel
+{
+    [BindProperty]
+    public string? Date { get; set; }
+
+    public IActionResult OnPost()
+    {
+        // To check and read it, see C# under "Read the value".
+        return Page();
+    }
+}
+```
+
 ### Python: read a submitted BS value
 
 dates.py:
@@ -315,5 +562,84 @@ fn main() -> Result<()> {
         println!("{} {} Q{}", date.format("%d %B %Y"), date.fiscal_year(), date.fiscal_quarter());
     }
     Ok(())
+}
+```
+
+### Java: read a submitted BS value
+
+pom.xml:
+
+```xml
+<dependency>
+  <groupId>io.github.4mritgiri</groupId>
+  <artifactId>npdatetime</artifactId>
+  <version>VERSION</version>
+</dependency>
+```
+
+Dates.java:
+
+```java
+import npdatetime.NepaliDate;
+
+class Dates {
+    public static void main(String[] args) {
+        String value = "2083-09-16"; // what the form sent, in BS
+        for (String text : value.split(" to ")) {
+            String day = text.substring(0, 10);
+            NepaliDate date = NepaliDate.parse(day);
+            System.out.println("BS " + date + " AD " + date.toLocalDate());
+            System.out.println(date.format("%d %B %Y") + " " + date.getFiscalYear() + " " + date.getFiscalQuarter());
+        }
+    }
+}
+```
+
+### C#: read a submitted BS value
+
+Dates.cs:
+
+```cs
+using Npdatetime;
+
+var value = "2083-09-16"; // what the form sent, in BS
+foreach (var text in value.Split(" to "))
+{
+    var date = NepaliDate.Parse(text[..10]);
+    Console.WriteLine($"BS {date} AD {date.ToDate():yyyy-MM-dd}");
+    Console.WriteLine($"{date.Format("%d %B %Y")} {date.FiscalYear} {date.FiscalQuarter}");
+}
+```
+
+### Go: read a submitted BS value
+
+main.go:
+
+```go
+package main
+
+import (
+	"fmt"
+	"log"
+	"strings"
+	"time"
+
+	npdatetime "github.com/4mritGiri/npdatetime/bindings/go"
+)
+
+func main() {
+	value := "2083-09-16" // what the form sent, in BS
+	for _, text := range strings.Split(value, " to ") {
+		date, err := npdatetime.Parse(text[:10])
+		if err != nil {
+			log.Fatal(err)
+		}
+		ad, _ := date.AD() // a date that was read has no errors
+		long, _ := date.Format("%d %B %Y")
+		year, _ := date.FiscalYear()
+		quarter, _ := date.FiscalQuarter()
+		fmt.Println("BS", date, "AD", ad.Format(time.DateOnly))
+		fmt.Println(long, year, quarter)
+	}
 }
 ```

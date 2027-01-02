@@ -256,6 +256,18 @@ const assets = (version) =>
   `<link rel="stylesheet" href="${cdn(version)}/picker.css">\n<script type="module" src="${cdn(version)}/picker.js"></script>`;
 const isRange = (options) => Boolean(options.kind);
 
+/** The field of a page that a server writes. `value` is the template's code for the value to show again. */
+const field = (options, config, value, indent = "") =>
+  [
+    isRange(options) && '<!-- The value is "start to end". -->',
+    '<label for="date">Date</label>',
+    `<input id="date" name="date" ${value} data-npdate`,
+    `  data-npdate-config=${config}>`,
+  ]
+    .filter(Boolean)
+    .map((line) => indent + line)
+    .join("\n");
+
 function html(options, { version }) {
   const config = attribute(JSON.stringify(options));
   const set = Object.keys(options).length ? `\n    data-npdate-config='${config}'` : "";
@@ -303,7 +315,9 @@ function react(options) {
     NPM,
     {
       file: "DateField.jsx",
-      code: `import { useEffect, useLayoutEffect, useRef } from "react";
+      code: `"use client"; // for Next.js
+
+import { useEffect, useLayoutEffect, useRef } from "react";
 import NepaliDatePicker from "${PACKAGE}";
 import "${PACKAGE}/picker.css";
 
@@ -371,6 +385,132 @@ onBeforeUnmount(() => picker.destroy());
   <!-- The picker wraps the input, so the input needs a parent of its own. -->
   <div><input ref="input" :name="name" aria-label="Date"></div>
 </template>`,
+    },
+  ];
+}
+
+function angular(options) {
+  return [
+    NPM,
+    { file: "src/styles.css", code: `@import "${PACKAGE}/picker.css";` },
+    {
+      file: "date-field.ts",
+      code: `import { Component, ElementRef, OnDestroy, afterNextRender, forwardRef, input, viewChild } from "@angular/core";
+import { ControlValueAccessor, NG_VALUE_ACCESSOR } from "@angular/forms";
+import NepaliDatePicker, { NepaliDatePickerOptions } from "${PACKAGE}";
+
+const options: NepaliDatePickerOptions = ${literal(options, "js")};
+
+${oneInput(options, "//")}@Component({
+  selector: "app-date-field",
+  // The picker wraps the input, so the input needs a parent of its own.
+  template: \`<div (focusout)="touched()"><input #field [attr.name]="name()" aria-label="Date"></div>\`,
+  providers: [{ provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => DateField), multi: true }],
+})
+export class DateField implements ControlValueAccessor, OnDestroy {
+  readonly name = input<string>();
+  private readonly field = viewChild.required<ElementRef<HTMLInputElement>>("field");
+  private picker?: NepaliDatePicker;
+  private value = "";
+  private disabled = false;
+  private changed = (_value: string) => {};
+  protected touched = () => {};
+
+  constructor() {
+    // only in the browser, so that it also works with server-side rendering
+    afterNextRender(() => {
+      const element = this.field().nativeElement;
+      element.value = this.value;
+      element.disabled = this.disabled;
+      this.picker = new NepaliDatePicker(element, {
+        ...options,
+        onChange: () => this.changed((this.value = element.value)),
+      });
+    });
+  }
+
+  writeValue(value: string | null) {
+    this.value = value ?? "";
+    this.picker?.setValue(this.value);
+  }
+  registerOnChange(changed: (value: string) => void) {
+    this.changed = changed;
+  }
+  registerOnTouched(touched: () => void) {
+    this.touched = touched;
+  }
+  setDisabledState(disabled: boolean) {
+    this.disabled = disabled;
+    if (this.picker) this.picker.input.disabled = disabled;
+  }
+  ngOnDestroy() {
+    this.picker?.destroy();
+  }
+}`,
+    },
+    ...(options.showTithi || options.calendarData
+      ? [
+          {
+            file: "angular.json",
+            code: `// In "build", "options": the tithi and your own calendar need this file, which Angular does not copy by itself.
+"assets": [
+  { "glob": "**/*", "input": "public" },
+  { "glob": "*.wasm", "input": "node_modules/${PACKAGE}/pkg" }
+]`,
+          },
+        ]
+      : []),
+    {
+      file: "form.ts",
+      code: `import { Component } from "@angular/core";
+import { FormControl, ReactiveFormsModule } from "@angular/forms";
+import { DateField } from "./date-field";
+
+@Component({
+  selector: "app-form",
+  imports: [DateField, ReactiveFormsModule],
+  template: \`<app-date-field name="date" [formControl]="date" />\`,
+})
+export class Form {
+  // works in a FormGroup and with [(ngModel)] too
+  readonly date = new FormControl("", { nonNullable: true });
+}`,
+    },
+  ];
+}
+
+function svelte(options) {
+  return [
+    NPM,
+    {
+      file: "DateField.svelte",
+      code: `<script>
+  import { onMount } from "svelte";
+  import NepaliDatePicker from "${PACKAGE}";
+  import "${PACKAGE}/picker.css";
+
+  const options = ${literal(options, "js", { indent: "  " })};
+
+${oneInput(options, "  //")}  let { name, value = $bindable("") } = $props();
+  let input;
+  let picker;
+
+  onMount(() => {
+    input.value = value;
+    picker = new NepaliDatePicker(input, {
+      ...options,
+      onChange: () => (value = input.value),
+    });
+    return () => picker.destroy();
+  });
+  $effect(() => {
+    const wanted = value;
+    if (picker && input.value !== wanted) picker.setValue(wanted);
+  });
+</script>
+
+<!-- The picker wraps the input, so the input needs a parent of its own. -->
+<div><input bind:this={input} {name} aria-label="Date"></div>`,
     },
   ];
 }
@@ -518,6 +658,156 @@ ${isRange(options) ? '        // The value is "start to end".\n' : ""}        $b
   ];
 }
 
+function laravel(options, { version }) {
+  return [
+    {
+      file: "resources/views/form.blade.php",
+      code: `@php
+$picker = ${literal(options, "php")};
+@endphp
+${assets(version)}
+
+<form method="post">
+    @csrf
+${field(options, '"{{ json_encode($picker) }}"', `value="{{ old('date') }}"`, "    ")}
+    @error('date') <p>{{ $message }}</p> @enderror
+    <button>Save</button>
+</form>`,
+    },
+    {
+      file: "routes/web.php",
+      code: `<?php
+
+use Illuminate\\Http\\Request;
+use Illuminate\\Support\\Facades\\Route;
+
+Route::view('/form', 'form');
+Route::post('/form', function (Request $request) {
+    // Text the picker refused starts with "? ", so this rule refuses it too.
+    $data = $request->validate(['date' => ['required', 'regex:${submitted(options)}']]);
+
+    return $data['date'];
+});`,
+    },
+  ];
+}
+
+/** What a right value looks like, as a regular expression. */
+function submitted(options) {
+  const day = "\\d{4}-\\d{2}-\\d{2}";
+  return `/^${day}${isRange(options) ? ` to ${day}` : options.includeTime ? " \\d{2}:\\d{2}" : ""}$/`;
+}
+
+/** An AD date alone is something every server language reads by itself. */
+const isPlainDate = (options) => !isBs(options) && !isRange(options) && !options.includeTime;
+
+function spring(options, { version }) {
+  const plain = isPlainDate(options);
+  return [
+    {
+      file: "src/main/resources/templates/form.html",
+      code: `<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <title>Form</title>
+  ${assets(version).replace("\n", "\n  ")}
+</head>
+<body>
+<form method="post" th:action="@{/form}">
+${field(options, `'${attribute(JSON.stringify(options))}'`, 'th:value="${date}"', "  ")}
+  <button>Save</button>
+</form>
+</body>
+</html>`,
+    },
+    {
+      file: "FormController.java",
+      code: `${plain ? "import java.time.LocalDate;\nimport org.springframework.format.annotation.DateTimeFormat;\n" : ""}import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+
+@Controller
+class FormController {
+    @GetMapping("/form")
+    String show() {
+        return "form";
+    }
+
+    @PostMapping("/form")
+    String save(@RequestParam("date") ${plain ? "@DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate" : "String"} date, Model model) {
+${plain ? "" : "        // To check and read it, see Java under \"Read the value\".\n"}        model.addAttribute("date", date);
+        return "form";
+    }
+}`,
+    },
+  ];
+}
+
+function aspnet(options, { version }) {
+  const plain = isPlainDate(options);
+  const html = `${assets(version)}
+
+<form method="post">
+${field(options, `'${attribute(JSON.stringify(options))}'`, 'value="VALUE"', "    ")}
+    <button>Save</button>
+</form>`;
+  return [
+    {
+      file: "Pages/Form.cshtml",
+      // @ starts code in Razor, so every @ of the page itself is written twice
+      code: `@page
+@model FormModel
+
+${html.replace(/@/g, "@@").replace("VALUE", plain ? '@Model.Date?.ToString("yyyy-MM-dd")' : "@Model.Date")}`,
+    },
+    {
+      file: "Pages/Form.cshtml.cs",
+      code: `using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.RazorPages;
+
+public class FormModel : PageModel
+{
+    [BindProperty]
+    public ${plain ? "DateOnly" : "string"}? Date { get; set; }
+
+    public IActionResult OnPost()
+    {
+${plain ? "" : '        // To check and read it, see C# under "Read the value".\n'}        return Page();
+    }
+}`,
+    },
+  ];
+}
+
+function flask(options, { version }) {
+  return [
+    {
+      file: "app.py",
+      code: `from flask import Flask, render_template, request
+
+app = Flask(__name__)
+PICKER = ${literal(options, "python")}
+
+
+@app.route("/form", methods=["GET", "POST"])
+def form():
+    # To check and read it, see Python under "Read the value".
+    return render_template("form.html", picker=PICKER, date=request.form.get("date", ""))`,
+    },
+    {
+      file: "templates/form.html",
+      code: `${assets(version)}
+
+<form method="post">
+${field(options, "'{{ picker | tojson }}'", 'value="{{ date }}"', "  ")}
+  <button>Save</button>
+</form>`,
+    },
+  ];
+}
+
 /* ------------------------------------------------------------------ */
 /* Read the submitted value                                            */
 /* ------------------------------------------------------------------ */
@@ -604,6 +894,144 @@ foreach (explode(' to ', $value) as $text) {
   ];
 }
 
+const BUILD = (folder) => `# Not on a package server yet. Build it once, with Rust: see bindings/${folder}
+git clone https://github.com/4mritGiri/npdatetime
+npdatetime/bindings/c/build.sh`;
+/** JSON with month lengths as a string of Java, C#, Go and Dart. */
+const calendarText = (options) => quote(JSON.stringify(options.calendarData));
+
+function java(options, { value, version }) {
+  const data = options.calendarData;
+  return [
+    { file: "Terminal", code: `${BUILD("java")}\nmvn -f npdatetime/bindings/java install` },
+    {
+      file: "pom.xml",
+      code: `<dependency>
+  <groupId>io.github.4mritgiri</groupId>
+  <artifactId>npdatetime</artifactId>
+  <version>${version || "VERSION"}</version>
+</dependency>`,
+    },
+    {
+      file: "Dates.java",
+      code: `${isBs(options) ? "" : "import java.time.LocalDate;\n"}import npdatetime.NepaliDate;
+
+class Dates {
+    public static void main(String[] args) {
+${data ? `        NepaliDate.setCalendar(${calendarText(options)});\n` : ""}        String value = ${quote(value)}; // what the form sent, in ${isBs(options) ? "BS" : "AD"}
+        for (String text : value.split(" to ")) {
+            String day = text.substring(0, 10);
+            NepaliDate date = ${isBs(options) ? "NepaliDate.parse(day)" : "NepaliDate.from(LocalDate.parse(day))"};
+            System.out.println("BS " + date + " AD " + date.toLocalDate());
+            System.out.println(date.format("%d %B %Y") + " " + date.getFiscalYear() + " " + date.getFiscalQuarter());
+        }
+    }
+}`,
+    },
+  ];
+}
+
+function kotlin(options, { value, version }) {
+  const data = options.calendarData;
+  return [
+    java(options, { value, version })[0],
+    { file: "build.gradle.kts", code: `repositories { mavenLocal() }\ndependencies { implementation("io.github.4mritgiri:npdatetime:${version || "VERSION"}") }` },
+    {
+      file: "Dates.kt",
+      code: `${isBs(options) ? "" : "import java.time.LocalDate\n"}import npdatetime.NepaliDate
+
+fun main() {
+${data ? `    NepaliDate.setCalendar(${calendarText(options)})\n` : ""}    val value = ${quote(value)} // what the form sent, in ${isBs(options) ? "BS" : "AD"}
+    for (text in value.split(" to ")) {
+        val date = NepaliDate.${isBs(options) ? "parse(text.take(10))" : "from(LocalDate.parse(text.take(10)))"}
+        println("BS $date AD \${date.toLocalDate()}")
+        println("\${date.format("%d %B %Y")} \${date.fiscalYear} \${date.fiscalQuarter}")
+    }
+}`,
+    },
+  ];
+}
+
+function csharp(options, { value }) {
+  const data = options.calendarData;
+  return [
+    { file: "Terminal", code: `${BUILD("csharp")}\ndotnet add reference npdatetime/bindings/csharp/src/Npdatetime.csproj` },
+    {
+      file: "Dates.cs",
+      code: `using Npdatetime;
+
+${data ? `NepaliDate.SetCalendar(${calendarText(options)});\n` : ""}var value = ${quote(value)}; // what the form sent, in ${isBs(options) ? "BS" : "AD"}
+foreach (var text in value.Split(" to "))
+{
+    var date = ${isBs(options) ? "NepaliDate.Parse(text[..10])" : 'NepaliDate.FromDate(DateOnly.ParseExact(text[..10], "yyyy-MM-dd"))'};
+    Console.WriteLine($"BS {date} AD {date.ToDate():yyyy-MM-dd}");
+    Console.WriteLine($"{date.Format("%d %B %Y")} {date.FiscalYear} {date.FiscalQuarter}");
+}`,
+    },
+  ];
+}
+
+function go(options, { value }) {
+  const data = options.calendarData;
+  const check = (indent) => `${indent}if err != nil {\n${indent}\tlog.Fatal(err)\n${indent}}\n`;
+  return [
+    {
+      file: "Terminal",
+      code: `${BUILD("go")}
+go mod edit -replace github.com/4mritGiri/npdatetime/bindings/go=./npdatetime/bindings/go
+go get github.com/4mritGiri/npdatetime/bindings/go
+export CGO_LDFLAGS="-L$PWD/npdatetime/bindings/c/target/release"
+export LD_LIBRARY_PATH="$PWD/npdatetime/bindings/c/target/release"`,
+    },
+    {
+      file: "main.go",
+      code: `package main
+
+import (
+\t"fmt"
+\t"log"
+\t"strings"
+\t"time"
+
+\tnpdatetime "github.com/4mritGiri/npdatetime/bindings/go"
+)
+
+func main() {
+${data ? `\tif err := npdatetime.SetCalendar(${calendarText(options)}); err != nil {\n\t\tlog.Fatal(err)\n\t}\n` : ""}\tvalue := ${quote(value)} // what the form sent, in ${isBs(options) ? "BS" : "AD"}
+\tfor _, text := range strings.Split(value, " to ") {
+${isBs(options) ? "\t\tdate, err := npdatetime.Parse(text[:10])\n" : `\t\tday, err := time.Parse(time.DateOnly, text[:10])\n${check("\t\t")}\t\tdate, err := npdatetime.FromTime(day)\n`}${check("\t\t")}\t\tad, _ := date.AD() // a date that was read has no errors
+\t\tlong, _ := date.Format("%d %B %Y")
+\t\tyear, _ := date.FiscalYear()
+\t\tquarter, _ := date.FiscalQuarter()
+\t\tfmt.Println("BS", date, "AD", ad.Format(time.DateOnly))
+\t\tfmt.Println(long, year, quarter)
+\t}
+}`,
+    },
+  ];
+}
+
+function dart(options, { value }) {
+  const data = options.calendarData;
+  return [
+    { file: "Terminal", code: `${BUILD("dart")}\ndart pub add npdatetime --path npdatetime/bindings/dart` },
+    {
+      file: "bin/dates.dart",
+      code: `import 'package:npdatetime/npdatetime.dart';
+
+void main() {
+  npdatetimeLibrary = 'npdatetime/bindings/c/target/release/libnpdatetime_c.so'; // .dylib on a Mac, .dll on Windows
+${data ? `  NepaliDate.setCalendar('${JSON.stringify(data)}');\n` : ""}  final value = '${value}'; // what the form sent, in ${isBs(options) ? "BS" : "AD"}
+  for (final text in value.split(' to ')) {
+    final date = NepaliDate.${isBs(options) ? "parse(text.substring(0, 10))" : "fromDateTime(DateTime.parse(text.substring(0, 10)))"};
+    print('BS $date AD \${date.toDateTime()}');
+    print('\${date.format('%d %B %Y')} \${date.fiscalYear} \${date.fiscalQuarter}');
+  }
+}`,
+    },
+  ];
+}
+
 function symfonyService(options) {
   return [
     {
@@ -652,7 +1080,7 @@ const RULES = `- The original input keeps its name and is what the form submits:
 - Text that is refused is submitted with "? " before it, so check the value again on the server. NepaliDateField in Django does this; elsewhere write the check.
 - Do not add Intl, moment or hand-written BS month tables: convert with npdatetime on the server.
 - Load picker.js as a module. It finds inputs with data-npdate by itself, also ones added later. An input made with new NepaliDatePicker() must not have data-npdate too.
-- The picker wraps the input in a new element. In React and Vue give the input a parent element of its own, and call destroy() when the component unmounts.
+- The picker wraps the input in a new element. In React, Vue, Angular and Svelte give the input a parent element of its own, and call destroy() when the component unmounts.
 - Set an option only when it differs from its default.`;
 
 function prompt(options) {
@@ -668,8 +1096,8 @@ function prompt(options) {
 
 First look at how the project builds forms and loads scripts, and follow that:
 - Django: pip install django-npdt, add "npdt" to INSTALLED_APPS, use ${djangoField(options)} from npdt.forms, and put {{ form.media }} in the template.
-- React, Vue or another bundler: npm install ${PACKAGE}, import NepaliDatePicker from "${PACKAGE}" and "${PACKAGE}/picker.css".
-- Anything else, such as PHP or Symfony: load picker.css and picker.js (type="module") from ${cdn("")}/ and write <input name="date" data-npdate data-npdate-config='OPTIONS AS JSON'>.
+- React, Vue, Angular, Svelte or another bundler: npm install ${PACKAGE}, import NepaliDatePicker from "${PACKAGE}" and "${PACKAGE}/picker.css".
+- Anything else, such as PHP, Laravel, Spring, ASP.NET or Flask: load picker.css and picker.js (type="module") from ${cdn("")}/ and write <input name="date" data-npdate data-npdate-config='OPTIONS AS JSON'>.
 
 Options for JavaScript and data-npdate-config:
 \`\`\`json
@@ -702,6 +1130,87 @@ const KINDS = {
   json: '{"2083": [12 month lengths]}',
 };
 
+/** picker.d.ts, the TypeScript types of the npm package. Written by build-llms.mjs. */
+export function types() {
+  const KIND = {
+    text: "string", color: "string", date: "string", dates: "string[]", numbers: "number[]", days: "number[]", check: "boolean",
+    periods: "{ from?: string; to?: string; message?: string }[]",
+    names: "Record<string, string>",
+    json: "Record<string, number[]> | { year: number; months: number[] }[] | string",
+  };
+  const row = ({ key, label, type, choices, help, default: usual }) => {
+    const values = choices ? choices.map(([x]) => JSON.stringify(x)).join(" | ") : KIND[type] + (usual === null ? " | null" : "");
+    const text = `${label}${help ? `. ${help}` : ""}`;
+    return `/** ${text}. Default: ${JSON.stringify(usual)} */\n  ${key.split(".").pop()}?: ${values};`;
+  };
+  const theme = SETTINGS.filter((x) => x.key.startsWith("themeOptions."));
+  const rest = SETTINGS.filter((x) => !x.key.includes("."));
+  return `// Written by scripts/build-llms.mjs from the list of options: npm run llms
+
+/** A chosen day. Year, month and day are BS, whatever the field shows. */
+export interface PickedDate {
+  year: number;
+  month: number;
+  day: number;
+  /** The AD date as [year, month, day]. */
+  toGregorian(): [number, number, number];
+  /** "%d %B %Y" in English. */
+  format(pattern?: string): string;
+  /** The same in Nepali. */
+  formatUnicode(pattern?: string): string;
+  /** BS, as YYYY-MM-DD. */
+  toString(): string;
+}
+
+export interface ThemeOptions {
+  ${theme.map(row).join("\n  ")}
+}
+
+/** Everything is optional. Dates may be written as "BS:2083-01-01" or "AD:2026-04-14". */
+export interface NepaliDatePickerOptions {
+  ${rest.map(row).join("\n  ")}
+  themeOptions?: ThemeOptions;
+  /** The second input of a range or period, or its selector. */
+  endInput?: HTMLInputElement | string | null;
+  /** A date object, {start, end} for a range or period, or null. The text for the server is in picker.input.value. */
+  onChange?: ((value: PickedDate | { start: PickedDate; end: PickedDate } | null, picker: NepaliDatePicker) => void) | null;
+  onOpen?: ((picker: NepaliDatePicker) => void) | null;
+  onClose?: ((picker: NepaliDatePicker) => void) | null;
+}
+
+export class NepaliDatePicker {
+  constructor(element: HTMLInputElement | string, options?: NepaliDatePickerOptions);
+  /** The input of the page. Its value is what the form sends. */
+  readonly input: HTMLInputElement;
+  readonly endInput?: HTMLInputElement | null;
+  readonly isOpen: boolean;
+  /** What onChange receives. */
+  readonly selected: PickedDate | { start: PickedDate; end: PickedDate } | null;
+  open(): void;
+  close(returnFocus?: boolean): void;
+  toggle(): void;
+  /** YYYY-MM-DD in the calendar of mode, or "" for none. onChange is not called. */
+  setValue(text: string | null): void;
+  selectToday(): void;
+  clear(): void;
+  /** Remove the picker and put the input back as it was. */
+  destroy(): void;
+
+  /** The picker of an input. */
+  static readonly instances: Map<HTMLInputElement, NepaliDatePicker>;
+  /** Give every input that matches a picker, now and when the page adds more. */
+  static init(selector?: string, options?: NepaliDatePickerOptions): void;
+  /** Give the browser's own date inputs this picker. */
+  static replaceDateInputs(options?: NepaliDatePickerOptions, selector?: string): void;
+  static destroyWithin(container: Element | null): void;
+  /** Correct the BS calendar of every picker: the address of a JSON document, or its content. Null is the built-in one. */
+  static useCalendar(source: string | object | null): Promise<unknown>;
+}
+
+export default NepaliDatePicker;
+`;
+}
+
 /** llms.txt, written by build-llms.mjs. */
 export function guide() {
   const rows = SETTINGS.map(({ key, label, type, choices, default: usual }) => {
@@ -725,15 +1234,15 @@ export function guide() {
       .join("\n\n")}`;
   return `# npdatetime
 
-> Nepali (Bikram Sambat, BS) and Gregorian (AD) dates: a date picker for any web page, Django form fields, and conversion libraries for Python, Rust, JavaScript (WASM) and PHP.
+> Nepali (Bikram Sambat, BS) and Gregorian (AD) dates: a date picker for any web page, Django form fields, and conversion libraries for Python, Rust, JavaScript (WASM), Java, Kotlin, C#, Go, Dart, C and PHP.
 
-Written from the picker's own list of options. Supported years: BS 1975 to 2100.
+Written from the picker's own list of options. Supported years: BS 1975 to 2100. The npm package has TypeScript types.
 
 ## Packages
 
-- Any web page, React, Vue: \`npm install ${PACKAGE}\`, or ${cdn("")}/picker.js and picker.css
+- Any web page, React, Vue, Angular, Svelte: \`npm install ${PACKAGE}\`, or ${cdn("")}/picker.js and picker.css
 - Django: \`pip install django-npdt\`, app name \`npdt\`
-- Conversion only: \`pip install npdatetime\`, \`cargo add npdatetime\`. The PHP extension and the Symfony bundle are built from the repository, bindings/php and bindings/symfony; they are not on Packagist
+- Conversion only: \`pip install npdatetime\`, \`cargo add npdatetime\`. These are built from the repository and are not on a package server: Java and Kotlin (bindings/java), C# (bindings/csharp), Go (bindings/go), Dart (bindings/dart), C (bindings/c), the PHP extension (bindings/php) and the Symfony bundle (bindings/symfony)
 
 ## Rules
 
@@ -765,16 +1274,52 @@ ${example("React", "react", { mode: "BS" })}
 
 ${example("Vue", "vue", { mode: "BS" })}
 
+${example("Angular", "angular", { mode: "BS" })}
+
+${example("Svelte", "svelte", { mode: "BS" })}
+
 ${example("Django: a date", "django", { mode: "BS", disablePastDates: true })}
 
 ${example("Django: a fiscal period", "django", { kind: "period", mode: "BS" })}
 
 ${example("PHP", "php", { mode: "BS" })}
 
+${example("Laravel", "laravel", { mode: "BS" })}
+
+${example("Spring, with Thymeleaf", "spring", { mode: "BS" })}
+
+${example("ASP.NET, with Razor Pages", "aspnet", { mode: "BS" })}
+
 ${example("Python: read a submitted BS value", "python", { mode: "BS" })}
 
 ${example("Rust: read a submitted BS value", "rust", { mode: "BS" })}
+
+${example("Java: read a submitted BS value", "java", { mode: "BS" })}
+
+${example("C#: read a submitted BS value", "csharp", { mode: "BS" })}
+
+${example("Go: read a submitted BS value", "go", { mode: "BS" })}
 `;
+}
+
+/** Parts of the documentation pages, by file name. Written by build-llms.mjs. */
+export function docParts() {
+  const colours = { js: "javascript", ts: "typescript", cs: "csharp", cshtml: "html", svelte: "html" };
+  const files = (id, values) =>
+    snippet(id, values)
+      .filter((x) => x.file !== "Terminal")
+      .map(({ file, code }) => {
+        const end = file.split(".").pop();
+        return `\`${file}\`\n\n\`\`\`${file.endsWith(".blade.php") ? "html" : colours[end] || end}\n${code}\n\`\`\``;
+      })
+      .join("\n\n");
+  const values = { mode: "BS", disableFutureDates: true };
+  const servers = { flask: "Flask", laravel: "Laravel", spring: "Spring with Thymeleaf", aspnet: "ASP.NET with Razor Pages" };
+  return {
+    "angular.md": `${files("angular", values)}\n`,
+    "svelte.md": `${files("svelte", values)}\n`,
+    "servers.md": `${Object.entries(servers).map(([id, title]) => `### ${title}\n\n${files(id, values)}`).join("\n\n")}\n`,
+  };
 }
 
 /** The table of options for the documentation site, by group. Written by build-llms.mjs. */
@@ -800,15 +1345,26 @@ export const SNIPPETS = [
   { id: "js", group: "Show the picker", label: "JavaScript", write: javascript },
   { id: "react", group: "Show the picker", label: "React", write: react },
   { id: "vue", group: "Show the picker", label: "Vue", write: vue },
+  { id: "angular", group: "Show the picker", label: "Angular", write: angular },
+  { id: "svelte", group: "Show the picker", label: "Svelte", write: svelte },
   { id: "django", group: "Show the picker", label: "Django form", write: django },
   { id: "django-project", group: "Show the picker", label: "Django project", write: djangoProject },
+  { id: "flask", group: "Show the picker", label: "Flask", write: flask },
+  { id: "laravel", group: "Show the picker", label: "Laravel", write: laravel },
   { id: "symfony", group: "Show the picker", label: "Symfony", write: symfony },
   { id: "php", group: "Show the picker", label: "PHP", write: php },
+  { id: "spring", group: "Show the picker", label: "Spring", write: spring },
+  { id: "aspnet", group: "Show the picker", label: "ASP.NET", write: aspnet },
   { id: "json", group: "Show the picker", label: "JSON", write: (o) => [{ file: "options.json", code: literal(o, "json") }] },
   { id: "ai", group: "Show the picker", label: "AI prompt", write: prompt },
   { id: "python", group: "Read the value", label: "Python", write: python },
   { id: "rust", group: "Read the value", label: "Rust", write: rust },
   { id: "wasm", group: "Read the value", label: "JavaScript", write: wasm },
+  { id: "java", group: "Read the value", label: "Java", write: java },
+  { id: "kotlin", group: "Read the value", label: "Kotlin", write: kotlin },
+  { id: "csharp", group: "Read the value", label: "C#", write: csharp },
+  { id: "go", group: "Read the value", label: "Go", write: go },
+  { id: "dart", group: "Read the value", label: "Dart", write: dart },
   { id: "php-read", group: "Read the value", label: "PHP", write: phpLibrary },
   { id: "symfony-read", group: "Read the value", label: "Symfony", write: symfonyService },
 ];

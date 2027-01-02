@@ -1,4 +1,4 @@
-name: Test Python & Django Packages
+name: Test Bindings
 
 on:
    push:
@@ -43,6 +43,42 @@ jobs:
            run: |
               cd bindings/python
               pytest test_npdatetime.py -v
+
+   # Test the C library and the packages that use it
+   test-native:
+      name: ☕ C, Java, C#, Go, Dart (${{ matrix.os }})
+      runs-on: ${{ matrix.os }}
+      strategy:
+         fail-fast: false
+         matrix:
+            os: [ubuntu-24.04, macos-latest]
+      steps:
+         - uses: actions/checkout@v4
+
+         - name: Install Rust
+           uses: dtolnay/rust-toolchain@stable
+
+         - uses: actions/setup-java@v4
+           with:
+              distribution: temurin
+              java-version: "21"
+
+         - uses: actions/setup-go@v5
+           with:
+              go-version: stable
+              cache: false
+
+         - uses: actions/setup-dotnet@v4
+           with:
+              dotnet-version: "8.0"
+
+         - uses: dart-lang/setup-dart@v1
+
+         - run: make test-c
+         - run: make test-java
+         - run: make test-go
+         - run: make test-csharp
+         - run: make test-dart
 
    # Test Django package
    test-django:

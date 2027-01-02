@@ -75,12 +75,19 @@ npdatetime/
 │   │   └── examples/
 │   │       └── react-example/
 │   │
-│   │── java/                     # Java JNI bindings
+│   ├── c/                        # C functions, used by C#, Go and Dart, and the native half of Java
 │   │   ├── Cargo.toml
+│   │   ├── build.sh
+│   │   ├── include/npdatetime.h
 │   │   ├── src/
-│   │   │   └── lib.rs
-│   │   └── java/
-│   │       └── NepaliDate.java
+│   │   │   ├── lib.rs
+│   │   │   └── java.rs           # JNI
+│   │   └── test/test.c
+│   │
+│   ├── java/                     # Maven package for Java and Kotlin
+│   ├── csharp/                   # .NET
+│   ├── go/                       # cgo
+│   ├── dart/                     # dart:ffi
 │   │
 │   │── php/                      # PHP bindings
 │   │   ├── Cargo.toml

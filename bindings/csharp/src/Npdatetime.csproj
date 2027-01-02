@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <PackageId>Npdatetime</PackageId>
+    <Version>0.2.15</Version>
+    <Authors>Amrit Giri</Authors>
+    <Description>Nepali (Bikram Sambat) dates for .NET: BS and AD conversion, fiscal years, panchang and festivals</Description>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageProjectUrl>https://4mritgiri.github.io/npdatetime/</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/4mritGiri/npdatetime</RepositoryUrl>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Include="../README.md" Pack="true" PackagePath="/" />
+    <!-- The native libraries of bindings/c/build.sh, such as runtimes/linux-x64/native/libnpdatetime_c.so. NuGet takes
+         them all; a project that refers to this one gets the library of this computer next to the program. -->
+    <None Include="../runtimes/**" Pack="true" PackagePath="runtimes" Visible="false" />
+    <None Include="../runtimes/$(NETCoreSdkRuntimeIdentifier)/native/*" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" Pack="false" Visible="false" />
+  </ItemGroup>
+</Project>

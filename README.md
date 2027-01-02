@@ -115,13 +115,27 @@ npm install @4mritgiri/npdatetime
 ```
 
 ```javascript
-import init, { NepaliDate } from '@4mritgiri/npdatetime';
+import init, { NepaliDate } from '@4mritgiri/npdatetime/pkg/npdatetime_wasm.js';
 await init();
 
 const date = new NepaliDate(2077, 5, 19);
 const [year, month, day] = date.toGregorian();
 console.log(`${year}-${month}-${day}`);  // 2020-9-4
 ```
+
+The same package has the date picker, with copy-paste code for
+[React, Vue, Angular, Svelte, Laravel, Spring, ASP.NET and more](https://4mritgiri.github.io/npdatetime/picker/).
+
+### Java and Kotlin, C#, Go, Dart, C
+Built from this repository; they are not on Maven Central, NuGet or pub.dev yet.
+
+```java
+NepaliDate date = NepaliDate.of(2077, 5, 19);
+date.toLocalDate();  // 2020-09-04
+```
+
+See [`bindings/java`](bindings/java/), [`bindings/csharp`](bindings/csharp/), [`bindings/go`](bindings/go/),
+[`bindings/dart`](bindings/dart/) and [`bindings/c`](bindings/c/).
 
 See [`bindings/`](bindings/) for detailed setup and API documentation.
 
@@ -142,6 +156,8 @@ See [`bindings/`](bindings/) for detailed setup and API documentation.
 - `src/astronomical/`: High-precision solar (VSOP87) and lunar (ELP-2000) calculations.
 - `bindings/python/`: PyO3 bindings for Python.
 - `bindings/javascript/`: wasm-bindgen bindings for JavaScript/WASM.
+- `bindings/c/`: C functions, for C, C#, Go and Dart, and the native half of Java.
+- `bindings/java/`, `bindings/csharp/`, `bindings/go/`, `bindings/dart/`: packages on top of it.
 - `examples/`: Usage examples and demonstrations.
 - `benches/`: Performance benchmarks.
 

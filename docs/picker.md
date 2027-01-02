@@ -1,12 +1,12 @@
 ---
-title: Nepali date picker for HTML, React and Vue
+title: Nepali date picker for HTML, React, Vue, Angular and Svelte
 description: Add the npdatetime date picker to any page. Single dates, ranges, fiscal periods, limits, typed dates, events and themes.
 ---
 
 # Date picker
 
 A field for one date, a date range or a fiscal period, in BS, AD or both. People can type or click. It is plain
-JavaScript with no dependencies.
+JavaScript with no dependencies, and has TypeScript types.
 
 [Try the settings in the playground](/npdatetime/playground/){ .md-button }
 
@@ -48,6 +48,8 @@ const picker = new NepaliDatePicker("#date", {
 ## React
 
 ```jsx
+"use client"; // for Next.js
+
 import { useEffect, useLayoutEffect, useRef } from "react";
 import NepaliDatePicker from "@4mritgiri/npdatetime";
 import "@4mritgiri/npdatetime/picker.css";
@@ -107,6 +109,29 @@ onBeforeUnmount(() => picker.destroy());
   <div><input ref="input" aria-label="Date"></div>
 </template>
 ```
+
+## Angular
+
+A form control for reactive forms and `ngModel`. It also works with server-side rendering.
+
+--8<-- "docs/includes/angular.md"
+
+!!! note "With `showTithi` or your own calendar"
+    Angular does not copy the WebAssembly file of a package by itself. Add this to `assets` in `angular.json`:
+    `{ "glob": "*.wasm", "input": "node_modules/@4mritgiri/npdatetime/pkg" }`
+
+## Svelte
+
+For Svelte 5 and SvelteKit, with `bind:value`.
+
+--8<-- "docs/includes/svelte.md"
+
+## Pages written by a server
+
+Here the picker needs no build step. The options are JSON in `data-npdate-config`, and the value is in the form as usual.
+There is a page for [Django](django.md) and for [PHP and Symfony](php.md).
+
+--8<-- "docs/includes/servers.md"
 
 ## What the form sends
 

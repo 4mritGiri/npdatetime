@@ -1,0 +1,21 @@
+[package]
+name = "npdatetime-c"
+version = "0.2.15"
+edition = "2024"
+publish = false
+description = "C functions of npdatetime, for C, C++, C#, Go and Dart, and the native half of the Java package"
+
+[lib]
+crate-type = ["cdylib", "staticlib", "rlib"]
+
+[dependencies]
+npdatetime = { path = "../..", features = ["astronomical", "serde"] }
+jni = { version = "0.21", default-features = false, optional = true }
+
+[features]
+java = ["dep:jni"]
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true

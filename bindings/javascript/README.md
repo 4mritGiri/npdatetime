@@ -105,7 +105,7 @@ NepaliDatePicker.init();
 ### Playground
 
 The [playground](https://4mritgiri.github.io/npdatetime/playground/) has the real
-picker with every setting, and the code for it in HTML, JavaScript, React, Vue, Django,
+picker with every setting, and the code for it in HTML, JavaScript, React, Vue, Angular, Svelte, Django, Laravel, Spring, ASP.NET,
 Symfony and PHP. It also has code that reads the submitted value in Python, Rust,
 JavaScript, PHP and Symfony, shows how typed text is understood, and compares the picker
 with the Rust library.
@@ -439,9 +439,13 @@ function DateInput() {
     };
   }, []);
 
-  return <input ref={inputRef} type="text" placeholder="YYYY-MM-DD" />;
+  // The picker wraps the input, so the input needs a parent of its own.
+  return <div><input ref={inputRef} type="text" placeholder="YYYY-MM-DD" /></div>;
 }
 ```
+
+Components for [Vue, Angular and Svelte](https://4mritgiri.github.io/npdatetime/picker/) are in the documentation. The package
+has TypeScript types for every option.
 
 ### Vanilla JS (No Build Tools)
 

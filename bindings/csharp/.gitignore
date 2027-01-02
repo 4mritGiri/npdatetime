@@ -1,0 +1,4 @@
+bin/
+obj/
+# the native libraries are built, see README.md
+/runtimes/

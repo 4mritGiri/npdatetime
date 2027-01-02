@@ -88,6 +88,13 @@ def update_version(version: str):
         (root / "bindings/django/npdt/__init__.py", r"""^__version__ = ["'].*["']""", f'__version__ = "{python_version}"', "Django __init__.py"),
         # PHP extension
         (root / "bindings/php/Cargo.toml", r'^version = ".*"', f'version = "{semver_version}"', "PHP Cargo.toml"),
+        # The C library, and Java, .NET and Dart. Go takes its version from the tag.
+        (root / "bindings/c/Cargo.toml", r'^version = ".*"', f'version = "{semver_version}"', "C Cargo.toml"),
+        (root / "bindings/java/pom.xml", r"<version>.*</version><!-- npdatetime -->", f"<version>{semver_version}</version><!-- npdatetime -->", "Java pom.xml"),
+        (root / "bindings/csharp/src/Npdatetime.csproj", r"<Version>.*</Version>", f"<Version>{semver_version}</Version>", ".NET Npdatetime.csproj"),
+        (root / "bindings/dart/pubspec.yaml", r"^version: .*", f"version: {semver_version}", "Dart pubspec.yaml"),
+        (root / "docs/java.md", r"<version>.*</version>", f"<version>{semver_version}</version>", "docs/java.md"),
+        (root / "docs/java.md", r"npdatetime:\d[\w.-]*", f"npdatetime:{semver_version}", "docs/java.md Gradle"),
         # The WASM package kept in the repository, and the lock file of the Python bindings
         (root / "bindings/django/npdt/static/npdt/js/pkg/package.json", r'"version": ".*"', f'"version": "{semver_version}"', "Django WASM package.json"),
         (root / "bindings/python/uv.lock", r'(name = "npdatetime"\nversion = )".*"', rf'\g<1>"{python_version}"', "Python uv.lock"),

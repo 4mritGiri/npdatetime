@@ -12,11 +12,18 @@ pub struct NepaliDate {
     inner: CoreNepaliDate,
 }
 
-#[php_impl]
+/// PHP gives whole numbers of any size; 257 must not become 1.
+fn small(name: &str, value: i64) -> PhpResult<u8> {
+    u8::try_from(value).map_err(|_| PhpException::default(format!("Invalid {name}: {value}")))
+}
+
+// The names are those of the documentation, to_gregorian() and so on. Releases up to 0.2.14 had toGregorian()
+// and the like by accident, so these work as well.
+#[php_impl(rename_methods = "none")]
 impl NepaliDate {
     /// Create a new Nepali date
     pub fn __construct(year: i32, month: i64, day: i64) -> PhpResult<Self> {
-        CoreNepaliDate::new(year, month as u8, day as u8)
+        CoreNepaliDate::new(year, small("month", month)?, small("day", day)?)
             .map(|inner| Self { inner })
             .map_err(|e| PhpException::default(e.to_string()))
     }
@@ -33,7 +40,7 @@ impl NepaliDate {
     /// Create NepaliDate from Gregorian (AD) date
     #[php_static_method]
     pub fn from_gregorian(year: i32, month: i64, day: i64) -> PhpResult<Self> {
-        CoreNepaliDate::from_gregorian(year, month as u8, day as u8)
+        CoreNepaliDate::from_gregorian(year, small("month", month)?, small("day", day)?)
             .map(|inner| Self { inner })
             .map_err(|e| PhpException::default(e.to_string()))
     }
@@ -90,7 +97,34 @@ impl NepaliDate {
             .collect()
     }
 
+    #[rename("toGregorian")]
+    pub fn to_gregorian_camel(&self) -> PhpResult<Vec<i64>> {
+        self.to_gregorian()
+    }
+
+    #[rename("fromGregorian")]
+    #[php_static_method]
+    pub fn from_gregorian_camel(year: i32, month: i64, day: i64) -> PhpResult<Self> {
+        Self::from_gregorian(year, month, day)
+    }
+
+    #[rename("getYear")]
+    pub fn get_year_camel(&self) -> i32 {
+        self.get_year()
+    }
+
+    #[rename("getMonth")]
+    pub fn get_month_camel(&self) -> i64 {
+        self.get_month()
+    }
+
+    #[rename("getDay")]
+    pub fn get_day_camel(&self) -> i64 {
+        self.get_day()
+    }
+
     /// String representation
+    #[rename("__toString")]
     pub fn __to_string(&self) -> String {
         format!("{}", self.inner)
     }

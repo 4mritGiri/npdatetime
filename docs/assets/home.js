@@ -94,6 +94,25 @@ fn main() -> Result<()> {
 {{ "${x.adIso}"|to_nepali_date }}                 {# ${x.iso} #}
 {{ "${x.iso}"|format_nepali_date:"%d %B %Y" }}  {# ${x.long} #}
 {{ "${x.iso}"|fiscal_year }}                    {# ${x.fiscal} #}`,
+  Java: (x) => `import java.time.LocalDate;
+import npdatetime.NepaliDate;
+
+NepaliDate date = NepaliDate.of(${x.bs});
+date.toLocalDate();         // ${x.adIso}
+date.format("%d %B %Y");    // ${x.long}
+date.getFiscalYear();       // ${x.fiscal}
+date.getFiscalQuarter();    // ${x.quarter}
+
+NepaliDate.from(LocalDate.of(${x.ad}));   // ${x.iso}`,
+  "C#": (x) => `using Npdatetime;
+
+var date = new NepaliDate(${x.bs});
+date.ToDate();              // ${x.adIso}
+date.Format("%d %B %Y");    // ${x.long}
+date.FiscalYear;            // ${x.fiscal}
+date.FiscalQuarter;         // ${x.quarter}
+
+NepaliDate.FromDate(new DateOnly(${x.ad}));   // ${x.iso}`,
   PHP: (x) => `<?php
 $date = new NepaliDate(${x.bs});
 $date->to_gregorian();        // [${x.ad}]
@@ -103,7 +122,7 @@ echo NepaliDate::from_gregorian(${x.ad});   // ${x.iso}`,
 };
 // %B in the libraries. The picker says Asoj for the sixth month, and the Django filter Mangshir for the eighth.
 const MONTHS = "Baisakh Jestha Ashadh Shrawan Bhadra Ashwin Kartik Mangsir Poush Magh Falgun Chaitra".split(" ");
-const FILES = { Python: "example.py", JavaScript: "example.js", Rust: "main.rs", "Django template": "template.html", PHP: "example.php" };
+const FILES = { Python: "example.py", JavaScript: "example.js", Rust: "main.rs", "Django template": "template.html", Java: "Example.java", "C#": "Example.cs", PHP: "example.php" };
 let language = "Python";
 
 function drawLanguage() {
@@ -162,7 +181,7 @@ let version = "";
 function drawFramework() {
   const files = snippet(framework, CASES[current][2], { version });
   // the part that has the settings in it; the full set of files is in the playground
-  const { file, code } = files.find((x) => /forms\.py|page|DateField/.test(x.file)) || files[0];
+  const { file, code } = files.find((x) => /forms\.py|page|DateField|date-field|blade|form\.html|cshtml$/.test(x.file)) || files[0];
   $("np-framework").replaceChildren(codeWindow(file, code));
 }
 function drawCase() {
@@ -183,7 +202,7 @@ choices($("np-cases"), CASES.map(([title, , , short], i) => [i, [el("b", {}, tit
 });
 choices(
   $("np-frameworks"),
-  ["html", "react", "vue", "django", "php"].map((id) => [id, SNIPPETS.find((x) => x.id === id).label.replace(" form", "")]),
+  ["html", "react", "vue", "angular", "svelte", "django", "laravel", "spring", "aspnet", "php"].map((id) => [id, SNIPPETS.find((x) => x.id === id).label.replace(" form", "")]),
   framework,
   (id) => {
     framework = id;

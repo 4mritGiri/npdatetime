@@ -5,6 +5,27 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## Unreleased
+
+### Added
+- **Java and Kotlin** (`bindings/java`), **C#** (`bindings/csharp`), **Go** (`bindings/go`), **Dart** (`bindings/dart`) and
+  **C** (`bindings/c`): conversion, formatting, fiscal years, panchang, festivals and your own calendar data. They are built
+  from the repository and are not on Maven Central, NuGet or pub.dev yet.
+- Code for the date picker in **Angular** and **Svelte**, and in forms of **Laravel**, **Spring**, **ASP.NET** and **Flask**, in the
+  playground and the documentation. The React code also works in Next.js.
+- TypeScript types for every option and method of the picker.
+
+### Changed
+- `today()` is the date in Nepal. It was the date in UTC, so from midnight to 05:45 in Nepal it was yesterday. This is for
+  every language except the picker, which shows the date of the device.
+
+### Fixed
+- The PHP extension has the method names of its documentation: `to_gregorian()`, `from_gregorian()`, `get_year()`, `get_month()` and
+  `get_day()`. Only `toGregorian()` and the like worked, which also stopped the Symfony bundle. Those names still work.
+- PHP took a month or day of 257 for 1. It is refused now.
+- A BS year before 1975 is refused. With the `astronomical` feature, as in Python, PHP and JavaScript, every such date was
+  converted to a day in 2044 or later.
+
 ## 0.2.15
 
 ### Added

@@ -1,0 +1,4 @@
+.dart_tool/
+pubspec.lock
+# .gitignore of the repository leaves out lib/, which Python uses for something else
+!/lib/

@@ -7,7 +7,8 @@ description: Use the npdatetime date picker in PHP, and build the PHP extension 
 
 ## Date picker
 
-The picker needs nothing on the server. This works in plain PHP, Laravel or any other framework:
+The picker needs nothing on the server. This works in plain PHP and any framework. For Laravel there is
+a [form with validation](picker.md#laravel):
 
 ```php
 <?php $picker = ['mode' => 'BS', 'disableFutureDates' => true]; ?>

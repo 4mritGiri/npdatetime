@@ -114,6 +114,8 @@ nav:
           - JavaScript conversion: javascript.md
           - Rust: rust.md
           - PHP and Symfony: php.md
+          - Java and Kotlin: java.md
+          - C#, Go, Dart and C: languages.md
       - More:
           - Accuracy and your own calendar: accuracy.md
           - How the astronomy works: ASTRONOMY.md

@@ -353,10 +353,85 @@ jobs:
                  bindings/php/target/release/libnpdatetime_php.*
                  bindings/php/target/release/npdatetime_php.*
 
+   # Build the C library for each system. Java and .NET take all of them into one package.
+   build-native:
+      name: 📦 Build C library
+      needs: sync-version-to-main
+      runs-on: ${{ matrix.os }}
+      strategy:
+         matrix:
+            os: [ubuntu-22.04, ubuntu-22.04-arm, macos-latest, windows-latest]
+      steps:
+         - name: Checkout code
+           uses: actions/checkout@v4
+
+         - name: Install Rust toolchain
+           uses: dtolnay/rust-toolchain@stable
+
+         - name: Update version in files
+           shell: bash
+           run: |
+              PYTHON=$(command -v python3 || command -v python)
+              "$PYTHON" update_version.py "${GITHUB_REF_NAME#v}"
+
+         - name: Build
+           shell: bash
+           run: bindings/c/build.sh
+
+         - name: Upload libraries
+           uses: actions/upload-artifact@v4
+           with:
+              name: native-${{ matrix.os }}
+              # the folders are kept from bindings/ on
+              path: |
+                 bindings/java/src/main/resources/npdatetime/native/
+                 bindings/csharp/runtimes/
+
+   package-native:
+      name: 📦 Package Java and .NET
+      needs: build-native
+      runs-on: ubuntu-24.04
+      steps:
+         - name: Checkout code
+           uses: actions/checkout@v4
+
+         - name: Update version in files
+           run: python3 update_version.py "${GITHUB_REF_NAME#v}"
+
+         - name: Download libraries
+           uses: actions/download-artifact@v4
+           with:
+              pattern: native-*
+              merge-multiple: true
+              path: bindings
+
+         - uses: actions/setup-java@v4
+           with:
+              distribution: temurin
+              java-version: "21"
+
+         - uses: actions/setup-dotnet@v4
+           with:
+              dotnet-version: "8.0"
+
+         - name: Build packages
+           run: |
+              mkdir -p dist
+              mvn -B -q -f bindings/java/pom.xml package
+              cp bindings/java/target/npdatetime-*.jar dist/
+              dotnet pack bindings/csharp/src/Npdatetime.csproj -c Release -o dist
+              tar czf dist/npdatetime-c.tar.gz -C bindings/c include -C ../csharp runtimes
+
+         - name: Upload packages
+           uses: actions/upload-artifact@v4
+           with:
+              name: native-packages
+              path: dist/
+
    # Job 6: Create GitHub Release
    create-release:
       name: 🎉 Create GitHub Release
-      needs: [publish-rust, publish-wasm, publish-python-wheels, publish-django, publish-php]
+      needs: [publish-rust, publish-wasm, publish-python-wheels, publish-django, publish-php, package-native]
       runs-on: ubuntu-24.04
       if: startsWith(github.ref, 'refs/tags/')
       steps:
@@ -367,6 +442,12 @@ jobs:
            id: version
            run: echo "VERSION=$(echo ${{ github.ref_name }} | sed 's/^v//')" >> $GITHUB_OUTPUT
            shell: bash
+
+         - name: Download Java, .NET and C packages
+           uses: actions/download-artifact@v4
+           with:
+              name: native-packages
+              path: native-packages
 
          - name: Create Release
            uses: softprops/action-gh-release@v2
@@ -380,9 +461,11 @@ jobs:
                   - 🐍 Python: [`npdatetime`](https://pypi.org/project/npdatetime/) v${{ steps.version.outputs.VERSION }}
                   - 🌐 JavaScript: [`@4mritgiri/npdatetime`](https://www.npmjs.com/package/@4mritgiri/npdatetime) v${{ steps.version.outputs.VERSION }}
                   - 🎯 Django: [`django-npdt`](https://pypi.org/project/django-npdt/) v${{ steps.version.outputs.VERSION }}
+                  - ☕ Java and Kotlin, .NET, C: the jar, the NuGet package and the libraries below
                   - 🐘 PHP: Extension binaries available in release assets
 
                  See [CHANGELOG.md](CHANGELOG.md) for details.
+              files: native-packages/*
               draft: false
               prerelease: false
            env:

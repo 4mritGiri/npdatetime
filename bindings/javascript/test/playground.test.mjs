@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 
-import { GROUPS, SETTINGS, SNIPPETS, TYPES, changed, guide, literal, optionTables, pickerOptions, snippet } from "../../../docs/assets/playground-code.js";
+import { GROUPS, SETTINGS, SNIPPETS, TYPES, changed, docParts, guide, literal, optionTables, pickerOptions, snippet, types } from "../../../docs/assets/playground-code.js";
 
 const source = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
 
@@ -98,5 +98,7 @@ test("names of Django options exist in the widget", () => {
 test("llms.txt is up to date (npm run llms)", () => {
   for (const path of ["../llms.txt", "../../../docs/llms.txt"]) assert.ok(source(path) === guide(), path);
   assert.ok(source("../../../docs/includes/options.md") === optionTables(), "docs/includes/options.md");
+  assert.ok(source("../picker.d.ts") === types(), "picker.d.ts");
+  for (const [name, text] of Object.entries(docParts())) assert.ok(source(`../../../docs/includes/${name}`) === text, name);
   for (const { key } of SETTINGS) assert.ok(guide().includes(`| ${key} |`), key);
 });

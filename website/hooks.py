@@ -31,8 +31,8 @@ def on_page_content(html, page, **kwargs):
     return timeline(html) if page.file.src_path == "changelog.md" else html
 
 
-LANGUAGES = {"bash": "Terminal", "css": "CSS", "django": "Django template", "html": "HTML", "javascript": "JavaScript", "json": "JSON", "jsx": "JSX",
-             "markdown": "Markdown", "php": "PHP", "python": "Python", "rust": "Rust", "toml": "TOML", "vue": "Vue", "yaml": "YAML"}
+LANGUAGES = {"bash": "Terminal", "c": "C", "csharp": "C#", "css": "CSS", "dart": "Dart", "django": "Django template", "go": "Go", "html": "HTML", "java": "Java", "javascript": "JavaScript", "json": "JSON", "jsx": "JSX", "kotlin": "Kotlin",
+             "markdown": "Markdown", "php": "PHP", "python": "Python", "rust": "Rust", "toml": "TOML", "typescript": "TypeScript", "vue": "Vue", "xml": "XML", "yaml": "YAML"}
 FILE = re.compile(r'<span class="c1">(?:#|//) ([\w/.-]+\.\w{2,5})</span>\n')
 
 

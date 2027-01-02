@@ -5,3 +5,5 @@ target/
 .settings/
 .classpath
 .project
+# the native libraries are built, see README.md
+/src/main/resources/npdatetime/native/

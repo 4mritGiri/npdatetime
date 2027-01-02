@@ -43,4 +43,23 @@ if ($day['ad'] !== [2027, 1, 2] || $tika['ad'] !== [2026, 11, 11]) {
 }
 echo "Bhai Tika: " . implode("-", $tika['ad']) . "\n\n";
 
-echo "All tests passed!\n";
+// Test 7: The names of earlier releases, and numbers that are no date
+echo "Test 7: Names and wrong numbers\n";
+if ($date->getYear() !== $date->get_year() || $date->getMonth() !== 5 || $date->getDay() !== 19
+    || $date->toGregorian() !== [2020, 9, 4] || (string) NepaliDate::fromGregorian(2020, 9, 4) !== '2077-05-19'
+    || $gregorian !== [2020, 9, 4] || (string) $date2 !== '2077-05-19') {
+    echo "FAILED\n";
+    exit(1);
+}
+foreach ([[2083, 257, 1], [2083, 13, 1], [1974, 1, 1]] as $wrong) {
+    try {
+        new NepaliDate(...$wrong);
+    } catch (Exception $e) {
+        echo "Refused: " . $e->getMessage() . "\n";
+        continue;
+    }
+    echo "FAILED\n";
+    exit(1);
+}
+
+echo "\nAll tests passed!\n";

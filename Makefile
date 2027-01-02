@@ -3,6 +3,7 @@
        build-python test-python \
        build-js test-js demo-js playground site serve-site \
        build-django test-django run-django \
+       build-native test-c test-java test-csharp test-go test-dart \
        build-all test-all
 
 CARGO ?= cargo
@@ -51,6 +52,29 @@ test-js: ## Run JS/WASM tests
 demo-js: build-js ## Build WASM + start JS picker demo on :8081
 	@echo "Demo running at http://localhost:8081/demo/index.html"
 	cd bindings/javascript && python3 -m http.server 8081
+
+# ── C, Java, C#, Go and Dart ─────────────────────────────────────────
+
+NATIVE := $(CURDIR)/bindings/c/target/release
+
+build-native: ## Build the C library, and put it into the Java and .NET packages
+	bindings/c/build.sh
+
+test-c: build-native ## Test the C functions
+	cc -Wall -Wextra -Ibindings/c/include bindings/c/test/test.c -L$(NATIVE) -lnpdatetime_c -o $(NATIVE)/test
+	LD_LIBRARY_PATH=$(NATIVE) DYLD_LIBRARY_PATH=$(NATIVE) $(NATIVE)/test
+
+test-java: build-native ## Test the Java package (Maven)
+	cd bindings/java && mvn -B -q package
+
+test-csharp: build-native ## Test the .NET package
+	cd bindings/csharp/test && dotnet run
+
+test-go: build-native ## Test the Go package
+	cd bindings/go && CGO_LDFLAGS=-L$(NATIVE) LD_LIBRARY_PATH=$(NATIVE) DYLD_LIBRARY_PATH=$(NATIVE) go test ./...
+
+test-dart: build-native ## Test the Dart package
+	cd bindings/dart && dart pub get && NPDATETIME_LIBRARY=$$(ls $(NATIVE)/libnpdatetime_c.so $(NATIVE)/libnpdatetime_c.dylib 2>/dev/null | head -1) dart test
 
 # ── Website ──────────────────────────────────────────────────────────
 
