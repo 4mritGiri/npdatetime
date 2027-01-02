@@ -1,127 +1,108 @@
-# NPDateTime User Guide 🇳🇵
+---
+title: Get started with npdatetime
+description: Add a Nepali date picker to a web page, or convert BS and AD dates in Django, Python, Rust, JavaScript and PHP.
+---
 
-NPDateTime is a modern, fast, and accurate library for working with the Bikram Sambat (BS) calendar.
+# Get started
 
-## 🚀 Quick Start
+Choose what you work with. Each example is complete.
 
-### Installation
+=== "HTML"
 
-Add this to your `Cargo.toml`:
-```toml
-[dependencies]
-npdatetime = "0.1.0"
-```
+    ```html
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@4mritgiri/npdatetime/picker.css">
+    <script type="module" src="https://cdn.jsdelivr.net/npm/@4mritgiri/npdatetime/picker.js"></script>
 
-### Basic Usage
+    <label for="date">Date</label>
+    <input id="date" name="date" data-npdate data-npdate-config='{"mode": "BS"}'>
+    ```
 
-```rust
-use npdatetime::prelude::*;
+    The form sends `date=2083-09-16`. More in [Date picker](picker.md).
 
-fn main() -> Result<()> {
-    // Create a date
-    let date = NepaliDate::new(2077, 5, 19)?;
-    println!("Standard BS: {}", date); // 2077-05-19
+=== "React or Vue"
 
-    // Convert to Gregorian (AD)
-    let (year, month, day) = date.to_gregorian()?;
-    println!("AD Date: {}-{:02}-{:02}", year, month, day); // 2020-09-04
+    ```bash
+    npm install @4mritgiri/npdatetime
+    ```
 
-    // Parse from string
-    let parsed = NepaliDate::parse("2077-05-19", "%Y-%m-%d")?;
-    assert_eq!(date, parsed);
+    Then copy a component from [Date picker](picker.md#react).
 
-    Ok(())
-}
-```
+=== "Django"
 
-## 📅 Calendar Logic
+    ```bash
+    pip install django-npdt
+    ```
 
-NPDateTime uses a **hybrid approach**:
-1. **Lookup Tables**: For years 1975 to 2100 BS, it uses pre-validated calendar data for 100% accuracy and maximum speed (~10ns).
-2. **Astronomical Engine**: For future or historical dates outside the lookup range, it can calculate month lengths using VSOP87 (solar) and ELP-2000 (lunar) models.
+    ```python
+    # settings.py
+    INSTALLED_APPS += ["npdt"]
+    ```
 
-### Using the Astronomical Engine
-Enable the `astronomical` feature:
-```toml
-npdatetime = { version = "0.1.0", features = ["astronomical"] }
-```
+    ```python
+    # forms.py
+    from django import forms
+    from npdt.forms import NepaliDateField
 
-```rust
-use npdatetime::astronomical::BsCalendar;
 
-let cal = BsCalendar::new();
-let info = cal.get_year_info(2081)?;
-println!("Year 2081 month lengths: {:?}", info.month_lengths);
-```
+    class LeaveForm(forms.Form):
+        start = NepaliDateField(mode="BS", widget_kwargs={"disable_past_dates": True})
+    ```
 
-## 🛠 Features
+    Put `{{ form.media }}` in the template. More in [Django](django.md).
 
-### Date Arithmetic
-```rust
-let today = NepaliDate::today()?;
-let next_month = today.add_days(30)?;
-let previous_week = today.add_days(-7)?;
-```
+=== "Python"
 
-### Fiscal Year and Ordinals (Feature Parity)
-NPDateTime now includes full parity with the original Python `npdatetime` library:
+    ```bash
+    pip install npdatetime
+    ```
 
-```rust
-let date = NepaliDate::new(2080, 4, 15)?;
-println!("Fiscal Year: {}", date.fiscal_year());    // "2080/81"
-println!("Quarter: {}", date.fiscal_quarter());     // 1
+    ```python
+    from npdatetime import NepaliDate
 
-let ordinal = date.to_ordinal();
-let back = NepaliDate::from_ordinal(ordinal)?;
-assert_eq!(date, back);
-```
+    date = NepaliDate(2083, 9, 16)
+    print(date.to_gregorian())                       # (2026, 12, 31)
+    print(NepaliDate.from_gregorian(2026, 12, 31))   # 2083-09-16
+    ```
 
-### Formatting (Extensive Tokens)
-| Token | Description | Example |
-|-------|-------------|---------|
-| `%K`  | Devanagari Year | २०७७ |
-| `%n`  | Devanagari Month | ०५ |
-| `%D`  | Devanagari Day | १९ |
-| `%N`  | Devanagari Month Name | भाद्र |
-| `%G`  | Devanagari Weekday | शुक्रवार |
+    More in [Python](python.md).
 
-### Visual Calendar
-```rust
-let date = NepaliDate::today()?;
-println!("{}", date.month_calendar());
-```
+=== "Rust"
 
-### Tithis and Sankrantis
-Requires `astronomical` feature:
-```rust
-use npdatetime::astronomical::{SankrantiFinder, TithiCalculator};
-use npdatetime::astronomical::core::JulianDay;
+    ```bash
+    cargo add npdatetime
+    ```
 
-let jd = JulianDay::from_gregorian(2024, 4, 13, 12.0);
-let tithi = TithiCalculator::get_tithi(jd);
-println!("Tithi: {} ({})", tithi.name(), tithi.paksha);
-```
+    ```rust
+    use npdatetime::prelude::*;
 
-## 🌍 Language Bindings
+    fn main() -> Result<()> {
+        let date = NepaliDate::new(2083, 9, 16)?;
+        println!("{:?}", date.to_gregorian()?); // (2026, 12, 31)
+        Ok(())
+    }
+    ```
 
-NPDateTime is designed to be used everywhere:
-- **Python**: `pip install npdatetime`
-- **JavaScript/WASM**: `npm install @4mritgiri/npdatetime`
-- **Java/Stubs**: Available in `bindings/java`
+    More in [Rust](rust.md).
 
-## 📊 Performance Tips
+## Decide which calendar you store
 
-- Use the **default lookup tables** for high-volume transactions.
-- Use **formatting patterns** once or cache formatted strings if needed, though formatting is very fast (<1µs).
-- Avoid unnecessary round-trips to Gregorian if only BS operations are needed.
+Do this before you build the form, because it is hard to change later.
 
-## ❓ FAQ
+| Store | When |
+|---|---|
+| **AD** | Almost always. Databases can sort, compare and index real dates, and AD never depends on a BS calendar table. Show BS on the screen. |
+| **BS text** | When the BS date itself is the legal fact, such as a date copied from a citizenship certificate. |
 
-### Why use NPDateTime over other libraries?
-Most existing libraries for Nepali dates are either inaccurate (using approximations) or slow (reading files at runtime). NPDateTime is verified and embeds data at compile time.
+The picker follows this: `mode` is the calendar of the value your server receives, and people can still
+read and type in both. Without `mode` the server receives AD and the field shows BS first.
 
-### Is it `no_std` compatible?
-The core library is `no_std` compatible if you disable the `std` feature.
+## Always check on the server
 
-### Can I contribute?
-Yes! See [CONTRIBUTING.md](../CONTRIBUTING.md).
+Limits in the browser help people, but they can be bypassed. `NepaliDateField` in Django checks the same limits
+again. Elsewhere, parse the value and compare it yourself. Text the picker refused arrives with `? ` in front,
+so it can never be mistaken for a date.
+
+## Next
+
+- Try every setting in the [playground](/npdatetime/playground/) and copy the code.
+- Read how [accurate](accuracy.md) the calendar is, and what to do about future years.

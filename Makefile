@@ -1,7 +1,7 @@
 .PHONY: help build test check clean lint publish \
        build-rust test-rust bench-rust \
        build-python test-python \
-       build-js test-js demo-js playground \
+       build-js test-js demo-js playground site serve-site \
        build-django test-django run-django \
        build-all test-all
 
@@ -48,6 +48,16 @@ test-js: ## Run JS/WASM tests
 demo-js: build-js ## Build WASM + start JS picker demo on :8081
 	@echo "Demo running at http://localhost:8081/demo/index.html"
 	cd bindings/javascript && python3 -m http.server 8081
+
+# ── Website ──────────────────────────────────────────────────────────
+
+MKDOCS := uvx --with "mkdocs-material>=9.7,<10" --from "mkdocs>=1.6,<2" mkdocs
+
+site: ## Build the website into site/
+	$(MKDOCS) build --strict
+
+serve-site: ## Preview the website on :8000/npdatetime/
+	$(MKDOCS) serve
 
 playground: ## Start the playground on :8081, with the WASM package built last
 	@echo "Playground running at http://localhost:8081/demo/playground.html"

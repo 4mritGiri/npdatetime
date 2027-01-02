@@ -23,6 +23,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   in Django `header_order="year-month"`.
 - `llms.txt`, a guide for AI assistants, in the npm package and the documentation site. The
   playground writes a prompt for them with the settings chosen there.
+- A new website: a live picker and calendar on the first page, a BS and AD converter, the playground,
+  and a guide for each language. `make serve-site` shows it locally.
 
 ### Fixed
 - With `showFiscalQuarter` off, the field no longer keeps an empty line under it.

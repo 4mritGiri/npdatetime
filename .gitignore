@@ -72,3 +72,4 @@ notes/
 
 # SQLite
 *.sqlite3
+/site/

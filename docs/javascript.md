@@ -1,0 +1,44 @@
+---
+title: Convert Nepali dates in JavaScript
+description: BS and AD conversion in the browser or a bundler with the npdatetime WebAssembly library.
+---
+
+# JavaScript conversion
+
+For a date field, use the [date picker](picker.md). To convert dates in your own code, use the WebAssembly library in the
+same package.
+
+```bash
+npm install @4mritgiri/npdatetime
+```
+
+```javascript
+import init, { NepaliDate } from "@4mritgiri/npdatetime/pkg/npdatetime_wasm.js";
+
+await init(); // once, before anything else
+
+const bs = new NepaliDate(2083, 9, 16);
+bs.toGregorian();                          // Int32Array [2026, 12, 31]
+NepaliDate.fromGregorian(2026, 12, 31);    // 2083-09-16
+bs.format("%d %B %Y");                     // 16 Poush 2083
+bs.formatUnicode();                        // १६ पौष २०८३
+bs.addDays(90).toString();                 // 2083-12-17
+bs.fiscalYear;                             // 2083/84
+bs.fiscalQuarter;                          // 2
+bs.tithi();                                // the lunar day
+```
+
+Call `free()` on dates you make in large numbers. They live outside JavaScript's own memory.
+
+--8<-- "docs/includes/format.md"
+
+## Your own calendar
+
+```javascript
+import { resetCalendar, setCalendar } from "@4mritgiri/npdatetime/pkg/npdatetime_wasm.js";
+
+setCalendar('{"2083": [31, 31, 32, 31, 31, 31, 30, 29, 30, 29, 30, 30]}');
+resetCalendar();
+```
+
+To change the picker and the library together, use `NepaliDatePicker.useCalendar(data)`. See [accuracy](accuracy.md).

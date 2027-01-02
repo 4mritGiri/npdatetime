@@ -1,62 +1,126 @@
-# NPDateTime MkDocs Configuration
-site_name: NPDateTime
-site_description: High-performance Nepali (Bikram Sambat) datetime library
-site_url: https://4mritGiri.github.io/npdatetime/
+# NPDateTime website. Build: make site. Preview: make serve-site
+site_name: npdatetime
+site_description: Nepali (Bikram Sambat) dates for the web, Django, Python and Rust. Convert BS and AD, and add a date picker people can type into.
+site_url: https://4mritgiri.github.io/npdatetime/
 repo_url: https://github.com/4mritGiri/npdatetime
 repo_name: 4mritGiri/npdatetime
 edit_uri: edit/master/docs/
+copyright: MIT License
 
 theme:
   name: material
+  custom_dir: overrides
+  logo: assets/logo.svg
+  favicon: assets/favicon.svg
+  font:
+    text: Mukta
+    code: JetBrains Mono
   palette:
     - media: "(prefers-color-scheme: light)"
       scheme: default
-      primary: indigo
-      accent: indigo
+      primary: custom
+      accent: custom
       toggle:
-        icon: material/brightness-7
+        icon: material/weather-night
         name: Switch to dark mode
     - media: "(prefers-color-scheme: dark)"
       scheme: slate
-      primary: indigo
-      accent: indigo
+      primary: custom
+      accent: custom
       toggle:
-        icon: material/brightness-4
+        icon: material/weather-sunny
         name: Switch to light mode
   features:
     - navigation.tabs
+    - navigation.tabs.sticky
     - navigation.sections
     - navigation.top
+    - navigation.footer
     - search.suggest
     - search.highlight
     - content.code.copy
     - content.code.annotate
+    - content.tabs.link
+    - content.action.edit
+    - toc.follow
+
+extra_css:
+  - assets/site.css
+
+extra:
+  social:
+    - icon: fontawesome/brands/github
+      link: https://github.com/4mritGiri/npdatetime
+      name: GitHub
+    - icon: fontawesome/brands/npm
+      link: https://www.npmjs.com/package/@4mritgiri/npdatetime
+      name: npm
+    - icon: fontawesome/brands/python
+      link: https://pypi.org/project/npdatetime/
+      name: PyPI
+    - icon: fontawesome/brands/rust
+      link: https://crates.io/crates/npdatetime
+      name: crates.io
+
+hooks:
+  - mkdocs_hooks.py
 
 plugins:
   - search
-  - mermaid2
 
 markdown_extensions:
   - admonition
+  - attr_list
+  - md_in_html
   - pymdownx.details
-  - pymdownx.superfences
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
   - pymdownx.highlight:
       anchor_linenums: true
+  - pymdownx.keys
   - pymdownx.inlinehilite
-  - pymdownx.snippets
+  - pymdownx.snippets:
+      base_path: [.]
+      check_paths: true
   - pymdownx.tabbed:
       alternate_style: true
   - tables
   - toc:
       permalink: true
 
+exclude_docs: |
+  includes/
+
+not_in_nav: |
+  DEVELOPMENT_GUIDE.md
+  ROADMAP.md
+  IMPLEMENTATION_GUIDE.md
+  PROJECT_STRUCTURE.md
+
+validation:
+  links:
+    not_found: info
+
 nav:
   - Home: index.md
-  - Guide: guide.md
-  - Astronomical Logic: ASTRONOMY.md
-  - Project Structure: PROJECT_STRUCTURE.md
-  - Implementation: IMPLEMENTATION_GUIDE.md
-  - Development: DEVELOPMENT_GUIDE.md
-  - Roadmap: ROADMAP.md
-  - API Reference:
-      - Rust: rustdoc/npdatetime/index.html
+  - Docs:
+      - Get started: guide.md
+      - Date picker: picker.md
+      - Picker options: options.md
+      - Django: django.md
+      - Python: python.md
+      - JavaScript conversion: javascript.md
+      - Rust: rust.md
+      - PHP and Symfony: php.md
+      - Accuracy and your own calendar: accuracy.md
+      - AI assistants: ai.md
+  - Converter: converter.md
+  - Playground: /npdatetime/playground/
+  - Project:
+      - Changelog: changelog.md
+      - How the astronomy works: ASTRONOMY.md
+      - Contribute: https://github.com/4mritGiri/npdatetime/blob/master/CONTRIBUTING.md
+      - Rust API: https://docs.rs/npdatetime

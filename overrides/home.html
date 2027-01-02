@@ -1,0 +1,88 @@
+{% extends "main.html" %}
+{% block container %}
+<div class="np-page">
+
+<section class="np-hero">
+  <div class="np-say">
+    <h1>Nepali dates for the web, Python and Rust</h1>
+    <p class="np-sub">Convert between Bikram Sambat and AD, and give people a date field they can simply type into. Free and open source.</p>
+    <label for="np-date">Type a date, or choose one</label>
+    <input id="np-date" name="date" value="">
+    <p class="np-tries">Try
+      <button type="button">१७ पुस २०८३</button>
+      <button type="button">Jan 1 2027</button>
+      <button type="button">2083/01/01</button>
+      <button type="button">+90</button>
+      <button type="button">भोलि</button>
+    </p>
+    <p class="np-actions">
+      <a class="np-main" href="{{ 'guide/' | url }}">Add it to your project</a>
+      <a href="{{ 'playground/' | url }}">Open the playground</a>
+    </p>
+  </div>
+  <div class="np-sheet np-month" id="np-month"><noscript>The calendar needs JavaScript.</noscript></div>
+</section>
+
+<section class="np-band">
+  <div class="np-in">
+    <h2>The same date in your language</h2>
+    <p>This code uses the date you chose above, with the answers each library gives.</p>
+    <div class="np-tabs" id="np-languages" role="group" aria-label="Language"></div>
+    <div class="np-code"><button type="button" class="np-copy">Copy</button><pre tabindex="0"><code id="np-language"></code></pre></div>
+  </div>
+</section>
+
+<section class="np-in np-fields">
+  <h2>Fields that know how an office works</h2>
+  <p>Each of these is the same picker with a few settings. Try one, then take its code.</p>
+  <div class="np-cases" id="np-cases" role="group" aria-label="Kind of field"></div>
+  <div class="np-case">
+    <div><div id="np-field"></div><p id="np-about"></p></div>
+    <div>
+      <div class="np-tabs" id="np-frameworks" role="group" aria-label="Framework"></div>
+      <div class="np-code"><button type="button" class="np-copy">Copy</button><pre tabindex="0"><code id="np-framework"></code></pre></div>
+    </div>
+  </div>
+  <p><a href="{{ 'options/' | url }}">All picker options</a></p>
+</section>
+
+<section class="np-band">
+  <div class="np-in np-check">
+    <div>
+      <h2>Check the calendar yourself</h2>
+      <p>The picker and the Rust library do their own arithmetic. This button converts every day from BS 1975 to 2100 in both, in your browser, and compares the results.</p>
+      <p><button type="button" class="np-main" id="np-check">Compare all 46,022 days</button> <span id="np-result" role="status"></span></p>
+    </div>
+    <div>
+      <h2>When the calendar changes</h2>
+      <p>Month lengths of future years can differ from what is published later. If your bank or office keeps its own calendar, give npdatetime the correct months as JSON. Data that would shift every later date is refused.</p>
+      <p><a href="{{ 'accuracy/' | url }}">Accuracy and your own calendar</a></p>
+    </div>
+  </div>
+</section>
+
+<section class="np-in">
+  <h2>Install</h2>
+  <div class="np-scroll"><table class="np-install np-packages">
+    <thead><tr><th>For</th><th>Command</th><th>You get</th></tr></thead>
+    <tbody>
+      <tr><th><a href="{{ 'picker/' | url }}">Web, React, Vue</a></th><td><code>npm install @4mritgiri/npdatetime</code></td><td>Date picker and conversion (WASM)</td></tr>
+      <tr><th><a href="{{ 'django/' | url }}">Django</a></th><td><code>pip install django-npdt</code></td><td>Model and form fields, admin, holidays, template tags</td></tr>
+      <tr><th><a href="{{ 'python/' | url }}">Python</a></th><td><code>pip install npdatetime</code></td><td>Conversion, formatting, fiscal year</td></tr>
+      <tr><th><a href="{{ 'rust/' | url }}">Rust</a></th><td><code>cargo add npdatetime</code></td><td>The library the others are built on, with tithi and sankranti</td></tr>
+      <tr><th><a href="{{ 'php/' | url }}">PHP, Symfony</a></th><td>Built from the repository</td><td>Extension and bundle for conversion</td></tr>
+    </tbody>
+  </table></div>
+  <p class="np-last">Working with an AI assistant? Choose your settings in the <a href="{{ 'playground/' | url }}">playground</a> and copy the prompt, or point it to <a href="{{ 'llms.txt' | url }}">llms.txt</a>.</p>
+</section>
+
+</div>
+{% endblock %}
+{% block styles %}
+  {{ super() }}
+  <link rel="stylesheet" href="{{ 'picker.css' | url }}">
+{% endblock %}
+{% block scripts %}
+  {{ super() }}
+  <script type="module" src="{{ 'assets/home.js' | url }}"></script>
+{% endblock %}

@@ -1,0 +1,22 @@
+---
+template: converter.html
+title: Nepali date converter - BS to AD and AD to BS
+description: Convert Bikram Sambat to AD and AD to BS, count the days between two dates, and see the month lengths of any BS year from 1975 to 2100.
+hide:
+  - navigation
+  - toc
+---
+
+## Questions people ask
+
+**What is today's date in BS?** The converter opens on today, by the clock of your device.
+
+**How far apart are BS and AD?** BS is 56 or 57 years ahead. The BS year starts in the middle of April, so from January to mid-April the difference is 56 years, and for the rest of the year 57.
+
+**Why can't I just add 57 years?** BS months have 29 to 32 days, and the lengths change from year to year without a fixed rule. A converter needs a table of every month.
+
+**When does the fiscal year start?** On 1 Shrawan, in the middle of July. It ends on the last day of Ashadh.
+
+**Can I rely on dates in the future?** Month lengths of future years can still differ from the calendar that is published later. See [accuracy](accuracy.md).
+
+Do you need this in your own software? [Add npdatetime to your project](guide.md).

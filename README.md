@@ -2,6 +2,8 @@
 
 High-performance Nepali (Bikram Sambat) datetime library for Rust and beyond.
 
+**[Website and documentation](https://4mritgiri.github.io/npdatetime/)** · [Playground](https://4mritgiri.github.io/npdatetime/playground/) · [BS and AD converter](https://4mritgiri.github.io/npdatetime/converter/)
+
 [![Cargo](https://img.shields.io/crates/v/npdatetime.svg)](https://crates.io/crates/npdatetime)
 [![Documentation](https://docs.rs/npdatetime/badge.svg)](https://docs.rs/npdatetime)
 [![License](https://img.shields.io/crate/l/npdatetime.svg)](LICENSE)

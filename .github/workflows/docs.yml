@@ -24,7 +24,8 @@ jobs:
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          python -m pip install mkdocs-material mkdocs-mermaid2-plugin
+          # Pinned: Material for MkDocs is maintained until May 2027
+          python -m pip install 'mkdocs>=1.6,<2' 'mkdocs-material>=9.7,<10'
 
       - name: Set up Rust
         uses: dtolnay/rust-toolchain@stable
@@ -37,7 +38,7 @@ jobs:
           echo '<meta http-equiv="refresh" content="0; url=npdatetime/index.html">' > target/doc/index.html
 
       - name: Build MkDocs site
-        run: mkdocs build
+        run: mkdocs build --strict
 
       - name: Merge documentation
         run: |

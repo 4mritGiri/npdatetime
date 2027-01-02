@@ -8,7 +8,7 @@ Written from the picker's own list of options. Supported years: BS 1975 to 2100.
 
 - Any web page, React, Vue: `npm install @4mritgiri/npdatetime`, or https://cdn.jsdelivr.net/npm/@4mritgiri/npdatetime/picker.js and picker.css
 - Django: `pip install django-npdt`, app name `npdt`
-- Conversion only: `pip install npdatetime`, `cargo add npdatetime`, `composer require 4mritgiri/npdatetime-bundle` (Symfony, needs the PHP extension)
+- Conversion only: `pip install npdatetime`, `cargo add npdatetime`. The PHP extension and the Symfony bundle are built from the repository, bindings/php and bindings/symfony; they are not on Packagist
 
 ## Rules
 

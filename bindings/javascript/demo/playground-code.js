@@ -606,7 +606,13 @@ foreach (explode(' to ', $value) as $text) {
 
 function symfonyService(options) {
   return [
-    { file: "Terminal", code: "composer require 4mritgiri/npdatetime-bundle" },
+    {
+      file: "Terminal",
+      code: `# The bundle is not on Packagist. It also needs the npdatetime PHP extension, see bindings/php.
+git clone https://github.com/4mritGiri/npdatetime
+composer config repositories.npdatetime path ./npdatetime/bindings/symfony
+composer require "4mritgiri/npdatetime-bundle:*@dev"`,
+    },
     {
       file: "src/Service/SubmittedDate.php",
       code: `<?php
@@ -727,7 +733,7 @@ Written from the picker's own list of options. Supported years: BS 1975 to 2100.
 
 - Any web page, React, Vue: \`npm install ${PACKAGE}\`, or ${cdn("")}/picker.js and picker.css
 - Django: \`pip install django-npdt\`, app name \`npdt\`
-- Conversion only: \`pip install npdatetime\`, \`cargo add npdatetime\`, \`composer require 4mritgiri/npdatetime-bundle\` (Symfony, needs the PHP extension)
+- Conversion only: \`pip install npdatetime\`, \`cargo add npdatetime\`. The PHP extension and the Symfony bundle are built from the repository, bindings/php and bindings/symfony; they are not on Packagist
 
 ## Rules
 
@@ -769,6 +775,24 @@ ${example("Python: read a submitted BS value", "python", { mode: "BS" })}
 
 ${example("Rust: read a submitted BS value", "rust", { mode: "BS" })}
 `;
+}
+
+/** The table of options for the documentation site, by group. Written by build-llms.mjs. */
+export function optionTables() {
+  const cell = (text) => text.replace(/\|/g, "\\|");
+  return GROUPS.map(({ title, settings }) => {
+    const rows = settings.map(({ key, label, type, choices, default: usual, help }) => {
+      const name = key.split(".");
+      const django = name[1]
+        ? `NPDT_THEME["${snake(name[1])}"]`
+        : { calendarData: "NPDT_CALENDAR", todayAD: "" }[key] ?? (DJANGO_RAW.includes(key) ? key : snake(key));
+      const values = choices
+        ? choices.filter(([x]) => x !== null).map(([x, text]) => `\`${JSON.stringify(x)}\` ${text}`).join("<br>")
+        : key === "todayAD" ? "AD date, \`\"2026-12-31\"\`" : KINDS[type];
+      return `| \`${key}\` | ${django && `\`${django}\``} | ${cell(values)} | \`${JSON.stringify(usual)}\` | ${label}${help ? `. ${help}` : ""} |`;
+    });
+    return `## ${title}\n\n| JavaScript | Django | Values | Default | What it does |\n|---|---|---|---|---|\n${rows.join("\n")}\n`;
+  }).join("\n");
 }
 
 export const SNIPPETS = [
