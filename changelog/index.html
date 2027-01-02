@@ -1705,8 +1705,13 @@ and this project adheres to <a href="https://semver.org/spec/v2.0.0.html">Semant
   and a guide for each language. <code>make serve-site</code> shows it locally.</li>
 <li>The website comes in four designs, each light and dark: Poster, Bahi-Khata, Night Desk and Lokta. Choose with the
   Design button. <code>Ctrl+K</code> opens the search, which also takes commands.</li>
-<li>A full patro on the website for BS 1975 to 2100: tithi, festivals, moon, sunrise and sunset of every day, the whole
-  year at a glance, and printing. <code>make holidays</code> writes its holidays from <code>django-npdt</code>.</li>
+<li>A full patro on the website: the whole panchang of a day or a month, festivals, the year at a glance, and printing.
+  It shows the official calendar for BS 1975 to 2100 or the astronomical one for any year. Everything on it comes
+  from the library.</li>
+<li><strong>Panchang and festivals</strong> in Rust, JavaScript, Python and PHP. <code>panchang()</code> of a date has the tithi, nakshatra, yoga, karana,
+  sunrise, moonrise, lunar month, Rahu kaal and more. <code>festivals(year)</code> has the holidays and festivals of any BS year from 1 to
+  9999, calculated from their tithi. In Rust: <code>Panchang</code> and <code>festivals</code> with the <code>astronomical</code> feature.</li>
+<li><code>BsDate.monthStarts(year)</code> in JavaScript, <code>kathmandu_sunset</code> in Rust.</li>
 <li><code>update_version.py</code> also updates the READMEs, the documentation and the changelogs.</li>
 </ul>
 </div><div class="np-change" data-kind="Changed"><h3 id="changed"><span class="np-badge">Changed</span> <a class="headerlink" href="#changed" title="Permanent link">&para;</a></h3>
@@ -1726,6 +1731,9 @@ and this project adheres to <a href="https://semver.org/spec/v2.0.0.html">Semant
   the months began a day early or late in <code>BsDate</code>, and no leap month was ever found. Month starts now agree with the
   official calendar for 74% of months (44% before) and the others differ by a day. <code>NepaliDate</code> uses the official month
   lengths and was not affected.</li>
+<li>Sankranti times are within about 5 minutes of the Swiss Ephemeris from 1918 to 2044. They were up to 17 minutes off.</li>
+<li><code>JulianDay</code> and <code>BsDate</code> use the Gregorian calendar before 1582 in both directions. They mixed it with the Julian one.</li>
+<li>A start or end time in <code>tithi_details()</code> in the last half second of a day had the wrong date.</li>
 </ul>
 </div></div></section><section class="np-release"><header><time datetime="2027-01-01"><b>1</b> <span>Jan 2027</span></time><h2 id="0214-2027-01-01">0.2.14<a class="headerlink" href="#0214-2027-01-01" title="Permanent link">&para;</a></h2></header><div class="np-changes">
 <div class="np-change" data-kind="Added"><h3 id="added_1"><span class="np-badge">Added</span> <a class="headerlink" href="#added_1" title="Permanent link">&para;</a></h3>

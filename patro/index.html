@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="The full Nepali calendar from BS 1975 to 2100, with the tithi, festivals, public holidays, sunrise and sunset of every day. Look at a month or a whole year, and print it.">
+        <meta name="description" content="The Nepali calendar with the whole panchang of every day - tithi, nakshatra, yoga, karana, sunrise, moonrise and Rahu kaal - and festivals. Official from BS 1975 to 2100, astronomical for any year.">
       
       
       
@@ -27,7 +27,7 @@
     
     
       
-        <title>Nepali patro - calendar with tithi, festivals and holidays - npdatetime</title>
+        <title>Nepali patro - calendar with panchang, festivals and holidays - npdatetime</title>
       
     
     
@@ -85,12 +85,13 @@
       
 
     
-    
+    <link rel="modulepreload" href="../pkg/npdatetime_wasm.js">
+  <link rel="preload" href="../pkg/npdatetime_wasm_bg.wasm" as="fetch" type="application/wasm" crossorigin>
   
   
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Nepali patro - calendar with tithi, festivals and holidays">
-  <meta property="og:description" content="The full Nepali calendar from BS 1975 to 2100, with the tithi, festivals, public holidays, sunrise and sunset of every day. Look at a month or a whole year, and print it.">
+  <meta property="og:title" content="Nepali patro - calendar with panchang, festivals and holidays">
+  <meta property="og:description" content="The Nepali calendar with the whole panchang of every day - tithi, nakshatra, yoga, karana, sunrise, moonrise and Rahu kaal - and festivals. Official from BS 1975 to 2100, astronomical for any year.">
   <meta property="og:url" content="https://4mritgiri.github.io/npdatetime/patro/">
   <meta property="og:image" content="https://4mritgiri.github.io/npdatetime/assets/social.png">
   <meta name="twitter:card" content="summary_large_image">
@@ -1124,17 +1125,27 @@
   <div class="np-patro-top">
     <h1>Nepali patro</h1>
     <div class="np-patro-go">
-      <label>Year <select id="np-y"></select></label>
+      <label>Calendar <select id="np-c"><option value="official">Official, 1975 to 2100</option><option value="astronomical">Astronomical, any year</option></select></label>
+      <label>Year <input id="np-y" type="number" inputmode="numeric" step="1"></label>
       <label>Month <select id="np-m"></select></label>
       <button type="button" id="np-now">Today</button>
       <button type="button" data-print="month">Print month</button>
       <button type="button" data-print="year">Print year</button>
     </div>
   </div>
+  <p class="np-sky" id="np-sky" hidden>Here a month begins on the day on which the sun enters a new sign. Between 1975 and 2100 about one month in four begins a day earlier or later than in the official calendar. Use the official one for papers and payments.</p>
   <div class="np-patro-month">
     <div class="np-month np-wall" id="np-month"><noscript>The patro needs JavaScript.</noscript></div>
     <div class="np-day" id="np-day" aria-live="polite"></div>
   </div>
+  <section class="np-panchang">
+    <h2 id="np-panchang-title"></h2>
+    <div class="np-parts" id="np-panchang"></div>
+    <details id="np-table-box">
+      <summary id="np-table-title"></summary>
+      <div class="np-table" id="np-table" tabindex="0" role="region" aria-labelledby="np-table-title"></div>
+    </details>
+  </section>
   <section class="np-year">
     <h2 id="np-year-title"></h2>
     <div class="np-minis" id="np-minis"></div>
@@ -1145,10 +1156,13 @@
     <ol id="np-feasts"></ol>
   </section>
   <section class="md-typeset np-words"><h2 id="about-this-patro">About this patro<a class="headerlink" href="#about-this-patro" title="Permanent link">&para;</a></h2>
-<p><strong>Where do the dates come from?</strong> Month lengths are those of the official calendar. Tithi, sunrise and sunset are calculated for Kathmandu. A day has the tithi that is there at sunrise, as in a printed patro. The time at which a tithi ends can be a few minutes off.</p>
-<p><strong>Are the festivals official?</strong> The government's calendar committee has the last word. The years 2075 to 2083 were compared with published calendars. All other years are calculated, and a festival can be a day earlier or later than announced.</p>
+<p><strong>Where do the dates come from?</strong> There is no list of dates behind this page, except the month lengths of the official calendar and a few published festival days. The panchang and the festivals are calculated from the positions of the sun and the moon as seen from Kathmandu. A day has the tithi that is there at sunrise, as in a printed patro.</p>
+<p><strong>What is the astronomical calendar?</strong> A Nepali month begins when the sun enters a new sign, its sankranti. The official calendar follows that with its own rules and is published up to 2100 here. The astronomical one begins each month on the day of the sankranti itself, so it works for any year from BS 1 to 9999. Between 1975 and 2100 it agrees with the official calendar for 74% of months, and the others differ by one day. Use the official one for papers and payments.</p>
+<p><strong>How exact are the times?</strong> From 1975 to 2100 they are within about two minutes of the Swiss Ephemeris, a standard used by astronomers and astrologers. Other patros can differ by more, as some use older methods. In far years the times can be off by many minutes, because nobody knows exactly how fast the Earth turned or will turn. Then a tithi or a month can also fall on the neighbouring day. AD dates before 1582 are in today's calendar, not in the Julian one of that time.</p>
+<p><strong>How are festivals found?</strong> Most depend on a tithi. Dashain's Tika, for example, is on the tenth tithi of the bright half of Ashwin. Each has a rule: the lunar month, the tithi, and the hour at which that tithi must be there. Leap months are passed over. National days have a fixed date.</p>
+<p><strong>Are the festivals official?</strong> The government's calendar committee has the last word. Holidays of the years 2075 to 2083 were compared with published calendars, and six days that the committee chose differently are corrected. In all other years a festival can be a day earlier or later than announced.</p>
 <p><strong>Is every holiday here?</strong> No. These are the main national holidays and festivals. Local holidays, and days that the government adds during a year, are not included. Saturdays and Sundays are red, as on the other calendars of this site. Your office can have other days off.</p>
-<p><strong>Can I use this in my software?</strong> The <a href="../picker/">date picker</a> shows BS dates and the tithi, and the <a href="../django/">Django package</a> has these holidays.</p></section>
+<p><strong>Can I use this in my software?</strong> The <a href="../picker/">date picker</a> shows BS dates and the tithi, and this page uses nothing else than the library. It gives the same panchang and festivals in <a href="../javascript/">JavaScript</a>, <a href="../python/">Python</a>, <a href="../rust/">Rust</a> and <a href="../php/">PHP</a>, and the holidays in <a href="../django/">Django</a>.</p></section>
 </div>
 
           

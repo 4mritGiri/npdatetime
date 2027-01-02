@@ -2,7 +2,7 @@
 import NepaliDatePicker, { CALENDARS, fiscalQuarter, fiscalYear, iso, toSerial } from "../picker.js";
 import { WEEKDAYS, chosenDay, drawMonth, el, english, keepDay, nepali, weekday } from "./calendar.js";
 import { copyText } from "./code.js";
-import { sun, tithi } from "./tithi.js";
+import { sun, tithi } from "./panchang.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -24,16 +24,15 @@ function draw() {
   drawMonth($("np-month"), day, picker.today, choose);
   keepDay(day);
   $("np-big").textContent = nepali.long(day, "BS").replace(/^(\S+) (\S+), (\S+)$/, "$1 $2");
-  const ad = CALENDARS.AD.parts(day);
-  const moon = tithi(ad.y, ad.m, ad.d);
-  const [sunrise, sunset] = sun(ad.y, ad.m, ad.d);
+  const moon = tithi(day);
+  const [sunrise, sunset] = sun(day);
   const rows = [
     ["BS", english.long(day, "BS"), iso(day, "BS")],
     ["AD", english.long(day, "AD"), iso(day, "AD")],
     ["नेपाली", nepali.long(day, "BS"), nepali.n(iso(day, "BS"))],
     ["Day", WEEKDAYS[weekday(day)], ""],
     ["Fiscal year", `${english.fiscalYearName(fiscalYear(day)).replace("FY ", "")}, quarter ${fiscalQuarter(day)}`, ""],
-    ["Tithi at sunrise", `${moon.en}, ${moon.ne}`, ""],
+    ["Tithi at sunrise", `${moon.name}, ${moon.nameNp}`, ""],
     ["Sun in Kathmandu", `Rises ${sunrise}, sets ${sunset}`, ""],
   ];
   $("np-answers").replaceChildren(

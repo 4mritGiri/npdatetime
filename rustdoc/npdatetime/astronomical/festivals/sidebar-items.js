@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"enum":["BsYear"],"fn":["festivals"],"struct":["Festival"]};

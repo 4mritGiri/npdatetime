@@ -1,1 +1,1 @@
-window.SIDEBAR_ITEMS = {"fn":["kathmandu_sunrise"]};
+window.SIDEBAR_ITEMS = {"fn":["kathmandu_sunrise","kathmandu_sunset"]};

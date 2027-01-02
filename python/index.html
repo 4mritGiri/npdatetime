@@ -684,6 +684,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#panchang-and-festivals" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Panchang and festivals
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#your-own-calendar" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1169,6 +1180,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#panchang-and-festivals" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Panchang and festivals
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#your-own-calendar" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1263,6 +1285,19 @@ needs Rust. The work is done by the Rust library.</p>
 <span class="n">bs</span> <span class="o">&lt;</span> <span class="n">NepaliDate</span><span class="p">(</span><span class="mi">2084</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>                                    <span class="c1"># True</span>
 <span class="n">NepaliDate</span><span class="p">(</span><span class="mi">2084</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">to_ordinal</span><span class="p">()</span> <span class="o">-</span> <span class="n">bs</span><span class="o">.</span><span class="n">to_ordinal</span><span class="p">()</span>          <span class="c1"># days between</span>
 </code></pre></div>
+<h2 id="panchang-and-festivals">Panchang and festivals<a class="headerlink" href="#panchang-and-festivals" title="Permanent link">&para;</a></h2>
+<div class="np-window highlight"><div class="np-window-top" data-search-exclude><span>Python</span><button type="button" class="np-copy">Copy</button></div><pre tabindex="0"><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">npdatetime</span><span class="w"> </span><span class="kn">import</span> <span class="n">festivals</span>
+
+<span class="n">day</span> <span class="o">=</span> <span class="n">NepaliDate</span><span class="p">(</span><span class="mi">2083</span><span class="p">,</span> <span class="mi">9</span><span class="p">,</span> <span class="mi">18</span><span class="p">)</span><span class="o">.</span><span class="n">panchang</span><span class="p">()</span>
+<span class="n">day</span><span class="p">[</span><span class="s2">"tithi"</span><span class="p">][</span><span class="mi">0</span><span class="p">][</span><span class="s2">"name"</span><span class="p">]</span>        <span class="c1"># Krishna Dashami, and it can change during the day</span>
+<span class="n">day</span><span class="p">[</span><span class="s2">"nakshatra"</span><span class="p">][</span><span class="mi">0</span><span class="p">][</span><span class="s2">"end"</span><span class="p">]</span>     <span class="c1"># 2027-01-02 19:34:40, Nepal time</span>
+<span class="n">day</span><span class="p">[</span><span class="s2">"sunrise"</span><span class="p">]</span>                 <span class="c1"># 2027-01-02 06:54:42</span>
+
+<span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">festivals</span><span class="p">(</span><span class="mi">2083</span><span class="p">):</span>      <span class="c1"># also for years before 1975 and after 2100</span>
+    <span class="k">if</span> <span class="n">x</span><span class="p">[</span><span class="s2">"holiday"</span><span class="p">]:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="n">x</span><span class="p">[</span><span class="s2">"ad"</span><span class="p">],</span> <span class="n">x</span><span class="p">[</span><span class="s2">"name"</span><span class="p">],</span> <span class="n">x</span><span class="p">[</span><span class="s2">"name_np"</span><span class="p">])</span>   <span class="c1"># (2026, 4, 14) New Year नयाँ वर्ष</span>
+</code></pre></div>
+<p>Festivals are calculated from their tithi. The government can announce the neighbouring day. See the <a href="../patro/">patro</a>.</p>
 <h2 id="your-own-calendar">Your own calendar<a class="headerlink" href="#your-own-calendar" title="Permanent link">&para;</a></h2>
 <div class="np-window highlight"><div class="np-window-top" data-search-exclude><span>Python</span><button type="button" class="np-copy">Copy</button></div><pre tabindex="0"><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">npdatetime</span>
 

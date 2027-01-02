@@ -1,6 +1,6 @@
 /** Shared by the home page, the converter and the patro: a month drawn like a Nepali wall calendar. */
 import { CALENDARS, FIRST, LAST, createText } from "../picker.js";
-import { tithi } from "./tithi.js";
+import { tithi } from "./panchang.js";
 
 export const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 export const weekday = (day) => (((day + 4) % 7) + 7) % 7;
@@ -20,11 +20,22 @@ export function el(tag, properties = {}, ...children) {
   return node;
 }
 
+/** The names of the BS months: [["Baisakh", "वैशाख"], …]. */
+export const MONTHS = Array.from({ length: 12 }, (_, i) => [english, nepali].map((x) => x.long(CALENDARS.BS.serial(2083, i + 1, 1), "BS").split(" ")[0]));
+
+/** "Poush 18, 2083" and "पुस १८, २०८३", in the official calendar or in another one with the same functions. */
+export function longBS(day, calendar = CALENDARS.BS, language = 0) {
+  const { y, m, d } = calendar.parts(day);
+  return `${MONTHS[m - 1][language]} ${language ? nepali.n(`${d}, ${y}`) : `${d}, ${y}`}`;
+}
+/** "Jan 2, 2027", also for years before Christ. */
+export const longAD = (day) => english.long(day, "AD").replace(/, (-\d+|0)$/, (_, y) => `, ${1 - y} BC`);
+
 /** "Dec 2026 – Jan 2027" for a BS month. */
 function months(first, last) {
-  const [a, b] = [first, last].map((day) => english.long(day, "AD").split(/[ ,]+/));
-  if (a[0] === b[0]) return `${b[0]} ${b[2]}`;
-  return `${a[0]}${a[2] === b[2] ? "" : ` ${a[2]}`} – ${b[0]} ${b[2]}`;
+  const [a, b] = [first, last].map((day) => longAD(day).match(/^(\S+) \d+, (.+)/).slice(1));
+  if (a[0] === b[0]) return b.join(" ");
+  return `${a[0]}${a[1] === b[1] ? "" : ` ${a[1]}`} – ${b.join(" ")}`;
 }
 
 /* ---- the chosen day, the same on every page of this visit ---- */
@@ -35,7 +46,9 @@ export function today() {
   const now = new Date();
   return Math.round(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86400000);
 }
-export function chosenDay() {
+export const isOfficial = (day) => day >= FIRST && day <= LAST;
+/** The day chosen on this or another page. Only the patro has days outside the official calendar. */
+export function keptDay() {
   let kept = null;
   try {
     kept = sessionStorage.getItem(KEY);
@@ -43,8 +56,9 @@ export function chosenDay() {
     // no storage: today
   }
   const day = kept === null ? today() : Number(kept);
-  return Number.isInteger(day) ? Math.max(FIRST, Math.min(LAST, day)) : today();
+  return Number.isInteger(day) ? day : today();
 }
+export const chosenDay = () => (isOfficial(keptDay()) ? keptDay() : today());
 export function keepDay(day) {
   try {
     sessionStorage.setItem(KEY, day);
@@ -108,10 +122,10 @@ function turnSheet(pad, old, leaf, forward) {
 
 /**
  * Draw the BS month of `day` into `box`. `pick(day)` is called for another day.
- * `events(day)` gives what the patro prints on a day: [{ en, ne, holiday }].
+ * `events(day)` gives what the patro prints on a day: [{ name, nameNp, holiday }]. `BS` is the official calendar or SKY of panchang.js.
  */
-export function drawMonth(box, day, today, pick, events = () => []) {
-  const BS = CALENDARS.BS;
+export function drawMonth(box, day, today, pick, events = () => [], BS = CALENDARS.BS) {
+  const [from, to] = [BS.serial(BS.min, 1, 1), BS.serial(BS.max, 12, BS.len(BS.max, 12))];
   const { y, m, d } = BS.parts(day);
   const length = BS.len(y, m);
   const first = BS.serial(y, m, 1);
@@ -136,19 +150,19 @@ export function drawMonth(box, day, today, pick, events = () => []) {
       const at = first + k;
       if (k < 0 || k >= length) {
         // the neighbouring month, in pale print
-        const pale = at >= FIRST && at <= LAST ? nepali.n(BS.parts(at).d) : "";
+        const pale = at >= from && at <= to ? nepali.n(BS.parts(at).d) : "";
         row.append(el("td", {}, el("span", { className: "np-pale", lang: "ne", ariaHidden: "true" }, pale)));
         continue;
       }
       const ad = CALENDARS.AD.parts(at);
-      const moon = tithi(ad.y, ad.m, ad.d);
+      const moon = tithi(at);
       const printed = events(at);
       const button = el(
         "button",
-        { type: "button", tabIndex: at === day ? 0 : -1, ariaLabel: [english.long(at, "BS"), english.long(at, "AD"), ...printed.map((x) => x.en)].join(", ") },
+        { type: "button", tabIndex: at === day ? 0 : -1, ariaLabel: [longBS(at, BS), longAD(at), ...printed.map((x) => x.name)].join(", ") },
         el("b", { lang: "ne" }, nepali.n(k + 1)),
-        ...printed.map((x) => el("em", { lang: "ne", className: x.holiday ? "holiday" : "" }, x.ne)),
-        el("i", { lang: "ne", className: { Purnima: "full", Aunsi: "new" }[moon.en] || "" }, moon.ne),
+        ...printed.map((x) => el("em", { lang: "ne", className: x.holiday ? "holiday" : "" }, x.nameNp)),
+        el("i", { lang: "ne", className: { Purnima: "full", Aunsi: "new" }[moon.name] || "" }, moon.nameNp),
         el("small", {}, ad.d === 1 ? english.shortMonth("AD", ad.m) : String(ad.d)),
       );
       button.dataset.day = at;
@@ -163,7 +177,7 @@ export function drawMonth(box, day, today, pick, events = () => []) {
   }
   const table = el(
     "table",
-    { ariaLabel: english.long(day, "BS").replace(/ \d+,/, "") },
+    { ariaLabel: `${MONTHS[m - 1][0]} ${y}` },
     el("thead", {}, el("tr", {}, ...SHORT.map((name, i) => el("th", { scope: "col", abbr: WEEKDAYS[i], lang: "ne", className: i % 6 ? "" : "off" }, name, el("small", { lang: "en", ariaHidden: "true" }, WEEKDAYS[i].slice(0, 3)))))),
     el("tbody", {}, ...rows),
   );
@@ -175,10 +189,9 @@ export function drawMonth(box, day, today, pick, events = () => []) {
     const move = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[e.key];
     if (!move) return;
     e.preventDefault();
-    pick(Math.max(FIRST, Math.min(LAST, day + move)));
+    pick(Math.max(from, Math.min(to, day + move)));
   });
 
-  const [name, , year] = nepali.long(day, "BS").split(/[ ,]+/);
   const curl = el("button", { type: "button", className: "np-curl", title: "Next month", tabIndex: -1, ariaHidden: "true" });
   curl.addEventListener("click", () => box.querySelector('.np-leaf:not(.np-moving) [aria-label="Next month"]').click());
   const leaf = el(
@@ -191,8 +204,8 @@ export function drawMonth(box, day, today, pick, events = () => []) {
         "div",
         { className: "np-month-head" },
         step(-1, "Previous month", "‹"),
-        el("strong", { lang: "ne" }, name),
-        el("div", {}, el("b", { lang: "ne" }, year), el("span", {}, months(first, first + length - 1))),
+        el("strong", { lang: "ne" }, MONTHS[m - 1][1]),
+        el("div", {}, el("b", { lang: "ne" }, nepali.n(y)), el("span", {}, months(first, first + length - 1))),
         step(1, "Next month", "›"),
       ),
       table,

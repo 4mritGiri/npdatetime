@@ -234,7 +234,8 @@ body { background: var(--np-paper); accent-color: var(--np-accent); }
 .np-patro-top { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 18px 32px; margin-bottom: 10px; }
 .np-patro-go { display: flex; flex-wrap: wrap; align-items: end; gap: 10px; font-size: 16px; }
 .np-page .np-patro-go label { margin: 0; font-size: 14px; font-weight: 600; color: var(--np-muted); }
-.np-patro-go :is(select, button) { display: block; height: 42px; padding: 0 14px; border: 1px solid var(--np-field); border-radius: var(--np-r); background: var(--np-band); color: var(--np-ink); font: 600 16px var(--np-body); cursor: pointer; }
+.np-patro-go :is(select, input, button) { display: block; height: 42px; padding: 0 14px; border: 1px solid var(--np-field); border-radius: var(--np-r); background: var(--np-band); color: var(--np-ink); font: 600 16px var(--np-body); cursor: pointer; }
+.np-patro-go #np-y { width: 104px; cursor: text; } .np-sky { max-width: 78ch; margin: 14px 0 6px; color: var(--np-muted); }
 .np-patro-go button:hover { background: var(--np-hover); }
 #np-now { background: var(--np-accent); border-color: var(--np-accent); color: var(--np-accent-ink); } #np-now:hover { filter: brightness(1.12); }
 .np-patro-month { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 24px 48px; align-items: start; }
@@ -244,14 +245,24 @@ body { background: var(--np-paper); accent-color: var(--np-accent); }
 .np-day .np-feast { padding: 7px 0; color: var(--np-second); } .np-feast.holiday { color: var(--np-red); } .np-feast b { font-size: 1.15em; margin-right: 6px; }
 .np-day .np-answers { margin: 12px 0 0; } .np-day .np-answers dd { font-weight: 600; }
 
+/* the panchang */
+.np-parts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(480px, 100%), 1fr)); gap: 34px 64px; margin-top: 24px; }
+.np-parts h3 { margin: 0; padding-bottom: 8px; border-bottom: 2px solid var(--np-second); font: 700 19px/1.4 var(--np-body); }
+.np-parts .np-answers { grid-template-columns: 9.5em minmax(0, 1fr); margin: 0; } .np-parts .np-answers dd { font-weight: 600; }
+.np-run { display: block; } .np-run small { display: inline-block; color: var(--np-muted); font-size: 15px; font-weight: 400; }
+.np-panchang details { margin-top: 34px; } .np-panchang summary { width: fit-content; padding: 6px 0; font-weight: 700; color: var(--np-accent); cursor: pointer; }
+.np-table { overflow-x: auto; margin-top: 10px; } .np-table table { width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.45; }
+.np-table :is(th, td) { padding: 7px 14px 7px 0; border-bottom: 1px solid var(--np-line); text-align: left; vertical-align: top; white-space: nowrap; } .np-table thead th { border-bottom: 2px solid var(--np-second); }
+.np-table tbody th { font-weight: 600; } .np-table tbody th b { display: inline-block; min-width: 1.5em; font: 700 19px/1.2 var(--np-numeral); } .np-table th small { display: block; font-weight: 400; color: var(--np-muted); } .np-table .off th { color: var(--np-red); } .np-table .np-run small { font-size: 14px; }
+
 /* the large sheet: festivals under the number */
 .np-wall { max-width: none; }
 .np-wall .np-paper { padding: 3.6cqi 2.2cqi 2.6cqi; }
 .np-wall .np-month-head { margin-bottom: 1cqi; } .np-wall .np-month-head strong { font-size: max(44px, 7.6cqi); } .np-wall .np-month-head b { font-size: max(26px, 4.4cqi); } .np-wall .np-month-head span { font-size: max(13px, 1.7cqi); }
 .np-wall table { height: max(480px, 69cqi); } .np-wall th { height: 5cqi; font-size: max(13px, 1.9cqi); } .np-wall th small { font-size: max(10px, 1.25cqi); }
-.np-wall td button, .np-wall .np-pale { align-content: start; padding: .7cqi .5cqi 2.4cqi; }
+.np-wall td button, .np-wall .np-pale { grid-auto-rows: max-content; align-content: start; padding: .7cqi .5cqi 2.4cqi; }
 .np-wall td b { font-size: max(25px, 4.5cqi); } .np-wall .np-pale { font-size: max(20px, 3.4cqi); padding-top: 1.3cqi; }
-.np-wall td em { max-width: 100%; font: 600 max(11.5px, 1.58cqi)/1.25 var(--np-ne); text-align: center; color: var(--np-week); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; } .np-wall td em.holiday { color: var(--np-red); }
+.np-wall td em { max-width: 100%; font: 600 max(11.5px, 1.58cqi)/1.25 var(--np-ne); text-align: center; color: var(--np-week); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; } .np-wall td em:not(:only-of-type) { -webkit-line-clamp: 1; } .np-wall td em.holiday { color: var(--np-red); }
 .np-wall td :is(i, small) { bottom: .5cqi; font-size: max(10px, 1.36cqi); }
 .np-wall td i:is(.full, .new)::before { content: ""; display: inline-block; width: .7em; height: .7em; margin-right: .3em; border: 1.5px solid #333; border-radius: 50%; } .np-wall td i.new::before { background: #333; }
 .np-wall .np-ring { top: 2.9cqi; width: max(44px, 8.2cqi); height: max(33px, 6cqi); }
@@ -269,18 +280,19 @@ body { background: var(--np-paper); accent-color: var(--np-accent); }
 .np-feasts ol { columns: 3 320px; column-gap: 44px; margin: 18px 0 0; padding: 0; list-style: none; }
 .np-feasts li { break-inside: avoid; border-bottom: 1px solid var(--np-line); }
 .np-feasts button { display: grid; grid-template-columns: 6.2em 1fr; gap: 0 12px; width: 100%; padding: 9px 4px; text-align: left; line-height: 1.4; cursor: pointer; } .np-feasts button:hover { background: var(--np-hover); }
-.np-feasts span { grid-row: 1 / 3; color: var(--np-red); font-weight: 600; } .np-feasts small { font-size: 14.5px; color: var(--np-muted); }
+.np-feasts .holiday span { color: var(--np-red); } .np-feasts span { grid-row: 1 / 3; font-weight: 600; } .np-feasts small { font-size: 14.5px; color: var(--np-muted); }
 
 @page patro { size: A4 landscape; margin: 10mm; }
 @media print {
   body:has(.np-patro) { page: patro; } body:has(.np-patro) :is(.md-container, .md-main, .md-main__inner) { display: block; min-height: 0; margin: 0; padding: 0; }
   html:has(.np-patro) { background: none !important; } body:has(.np-patro) { --np-paper: #fff; --np-ink: #111; --np-muted: #444; --np-line: #bbb; --np-red: #b8141f; --np-accent: #b8141f; --np-second: #1d3c6e; background: none !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  body:has(.np-patro) :is(.md-header, .md-footer, .np-patro-top, .np-day, .np-words, .np-turn, .np-curl, .np-ring, .np-hang, [data-md-component=skip], .md-top) { display: none !important; }
+  body:has(.np-patro) :is(.md-header, .md-footer, .np-patro-top, .np-sky, .np-parts, .np-panchang h2, .np-panchang details:not([open]), .np-day, .np-words, .np-turn, .np-curl, .np-ring, .np-hang, [data-md-component=skip], .md-top) { display: none !important; }
   .np-page.np-patro { max-width: none; padding: 0; overflow: visible; } .np-patro section { padding-top: 0; }
-  .np-patro-month { display: block; } .np-pad::before { box-shadow: none !important; background: none !important; } .np-wall .np-paper { clip-path: none; } .np-wall { break-inside: avoid; padding-top: 30px; } .np-wire { top: 14px; } .np-wall table { height: 132mm; } .np-wall .np-month-head strong { font-size: 13mm; } .np-wall .np-month-head b { font-size: 9mm; } .np-wall td b { font-size: 8.5mm; } .np-wall .np-pale { font-size: 7mm; } .np-wall td em { font-size: 3.1mm; } .np-wall td .today { background: none; } .np-mini .today { box-shadow: none; }
-  [data-print=month] :is(.np-year, .np-feasts), [data-print=year] .np-patro-month { display: none; }
+  .np-patro-month { display: block; } .np-pad::before { box-shadow: none !important; background: none !important; } .np-wall .np-paper { clip-path: none; } .np-wall { break-inside: avoid; padding-top: 30px; } .np-wire { top: 14px; } .np-wall table { height: 132mm; } .np-wall .np-month-head strong { font-size: 13mm; } .np-wall .np-month-head b { font-size: 9mm; } .np-wall td b { font-size: 7.6mm; line-height: .9; } .np-wall td button { padding-top: 1mm; } .np-wall .np-pale { font-size: 7mm; } .np-wall td em { font-size: 3.1mm; } .np-wall td .today { background: none; } .np-mini .today { box-shadow: none; }
+  [data-print=month] :is(.np-year, .np-feasts), [data-print=year] :is(.np-patro-month, .np-panchang) { display: none; }
+  .np-panchang details { margin: 0; break-before: page; } .np-panchang summary { padding: 0; list-style: none; color: #111; } .np-table { overflow: visible; margin-top: 4px; } .np-table table { font-size: 10px; line-height: 1.15; } .np-table :is(th, td) { padding: 1.5px 8px 1.5px 0; } .np-table .np-run { display: inline-block; margin-right: 6px; } .np-table .np-run small { font-size: 9px; } .np-table tbody th b { font-size: 12px; } .np-table th small { display: inline; margin-left: 5px; }
   .np-minis { grid-template-columns: repeat(4, 1fr); gap: 10px 26px; margin-top: 6px; } .np-mini { break-inside: avoid; } .np-mini table { font-size: 12.5px; line-height: 19px; } .np-mini > button small { font-size: 11px; } .np-mini > button b { font-size: 19px; }
-  .np-feasts { break-before: page; } .np-feasts ol { columns: 3; } .np-feasts button { padding: 4px 0; font-size: 13px; } .np-feasts small { font-size: 12px; }
+  .np-feasts { break-before: page; } .np-feasts ol { columns: 4; column-gap: 20px; } .np-feasts button { padding: 2px 0; font-size: 11.5px; } .np-feasts small { font-size: 10.5px; }
 }
 
 /* ---- the picker in the colours of the page ---- */

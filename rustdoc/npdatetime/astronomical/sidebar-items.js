@@ -1,1 +1,1 @@
-window.SIDEBAR_ITEMS = {"mod":["calendar","core","lunar","solar"]};
+window.SIDEBAR_ITEMS = {"mod":["calendar","core","festivals","fields","lunar","panchang","solar"]};
