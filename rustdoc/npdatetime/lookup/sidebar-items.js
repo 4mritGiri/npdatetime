@@ -1,1 +1,1 @@
-window.SIDEBAR_ITEMS = {"fn":["calendar","get_days_in_month","reset_calendar","set_calendar"],"struct":["Calendar"],"type":["YearMonths"]};
+window.SIDEBAR_ITEMS = {"constant":["CONFIRMED_YEAR"],"fn":["calendar","get_days_in_month","reset_calendar","set_calendar"],"struct":["Calendar"],"type":["YearMonths"]};

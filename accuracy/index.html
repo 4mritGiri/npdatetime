@@ -912,6 +912,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Future years">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#which-years-are-final" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Which years are final
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -1226,6 +1243,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Future years">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#which-years-are-final" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Which years are final
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -1318,6 +1352,70 @@ calendar works, and it is the same in every library and app.</p>
 </tr>
 </tbody>
 </table>
+<h3 id="which-years-are-final">Which years are final<a class="headerlink" href="#which-years-are-final" title="Permanent link">&para;</a></h3>
+<p>This version knows that the calendar is published up to <strong>BS 2083</strong>. The calendar of 2084 is expected in the second week of
+Magh 2083 (<a href="https://nepalkhabar.com/society/294490-2026-12-22-8-30-41">Nepal Khabar</a>,
+<a href="https://radionepalonline.com/2026/12/22/758265.html">Radio Nepal</a>).</p>
+<p>In a date field, turn on <code>warnUnconfirmed</code> (<code>warn_unconfirmed</code> in Django). Under a date in a later year it then says that the date
+can still move by a day. The date is accepted as usual. In code:</p>
+<table>
+<thead>
+<tr>
+<th>Language</th>
+<th>Is the year of this date final?</th>
+<th>The last final year</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Python</td>
+<td><code>date.is_confirmed</code></td>
+<td><code>npdatetime.confirmed_year()</code></td>
+</tr>
+<tr>
+<td>JavaScript</td>
+<td><code>date.isConfirmed</code></td>
+<td><code>confirmedYear()</code>, or <code>NepaliDatePicker.confirmedYear</code></td>
+</tr>
+<tr>
+<td>Rust</td>
+<td><code>date.is_confirmed()</code></td>
+<td><code>calendar().confirmed()</code></td>
+</tr>
+<tr>
+<td>Java, Kotlin</td>
+<td><code>date.isConfirmed()</code></td>
+<td><code>NepaliDate.confirmedYear()</code></td>
+</tr>
+<tr>
+<td>C#</td>
+<td><code>date.IsConfirmed</code></td>
+<td><code>NepaliDate.ConfirmedYear</code></td>
+</tr>
+<tr>
+<td>Go</td>
+<td><code>date.IsConfirmed()</code></td>
+<td><code>npdatetime.ConfirmedYear()</code></td>
+</tr>
+<tr>
+<td>Dart</td>
+<td><code>date.isConfirmed</code></td>
+<td><code>NepaliDate.confirmedYear</code></td>
+</tr>
+<tr>
+<td>C</td>
+<td></td>
+<td><code>npdt_confirmed_year()</code></td>
+</tr>
+<tr>
+<td>PHP</td>
+<td><code>$date-&gt;is_confirmed()</code></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>When the next calendar is published and agrees with the table, you need not wait for a new version. Give
+<code>{"confirmed": 2084}</code> as <a href="#use-your-own-calendar">your own calendar</a>, alone or beside corrected years.</p>
 <h2 id="use-your-own-calendar">Use your own calendar<a class="headerlink" href="#use-your-own-calendar" title="Permanent link">&para;</a></h2>
 <p>If your bank or office keeps the calendar, or a published year differs, give the right month lengths as JSON:</p>
 <div class="np-window highlight"><div class="np-window-top" data-search-exclude><span>JSON</span><button type="button" class="np-copy">Copy</button></div><pre tabindex="0"><span></span><code><span class="p">{</span><span class="nt">"2083"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="mi">31</span><span class="p">,</span><span class="w"> </span><span class="mi">31</span><span class="p">,</span><span class="w"> </span><span class="mi">32</span><span class="p">,</span><span class="w"> </span><span class="mi">31</span><span class="p">,</span><span class="w"> </span><span class="mi">31</span><span class="p">,</span><span class="w"> </span><span class="mi">31</span><span class="p">,</span><span class="w"> </span><span class="mi">30</span><span class="p">,</span><span class="w"> </span><span class="mi">29</span><span class="p">,</span><span class="w"> </span><span class="mi">30</span><span class="p">,</span><span class="w"> </span><span class="mi">29</span><span class="p">,</span><span class="w"> </span><span class="mi">30</span><span class="p">,</span><span class="w"> </span><span class="mi">30</span><span class="p">]}</span>

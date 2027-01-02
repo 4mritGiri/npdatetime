@@ -1958,6 +1958,10 @@ and this project adheres to <a href="https://semver.org/spec/v2.0.0.html">Semant
 <li>A link to a day of the patro, such as <code>/patro/2083-09-18</code>, shows that day on a calendar in WhatsApp, Facebook, Slack and others. The
   first page and the patro show today. There are pages for this and the next BS year.</li>
 <li>The Java, .NET and C packages of a release also work on a Mac with an Intel processor.</li>
+<li>A date knows whether the calendar of its year is final: <code>is_confirmed</code> in Python, and the same in every language. The calendar is
+  published up to BS 2083. When the next one is out, <code>{"confirmed": 2084}</code> in your calendar data says so before you update.</li>
+<li><code>warnUnconfirmed</code> of the picker, <code>warn_unconfirmed</code> in Django: under a date in a later year the field says that the date can still
+  move by a day. It is off unless you turn it on.</li>
 </ul>
 </div><div class="np-change" data-kind="Changed"><h3 id="changed"><span class="np-badge">Changed</span> <a class="headerlink" href="#changed" title="Permanent link">&para;</a></h3>
 <ul>

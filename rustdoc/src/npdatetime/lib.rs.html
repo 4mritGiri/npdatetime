@@ -13,7 +13,7 @@
 <a href=#13 id=13 data-nosnippet>13</a>//! ## Future dates can change
 <a href=#14 id=14 data-nosnippet>14</a>//! Nepal finalizes the calendar of each year only shortly before the year begins, so a month of a later
 <a href=#15 id=15 data-nosnippet>15</a>//! year can still become a day longer or shorter. Update this crate every year, or give it your own month
-<a href=#16 id=16 data-nosnippet>16</a>//! lengths with `set_calendar`. For contracts, store the AD date too.
+<a href=#16 id=16 data-nosnippet>16</a>//! lengths with `set_calendar`. `NepaliDate::is_confirmed` tells whether the year is final. For contracts, store the AD date too.
 <a href=#17 id=17 data-nosnippet>17</a>//!
 <a href=#18 id=18 data-nosnippet>18</a>//! ## Feature Flags
 <a href=#19 id=19 data-nosnippet>19</a>//! - `lookup-tables` (default): Enables CSV-backed pre-calculated calendar data (1975-2100 BS).
@@ -32,7 +32,7 @@
 <a href=#32 id=32 data-nosnippet>32</a><span class="kw">pub use </span>core::date::NepaliDate;
 <a href=#33 id=33 data-nosnippet>33</a><span class="kw">pub use </span>core::error::{NpdatetimeError, <span class="prelude-ty">Result</span>};
 <a href=#34 id=34 data-nosnippet>34</a><span class="attr">#[cfg(feature = <span class="string">"lookup-tables"</span>)]
-<a href=#35 id=35 data-nosnippet>35</a></span><span class="kw">pub use </span>lookup::{Calendar, calendar, reset_calendar, set_calendar};
+<a href=#35 id=35 data-nosnippet>35</a></span><span class="kw">pub use </span>lookup::{CONFIRMED_YEAR, Calendar, calendar, reset_calendar, set_calendar};
 <a href=#36 id=36 data-nosnippet>36</a>
 <a href=#37 id=37 data-nosnippet>37</a><span class="doccomment">/// Prelude for common imports
 <a href=#38 id=38 data-nosnippet>38</a></span><span class="kw">pub mod </span>prelude {
