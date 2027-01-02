@@ -6,30 +6,111 @@ const MONTH = 29.530589; // days from new moon to new moon, on average
 const turn = (x) => ((x % 360) + 360) % 360;
 
 /* ---- the face ---- */
-// The dark plains, with north up: x, y and radii on a disc of 100.
-const PLAINS = [
-  [40, 26, 9.5, 8], [61, 29, 6, 6], [72, 43, 8, 7], [86, 37, 2.8, 4.5], [83, 56, 4.5, 7], [74, 62, 3.2, 3.4],
-  [38, 66, 7, 6], [25, 68, 4, 4.5], [20, 43, 7, 13], [33, 56, 5, 4], [52, 41, 4, 3],
-];
-let faces = 0;
+// A photo of the near side and how its ground leans, from NASA's maps of the moon. website/moon_maps.py made the file.
+const LEAN = 0.7; // the largest lean in the file
+const FILE_RADIUS = 254 / 256;
+let photo = null;
+let early = []; // faces from before the photo was there
+/** Done when faces are drawn with the photo. Without it they are only light and shadow. */
+export const ready = (async () => {
+  const image = new Image();
+  image.src = new URL("./moon.webp", import.meta.url).href;
+  await image.decode();
+  photo = image;
+  grounds.clear();
+  for (const canvas of early) canvas.again();
+  early = [];
+})().catch(() => {});
+
+const grounds = new Map();
+/** For a face of `size` pixels: of each pixel how much is on the disc, its colour, and the direction its ground looks at. */
+function ground(size) {
+  if (grounds.has(size)) return grounds.get(size);
+  let maps = null;
+  if (photo) {
+    const context = Object.assign(document.createElement("canvas"), { width: size * 4, height: size }).getContext("2d", { willReadFrequently: true });
+    context.imageSmoothingQuality = "high";
+    context.drawImage(photo, 0, 0, size * 4, size);
+    maps = context.getImageData(0, 0, size * 4, size).data;
+    // The corner is grey. Some browsers give other colours than are there, against tracking.
+    if (Math.abs(maps[0] - 128) > 6 || Math.abs(maps[1] - 128) > 6) maps = null;
+  }
+  const n = size * size;
+  const made = { cover: new Float32Array(n), colour: new Float32Array(n * 3), looks: new Float32Array(n * 3), depth: new Float32Array(n), x: new Float32Array(n), y: new Float32Array(n) };
+  const radius = (size / 2) * FILE_RADIUS;
+  for (let i = 0; i < n; i++) {
+    const column = i % size;
+    const row = (i - column) / size;
+    let x = (column + 0.5 - size / 2) / radius;
+    let y = (size / 2 - row - 0.5) / radius;
+    const far = Math.hypot(x, y);
+    made.cover[i] = Math.min(1, Math.max(0, (1 - far) * radius + 0.5));
+    if (far > 1) [x, y] = [x / far, y / far];
+    const z = Math.sqrt(Math.max(0, 1 - x * x - y * y));
+    const at = (square, channel = 0) => maps[(row * size * 4 + square * size + column) * 4 + channel];
+    const steep = LEAN * Math.min(1, z / 0.4); // less at the edge, where a pixel has many hills
+    const lean = (square) => (maps ? ((at(square) - 128) / 127) * steep : 0);
+    const look = [x + lean(1), y + lean(2), z + lean(3)];
+    const long = Math.hypot(...look) || 1;
+    const rgb = maps ? [at(0, 0), at(0, 1), at(0, 2)] : [176, 172, 166];
+    const grey = (rgb[0] + rgb[1] + rgb[2]) / 3;
+    for (let k = 0; k < 3; k++) {
+      made.looks[i * 3 + k] = look[k] / long;
+      made.colour[i * 3 + k] = (((grey + rgb[k]) / 2 / 255) ** 2.2) * 1.45; // as light, and half as colourful
+    }
+    [made.x[i], made.y[i], made.depth[i]] = [x, y, z];
+  }
+  grounds.set(size, made);
+  return made;
+}
+// From an amount of light to a value of the screen.
+const SCREEN = Uint8ClampedArray.from({ length: 4097 }, (_, i) => 255 * (i / 4096) ** (1 / 2.2));
+
 /**
- * SVG of the moon. `elongation` is its angle from the sun. Without more it stands as in the sky of Nepal when it is highest:
- * north up, and lit on the right while it grows. `edge` and `north` turn the light and the face, in degrees to the left.
+ * Draw the moon on `canvas`. `elongation` is its angle from the sun. Without more it stands as in the sky of Nepal when it is
+ * highest: north up, and lit on the right while it grows. `edge` and `north` turn the light and the face, in degrees to the left.
  */
-export function face(elongation, { edge = elongation < 180 ? 270 : 90, north = 0 } = {}) {
-  const e = turn(elongation);
-  const grows = e < 180;
-  const bulge = Math.cos((e * Math.PI) / 180);
-  const lit = `M50 6A44 44 0 0 ${grows ? 1 : 0} 50 94A${44 * Math.abs(bulge)} 44 0 0 ${bulge > 0 === grows ? 0 : 1} 50 6`;
-  const plains = `<g transform="rotate(${-north} 50 50)">${PLAINS.map(([x, y, rx, ry]) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}"/>`).join("")}</g>`;
-  const id = `np-lit-${++faces}`;
-  return `<svg class="np-face" viewBox="0 0 100 100" aria-hidden="true"><clipPath id="${id}"><path d="${lit}" transform="rotate(${(grows ? 270 : 90) - edge} 50 50)"/></clipPath>
-    <circle class="dark" cx="50" cy="50" r="44"/><g class="dim">${plains}</g><g clip-path="url(#${id})"><circle class="light" cx="50" cy="50" r="44"/><g class="plains">${plains}</g></g><circle class="rim" cx="50" cy="50" r="44"/></svg>`;
+function light(canvas, elongation, { edge = turn(elongation) < 180 ? 270 : 90, north = 0 } = {}) {
+  const size = canvas.width;
+  const { cover, colour, looks, depth, x, y } = ground(size);
+  const rad = Math.PI / 180;
+  const aside = Math.abs(Math.sin(elongation * rad));
+  // the direction of the sun: right, up, and towards us
+  const sun = [-Math.sin((edge - north) * rad) * aside, Math.cos((edge - north) * rad) * aside, -Math.cos(elongation * rad)];
+  const earth = 0.006 + 0.012 * (1 + Math.cos(elongation * rad)); // light from the Earth, most at new moon
+  const context = canvas.getContext("2d");
+  const image = context.createImageData(size, size);
+  for (let i = 0; i < cover.length; i++) {
+    if (!cover[i]) continue;
+    const k = i * 3;
+    const high = x[i] * sun[0] + y[i] * sun[1] + depth[i] * sun[2]; // how high the sun is there
+    const hits = looks[k] * sun[0] + looks[k + 1] * sun[1] + looks[k + 2] * sun[2];
+    let lit = 0;
+    if (hits > 0 && high > -0.06) {
+      // The dust of the moon sends light back to where it comes from, so a full moon is as bright at its edge (Lommel-Seeliger).
+      lit = (2 * hits) / (hits + depth[i] + 0.02);
+      if (lit > 1) lit = 1 + (lit - 1) * 0.25;
+      if (high < 0.1) lit *= (high + 0.06) / 0.16; // the shadows of the hills
+    }
+    for (let c = 0; c < 3; c++) image.data[i * 4 + c] = SCREEN[Math.min(4096, (colour[k + c] * (lit + earth * (1 + c * 0.25)) * 4096) | 0)];
+    image.data[i * 4 + 3] = cover[i] * 255;
+  }
+  context.putImageData(image, 0, 0);
+  canvas.style.transform = north ? `rotate(${-north}deg)` : "";
+}
+
+/** A canvas with the moon, for a place of `width` CSS pixels. Give the same `canvas` again to change it. */
+export function face(width, elongation, turned, canvas) {
+  canvas ??= Object.assign(document.createElement("canvas"), { className: "np-face", width: width * 2, height: width * 2, ariaHidden: "true" });
+  canvas.again = () => light(canvas, elongation, turned);
+  if (!photo && !early.includes(canvas)) early.push(canvas);
+  canvas.again();
+  return canvas;
 }
 
 /* ---- at a moment ---- */
-const WINDS = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"];
-const SECONDS = new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Kathmandu", hour: "numeric", minute: "2-digit", second: "2-digit" });
+export const WINDS = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"];
+export const SECONDS = new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Kathmandu", hour: "numeric", minute: "2-digit", second: "2-digit" });
 const DATE = new Intl.DateTimeFormat("en-US", { timeZone: "UTC", month: "short", day: "numeric" });
 const date = (moment) => DATE.format(dayOf(moment) * 86400000);
 /** The time, with its date when it is on another day than `beside`. */
@@ -67,7 +148,8 @@ export function drawMoon(box, moment, phase, live) {
   const look = [now.elongation, now.litEdge, now.north].map(Math.round).join();
   if (picture.dataset.look !== look) {
     picture.dataset.look = look;
-    picture.innerHTML = face(now.elongation, { edge: now.litEdge, north: now.north });
+    const moon = face(200, now.elongation, { edge: now.litEdge, north: now.north }, picture.firstChild);
+    if (!moon.parentNode) picture.append(moon);
   }
   const put = (node, text) => node.textContent !== text && (node.textContent = text);
   put(percent, `${now.lit.toFixed(1)}% lit`);
@@ -145,7 +227,9 @@ export function moonMonth(box) {
     const grows = angle < 180;
     for (const view of box.querySelectorAll("[data-sky]")) {
       const south = view.dataset.sky === "south";
-      view.querySelector(":scope > div > div").innerHTML = face(angle, south ? { edge: grows ? 90 : 270, north: 180 } : {});
+      const place = view.querySelector(":scope > div > div");
+      const moon = face(150, angle, south ? { edge: grows ? 90 : 270, north: 180 } : {}, place.firstChild);
+      if (!moon.parentNode) place.append(moon);
       view.querySelector(".np-side").textContent = names.name === "New moon" ? "Dark" : names.name === "Full moon" ? "All lit" : `Lit on the ${grows === south ? "left" : "right"}, it ${grows ? "grows" : "shrinks"}`;
     }
     phase.replaceChildren(`${names.name} `, el("span", { lang: "ne" }, names.nameNp));

@@ -1,1 +1,1 @@
-window.SIDEBAR_ITEMS = {"struct":["Moon"]};
+window.SIDEBAR_ITEMS = {"fn":["moon_place"],"struct":["Moon"]};

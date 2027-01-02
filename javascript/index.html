@@ -147,6 +147,8 @@
       
         <li><a href="../patro/">Patro</a></li>
       
+        <li><a href="../sky/">Sky</a></li>
+      
         <li><a href="../converter/">Converter</a></li>
       
         <li><a href="../playground/">Playground</a></li>
@@ -1092,6 +1094,33 @@
   
   
     <li class="md-nav__item">
+      <a href="../sky/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sky
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../converter/" class="md-nav__link">
         
   
@@ -1297,7 +1326,7 @@ For contracts and maturity dates, store the AD date too. A date can tell you
 </tbody>
 </table>
 <h2 id="panchang-and-festivals">Panchang and festivals<a class="headerlink" href="#panchang-and-festivals" title="Permanent link">&para;</a></h2>
-<div class="np-window highlight"><div class="np-window-top" data-search-exclude><span>JavaScript</span><button type="button" class="np-copy">Copy</button></div><pre tabindex="0"><span></span><code><span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">festivals</span><span class="p">,</span><span class="w"> </span><span class="nx">moon</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s2">"@4mritgiri/npdatetime/pkg/npdatetime_wasm.js"</span><span class="p">;</span>
+<div class="np-window highlight"><div class="np-window-top" data-search-exclude><span>JavaScript</span><button type="button" class="np-copy">Copy</button></div><pre tabindex="0"><span></span><code><span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">festivals</span><span class="p">,</span><span class="w"> </span><span class="nx">moon</span><span class="p">,</span><span class="w"> </span><span class="nx">seasons</span><span class="p">,</span><span class="w"> </span><span class="nx">sky</span><span class="p">,</span><span class="w"> </span><span class="nx">sunDay</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s2">"@4mritgiri/npdatetime/pkg/npdatetime_wasm.js"</span><span class="p">;</span>
 
 <span class="kd">const</span><span class="w"> </span><span class="nx">day</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="ow">new</span><span class="w"> </span><span class="nx">NepaliDate</span><span class="p">(</span><span class="mf">2083</span><span class="p">,</span><span class="w"> </span><span class="mf">9</span><span class="p">,</span><span class="w"> </span><span class="mf">18</span><span class="p">).</span><span class="nx">panchang</span><span class="p">();</span>
 <span class="nx">day</span><span class="p">.</span><span class="nx">tithi</span><span class="p">[</span><span class="mf">0</span><span class="p">].</span><span class="nx">name</span><span class="p">;</span><span class="w">                         </span><span class="c1">// Krishna Dashami, and it can change during the day</span>
@@ -1307,11 +1336,14 @@ For contracts and maturity dates, store the AD date too. A date can tell you
 <span class="nx">day</span><span class="p">.</span><span class="nx">dayChoghadiya</span><span class="p">.</span><span class="nx">filter</span><span class="p">((</span><span class="nx">x</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">x</span><span class="p">.</span><span class="nx">good</span><span class="p">);</span><span class="w">   </span><span class="c1">// Shubh, Labh and Amrit, each with start and end; nightChoghadiya too</span>
 
 <span class="nx">moon</span><span class="p">(</span><span class="nb">Date</span><span class="p">.</span><span class="nx">now</span><span class="p">());</span><span class="w">                          </span><span class="c1">// { altitude, azimuth, distance, lit, nextFull, rise, set, … } from Kathmandu</span>
+<span class="nx">sky</span><span class="p">(</span><span class="nb">Date</span><span class="p">.</span><span class="nx">now</span><span class="p">()).</span><span class="nx">sun</span><span class="p">.</span><span class="nx">altitude</span><span class="p">;</span><span class="w">              </span><span class="c1">// below 0 it is down; also moon, and planets from Mercury to Saturn</span>
+<span class="nx">sunDay</span><span class="p">(</span><span class="mf">2027</span><span class="p">,</span><span class="w"> </span><span class="mf">1</span><span class="p">,</span><span class="w"> </span><span class="mf">2</span><span class="p">).</span><span class="nx">civilDawn</span><span class="p">;</span><span class="w">              </span><span class="c1">// first light of an AD date; also sunrise, noon, sunset, nauticalDusk, …</span>
+<span class="nx">seasons</span><span class="p">(</span><span class="mf">2027</span><span class="p">)[</span><span class="mf">0</span><span class="p">];</span><span class="w">                          </span><span class="c1">// { name: "March equinox", nameNp: "वसन्त विषुव", at: … }</span>
 
 <span class="c1">// also for years before 1975 and after 2100</span>
 <span class="nx">festivals</span><span class="p">(</span><span class="mf">2083</span><span class="p">).</span><span class="nx">filter</span><span class="p">((</span><span class="nx">x</span><span class="p">)</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">x</span><span class="p">.</span><span class="nx">holiday</span><span class="p">);</span><span class="w">  </span><span class="c1">// [{ name: "New Year", nameNp: "नयाँ वर्ष", bs: [2083, 1, 1], ad: [2026, 4, 14], … }, …]</span>
 </code></pre></div>
-<p>Festivals are calculated from their tithi. The government can announce the neighbouring day. See the <a href="../patro/">patro</a>.</p>
+<p>Festivals are calculated from their tithi. The government can announce the neighbouring day. See the <a href="../patro/">patro</a>, and the <a href="../sky/">sky</a> for the sun, the moon and the stars.</p>
 <h2 id="your-own-calendar">Your own calendar<a class="headerlink" href="#your-own-calendar" title="Permanent link">&para;</a></h2>
 <div class="np-window highlight"><div class="np-window-top" data-search-exclude><span>JavaScript</span><button type="button" class="np-copy">Copy</button></div><pre tabindex="0"><span></span><code><span class="k">import</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nx">resetCalendar</span><span class="p">,</span><span class="w"> </span><span class="nx">setCalendar</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="kr">from</span><span class="w"> </span><span class="s2">"@4mritgiri/npdatetime/pkg/npdatetime_wasm.js"</span><span class="p">;</span>
 

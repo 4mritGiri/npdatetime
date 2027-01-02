@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"fn":["planets","star_turn"],"struct":["Planet"]};

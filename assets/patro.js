@@ -1,7 +1,7 @@
 /** The patro: a month on the wall, the panchang of a day and of a month, and the whole year with its festivals. */
 import { CALENDARS, fiscalQuarter, fiscalYear, toSerial } from "../picker.js";
 import { MONTHS, SHORT, WEEKDAYS, drawMonth, el, isOfficial, keepDay, keptDay, longAD, longBS, nepali, today, weekday } from "./calendar.js";
-import { drawMoon, face, moonMonth, moonWay } from "./moon.js";
+import { drawMoon, face, moonMonth, moonWay, ready } from "./moon.js";
 import { copy, picture, save } from "./picture.js";
 import { SKY, clock, dayOf, events as eventsOf, panchang } from "./panchang.js";
 
@@ -55,7 +55,7 @@ function drawDay(sky) {
   const away = day - today();
   const [now] = sky.tithi;
   $("np-day").replaceChildren(
-    el("div", { className: "np-day-head" }, el("div", {}, el("p", { className: "np-big", lang: "ne" }, short(longBS(day, BS, 1))), el("p", { lang: "ne" }, `${nepali.n(y)}, ${now.nameNp}`)), el("div", { className: "np-moon", innerHTML: face(sky.elongation) })),
+    el("div", { className: "np-day-head" }, el("div", {}, el("p", { className: "np-big", lang: "ne" }, short(longBS(day, BS, 1))), el("p", { lang: "ne" }, `${nepali.n(y)}, ${now.nameNp}`)), el("div", { className: "np-moon" }, face(88, sky.elongation))),
     ...events(day).map((x) => el("p", { className: `np-feast${x.holiday ? " holiday" : ""}` }, el("b", { lang: "ne" }, x.nameNp), ` ${x.name}`)),
     list([
       ["AD", longAD(day)],
@@ -115,8 +115,7 @@ function drawMoonWay() {
   drawWay("np-moonway", {
     ...way,
     mark(x, y) {
-      const disc = shape("svg", { x: x - 14, y: y - 14, width: 28, height: 28, viewBox: "0 0 100 100" });
-      disc.innerHTML = face(way.elongation);
+      const disc = shape("image", { x: x - 13, y: y - 13, width: 26, height: 26, href: face(48, way.elongation).toDataURL() });
       return [shape("circle", { class: "glow", cx: x, cy: y, r: 19 }), disc];
     },
   });
@@ -473,6 +472,7 @@ function tick() {
     wait();
   }, 60000 - (Date.now() % 60000) + 50);
 })();
+ready.then(drawMoonWay); // the moon on the curve is a copy of a face, so it has to be made again with the photo
 // The moon moves each second, while someone can see it.
 let lunaInView = false;
 new IntersectionObserver(([x]) => (lunaInView = x.isIntersecting)).observe($("np-luna"));
