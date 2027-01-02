@@ -204,14 +204,3 @@ export function drawMonth(box, day, today, pick) {
   box.dataset.day = day;
   if (hadFocus) leaf.querySelector(".chosen").focus({ preventScroll: true });
 }
-
-export async function copyText(text, button) {
-  const words = button.textContent;
-  try {
-    await navigator.clipboard.writeText(text);
-    button.textContent = "Copied";
-  } catch {
-    button.textContent = "Not allowed";
-  }
-  setTimeout(() => (button.textContent = words), 1500);
-}

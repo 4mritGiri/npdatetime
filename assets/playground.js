@@ -1,6 +1,7 @@
 /** The playground page: settings on the left, the real picker and its code on the right. */
 import NepaliDatePicker, { CALENDARS, FIRST, LAST, createText, fiscalQuarter, fiscalYear, iso, toSerial } from "../picker.js";
 import { GROUPS, SETTINGS, SNIPPETS, TYPES, changed, pickerOptions, snippet } from "./playground-code.js";
+import { codeWindow, copyText } from "./code.js";
 
 const $ = (id) => document.getElementById(id);
 const other = (c) => (c === "BS" ? "AD" : "BS");
@@ -228,28 +229,6 @@ document.querySelectorAll("[data-call]").forEach((button) =>
 let language = "html";
 let version = "";
 
-async function copy(text, button) {
-  const words = button.textContent;
-  let done = true;
-  try {
-    await navigator.clipboard.writeText(text);
-  } catch {
-    // no permission, or a page that is not on localhost or https
-    const area = el("textarea", { value: text });
-    document.body.append(area);
-    area.select();
-    done = document.execCommand("copy");
-    area.remove();
-  }
-  button.textContent = done ? "Copied" : "Press Ctrl+C";
-  setTimeout(() => (button.textContent = words), 1500);
-}
-const copyButton = (text) => {
-  const button = el("button", { type: "button", className: "btn" }, "Copy");
-  button.addEventListener("click", () => copy(text, button));
-  return button;
-};
-
 for (const group of new Set(SNIPPETS.map((x) => x.group))) {
   const row = el("div", { className: "group", role: "group", ariaLabel: group });
   for (const { id, label } of SNIPPETS.filter((x) => x.group === group)) {
@@ -269,9 +248,7 @@ function drawCode() {
   const calendar = values.mode || "AD";
   const value = days?.map((day) => iso(day, calendar)).join(" to ") || "";
   $("files").replaceChildren(
-    ...snippet(language, values, { version, value }).map(({ file, code }) =>
-      el("div", { className: "file" }, el("header", {}, el("span", { className: "mono" }, file), copyButton(code)), el("pre", { tabIndex: 0 }, code)),
-    ),
+    ...snippet(language, values, { version, value }).map(({ file, code }) => codeWindow(file, code)),
   );
 }
 
@@ -514,7 +491,7 @@ function update() {
 
 $("settings").addEventListener("submit", (e) => e.preventDefault());
 $("reset").addEventListener("click", () => load({}));
-$("share").addEventListener("click", (e) => copy(location.href, e.currentTarget));
+$("share").addEventListener("click", (e) => copyText(location.href, e.currentTarget));
 let shared = {};
 try {
   shared = JSON.parse(new URLSearchParams(location.search).get("s")) || {};

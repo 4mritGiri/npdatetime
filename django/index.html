@@ -1267,33 +1267,32 @@
 <p><code>django-npdt</code> has model and form fields, a date picker that also works in the admin, Nepal's public holidays and
 template tags. It is tested with Django 3.2 to 6.1.</p>
 <h2 id="install">Install<a class="headerlink" href="#install" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>pip<span class="w"> </span>install<span class="w"> </span>django-npdt
+<div class="np-window highlight"><div class="np-window-top" data-search-exclude><span>Terminal</span><button type="button" class="np-copy">Copy</button></div><pre tabindex="0"><span></span><code>pip<span class="w"> </span>install<span class="w"> </span>django-npdt
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># settings.py</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="n">INSTALLED_APPS</span> <span class="o">+=</span> <span class="p">[</span><span class="s2">"npdt"</span><span class="p">]</span>
+<div class="np-window highlight"><div class="np-window-top" data-search-exclude><span>settings.py</span><button type="button" class="np-copy">Copy</button></div><pre tabindex="0"><span></span><code><span class="n">INSTALLED_APPS</span> <span class="o">+=</span> <span class="p">[</span><span class="s2">"npdt"</span><span class="p">]</span>
 </code></pre></div>
 <h2 id="forms">Forms<a class="headerlink" href="#forms" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">django</span><span class="w"> </span><span class="kn">import</span> <span class="n">forms</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">npdt.forms</span><span class="w"> </span><span class="kn">import</span> <span class="n">NepaliDateField</span><span class="p">,</span> <span class="n">NepaliDateRangeField</span><span class="p">,</span> <span class="n">NepaliDateTimeField</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="k">class</span><span class="w"> </span><span class="nc">PostingForm</span><span class="p">(</span><span class="n">forms</span><span class="o">.</span><span class="n">Form</span><span class="p">):</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>    <span class="n">value_date</span> <span class="o">=</span> <span class="n">NepaliDateField</span><span class="p">(</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>        <span class="n">widget_kwargs</span><span class="o">=</span><span class="p">{</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>            <span class="s2">"disable_future_dates"</span><span class="p">:</span> <span class="kc">True</span><span class="p">,</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>            <span class="s2">"closed_periods"</span><span class="p">:</span> <span class="p">[(</span><span class="kc">None</span><span class="p">,</span> <span class="s2">"BS:2083-08-29"</span><span class="p">,</span> <span class="s2">"Books are closed for this period"</span><span class="p">)],</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>        <span class="p">}</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>    <span class="p">)</span>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>    <span class="n">birth_date</span> <span class="o">=</span> <span class="n">NepaliDateField</span><span class="p">(</span><span class="n">mode</span><span class="o">=</span><span class="s2">"BS"</span><span class="p">,</span> <span class="n">language</span><span class="o">=</span><span class="s2">"np"</span><span class="p">,</span> <span class="n">widget_kwargs</span><span class="o">=</span><span class="p">{</span><span class="s2">"known_date"</span><span class="p">:</span> <span class="kc">True</span><span class="p">})</span>
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>    <span class="n">period</span> <span class="o">=</span> <span class="n">NepaliDateRangeField</span><span class="p">(</span><span class="n">mode</span><span class="o">=</span><span class="s2">"BS"</span><span class="p">,</span> <span class="n">widget_kwargs</span><span class="o">=</span><span class="p">{</span><span class="s2">"kind"</span><span class="p">:</span> <span class="s2">"period"</span><span class="p">})</span>
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>    <span class="n">meeting</span> <span class="o">=</span> <span class="n">NepaliDateTimeField</span><span class="p">(</span><span class="n">mode</span><span class="o">=</span><span class="s2">"BS"</span><span class="p">,</span> <span class="n">timezone_name</span><span class="o">=</span><span class="s2">"Asia/Kathmandu"</span><span class="p">)</span>
+<div class="np-window highlight"><div class="np-window-top" data-search-exclude><span>Python</span><button type="button" class="np-copy">Copy</button></div><pre tabindex="0"><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">django</span><span class="w"> </span><span class="kn">import</span> <span class="n">forms</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">npdt.forms</span><span class="w"> </span><span class="kn">import</span> <span class="n">NepaliDateField</span><span class="p">,</span> <span class="n">NepaliDateRangeField</span><span class="p">,</span> <span class="n">NepaliDateTimeField</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">PostingForm</span><span class="p">(</span><span class="n">forms</span><span class="o">.</span><span class="n">Form</span><span class="p">):</span>
+    <span class="n">value_date</span> <span class="o">=</span> <span class="n">NepaliDateField</span><span class="p">(</span>
+        <span class="n">widget_kwargs</span><span class="o">=</span><span class="p">{</span>
+            <span class="s2">"disable_future_dates"</span><span class="p">:</span> <span class="kc">True</span><span class="p">,</span>
+            <span class="s2">"closed_periods"</span><span class="p">:</span> <span class="p">[(</span><span class="kc">None</span><span class="p">,</span> <span class="s2">"BS:2083-08-29"</span><span class="p">,</span> <span class="s2">"Books are closed for this period"</span><span class="p">)],</span>
+        <span class="p">}</span>
+    <span class="p">)</span>
+    <span class="n">birth_date</span> <span class="o">=</span> <span class="n">NepaliDateField</span><span class="p">(</span><span class="n">mode</span><span class="o">=</span><span class="s2">"BS"</span><span class="p">,</span> <span class="n">language</span><span class="o">=</span><span class="s2">"np"</span><span class="p">,</span> <span class="n">widget_kwargs</span><span class="o">=</span><span class="p">{</span><span class="s2">"known_date"</span><span class="p">:</span> <span class="kc">True</span><span class="p">})</span>
+    <span class="n">period</span> <span class="o">=</span> <span class="n">NepaliDateRangeField</span><span class="p">(</span><span class="n">mode</span><span class="o">=</span><span class="s2">"BS"</span><span class="p">,</span> <span class="n">widget_kwargs</span><span class="o">=</span><span class="p">{</span><span class="s2">"kind"</span><span class="p">:</span> <span class="s2">"period"</span><span class="p">})</span>
+    <span class="n">meeting</span> <span class="o">=</span> <span class="n">NepaliDateTimeField</span><span class="p">(</span><span class="n">mode</span><span class="o">=</span><span class="s2">"BS"</span><span class="p">,</span> <span class="n">timezone_name</span><span class="o">=</span><span class="s2">"Asia/Kathmandu"</span><span class="p">)</span>
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="cp">{{</span> <span class="nv">form.media</span> <span class="cp">}}</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="x">&lt;form method="post"&gt;</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="x">  </span><span class="cp">{%</span> <span class="k">csrf_token</span> <span class="cp">%}</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="x">  </span><span class="cp">{{</span> <span class="nv">form.as_p</span> <span class="cp">}}</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="x">  &lt;button&gt;Save&lt;/button&gt;</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="x">&lt;/form&gt;</span>
+<div class="np-window highlight"><div class="np-window-top" data-search-exclude><span>Django template</span><button type="button" class="np-copy">Copy</button></div><pre tabindex="0"><span></span><code><span class="cp">{{</span> <span class="nv">form.media</span> <span class="cp">}}</span>
+<span class="x">&lt;form method="post"&gt;</span>
+<span class="x">  </span><span class="cp">{%</span> <span class="k">csrf_token</span> <span class="cp">%}</span>
+<span class="x">  </span><span class="cp">{{</span> <span class="nv">form.as_p</span> <span class="cp">}}</span>
+<span class="x">  &lt;button&gt;Save&lt;/button&gt;</span>
+<span class="x">&lt;/form&gt;</span>
 </code></pre></div>
 <p><code>cleaned_data</code> has:</p>
 <table>
@@ -1322,41 +1321,41 @@ template tags. It is tested with Django 3.2 to 6.1.</p>
 <a href="../options/">options</a>.</p>
 <h2 id="your-own-datefield">Your own <code>DateField</code><a class="headerlink" href="#your-own-datefield" title="Permanent link">&para;</a></h2>
 <p>To keep a normal Django <code>DateField</code> and only change what people see, use the widget. It sends AD:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">django</span><span class="w"> </span><span class="kn">import</span> <span class="n">forms</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">npdt.widgets</span><span class="w"> </span><span class="kn">import</span> <span class="n">NepaliDatePickerWidget</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="k">class</span><span class="w"> </span><span class="nc">InvoiceForm</span><span class="p">(</span><span class="n">forms</span><span class="o">.</span><span class="n">Form</span><span class="p">):</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>    <span class="n">due</span> <span class="o">=</span> <span class="n">forms</span><span class="o">.</span><span class="n">DateField</span><span class="p">(</span><span class="n">widget</span><span class="o">=</span><span class="n">NepaliDatePickerWidget</span><span class="p">())</span>
+<div class="np-window highlight"><div class="np-window-top" data-search-exclude><span>Python</span><button type="button" class="np-copy">Copy</button></div><pre tabindex="0"><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">django</span><span class="w"> </span><span class="kn">import</span> <span class="n">forms</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">npdt.widgets</span><span class="w"> </span><span class="kn">import</span> <span class="n">NepaliDatePickerWidget</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">InvoiceForm</span><span class="p">(</span><span class="n">forms</span><span class="o">.</span><span class="n">Form</span><span class="p">):</span>
+    <span class="n">due</span> <span class="o">=</span> <span class="n">forms</span><span class="o">.</span><span class="n">DateField</span><span class="p">(</span><span class="n">widget</span><span class="o">=</span><span class="n">NepaliDatePickerWidget</span><span class="p">())</span>
 </code></pre></div>
 <p>The same works in <code>Meta.widgets</code> of a <code>ModelForm</code>. This is the best choice for most projects: the database holds real
 dates.</p>
 <h2 id="models">Models<a class="headerlink" href="#models" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">django.db</span><span class="w"> </span><span class="kn">import</span> <span class="n">models</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">npdt.models</span><span class="w"> </span><span class="kn">import</span> <span class="n">NepaliDateField</span><span class="p">,</span> <span class="n">NepaliDateTimeField</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="k">class</span><span class="w"> </span><span class="nc">Employee</span><span class="p">(</span><span class="n">models</span><span class="o">.</span><span class="n">Model</span><span class="p">):</span>
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>    <span class="n">name</span> <span class="o">=</span> <span class="n">models</span><span class="o">.</span><span class="n">CharField</span><span class="p">(</span><span class="n">max_length</span><span class="o">=</span><span class="mi">100</span><span class="p">)</span>
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>    <span class="n">joined_bs</span> <span class="o">=</span> <span class="n">NepaliDateField</span><span class="p">(</span><span class="n">mode</span><span class="o">=</span><span class="s2">"BS"</span><span class="p">)</span>
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>    <span class="n">last_seen</span> <span class="o">=</span> <span class="n">NepaliDateTimeField</span><span class="p">(</span><span class="n">mode</span><span class="o">=</span><span class="s2">"BS"</span><span class="p">,</span> <span class="n">timezone_name</span><span class="o">=</span><span class="s2">"Asia/Kathmandu"</span><span class="p">)</span>
+<div class="np-window highlight"><div class="np-window-top" data-search-exclude><span>Python</span><button type="button" class="np-copy">Copy</button></div><pre tabindex="0"><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">django.db</span><span class="w"> </span><span class="kn">import</span> <span class="n">models</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">npdt.models</span><span class="w"> </span><span class="kn">import</span> <span class="n">NepaliDateField</span><span class="p">,</span> <span class="n">NepaliDateTimeField</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">Employee</span><span class="p">(</span><span class="n">models</span><span class="o">.</span><span class="n">Model</span><span class="p">):</span>
+    <span class="n">name</span> <span class="o">=</span> <span class="n">models</span><span class="o">.</span><span class="n">CharField</span><span class="p">(</span><span class="n">max_length</span><span class="o">=</span><span class="mi">100</span><span class="p">)</span>
+    <span class="n">joined_bs</span> <span class="o">=</span> <span class="n">NepaliDateField</span><span class="p">(</span><span class="n">mode</span><span class="o">=</span><span class="s2">"BS"</span><span class="p">)</span>
+    <span class="n">last_seen</span> <span class="o">=</span> <span class="n">NepaliDateTimeField</span><span class="p">(</span><span class="n">mode</span><span class="o">=</span><span class="s2">"BS"</span><span class="p">,</span> <span class="n">timezone_name</span><span class="o">=</span><span class="s2">"Asia/Kathmandu"</span><span class="p">)</span>
 </code></pre></div>
 <p><code>NepaliDateField</code> stores text, <code>YYYY-MM-DD</code>. <code>NepaliDateTimeField</code> stores a real datetime in UTC.</p>
 <h2 id="holidays">Holidays<a class="headerlink" href="#holidays" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">npdt.holidays</span><span class="w"> </span><span class="kn">import</span> <span class="n">CompositeHolidayProvider</span><span class="p">,</span> <span class="n">HolidayDate</span><span class="p">,</span> <span class="n">HolidayProvider</span><span class="p">,</span> <span class="n">NepalPublicHolidays</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">npdt.widgets</span><span class="w"> </span><span class="kn">import</span> <span class="n">NepaliDatePickerWidget</span>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="k">class</span><span class="w"> </span><span class="nc">CompanyHolidays</span><span class="p">(</span><span class="n">HolidayProvider</span><span class="p">):</span>
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">get_holidays</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">year</span><span class="p">,</span> <span class="n">month</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>        <span class="k">return</span> <span class="p">[</span><span class="n">HolidayDate</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">year</span><span class="si">}</span><span class="s2">-01-15"</span><span class="p">,</span> <span class="s2">"Foundation day"</span><span class="p">,</span> <span class="n">name_np</span><span class="o">=</span><span class="s2">"स्थापना दिवस"</span><span class="p">)]</span>
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>
-<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a><span class="n">widget</span> <span class="o">=</span> <span class="n">NepaliDatePickerWidget</span><span class="p">(</span>
-<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a>    <span class="n">mode</span><span class="o">=</span><span class="s2">"BS"</span><span class="p">,</span>
-<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a>    <span class="n">disable_holidays</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
-<a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a>    <span class="n">holiday_provider</span><span class="o">=</span><span class="n">CompositeHolidayProvider</span><span class="p">(</span><span class="n">NepalPublicHolidays</span><span class="p">(),</span> <span class="n">CompanyHolidays</span><span class="p">()),</span>
-<a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a><span class="p">)</span>
+<div class="np-window highlight"><div class="np-window-top" data-search-exclude><span>Python</span><button type="button" class="np-copy">Copy</button></div><pre tabindex="0"><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">npdt.holidays</span><span class="w"> </span><span class="kn">import</span> <span class="n">CompositeHolidayProvider</span><span class="p">,</span> <span class="n">HolidayDate</span><span class="p">,</span> <span class="n">HolidayProvider</span><span class="p">,</span> <span class="n">NepalPublicHolidays</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">npdt.widgets</span><span class="w"> </span><span class="kn">import</span> <span class="n">NepaliDatePickerWidget</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">CompanyHolidays</span><span class="p">(</span><span class="n">HolidayProvider</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">get_holidays</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">year</span><span class="p">,</span> <span class="n">month</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+        <span class="k">return</span> <span class="p">[</span><span class="n">HolidayDate</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">year</span><span class="si">}</span><span class="s2">-01-15"</span><span class="p">,</span> <span class="s2">"Foundation day"</span><span class="p">,</span> <span class="n">name_np</span><span class="o">=</span><span class="s2">"स्थापना दिवस"</span><span class="p">)]</span>
+
+
+<span class="n">widget</span> <span class="o">=</span> <span class="n">NepaliDatePickerWidget</span><span class="p">(</span>
+    <span class="n">mode</span><span class="o">=</span><span class="s2">"BS"</span><span class="p">,</span>
+    <span class="n">disable_holidays</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+    <span class="n">holiday_provider</span><span class="o">=</span><span class="n">CompositeHolidayProvider</span><span class="p">(</span><span class="n">NepalPublicHolidays</span><span class="p">(),</span> <span class="n">CompanyHolidays</span><span class="p">()),</span>
+<span class="p">)</span>
 </code></pre></div>
 <p>Public holidays are marked by default. <code>disable_holidays</code> also refuses them.</p>
 <div class="admonition note">
@@ -1365,31 +1364,30 @@ dates.</p>
 2083. The government announces each year's list and can choose the neighbouring day. Check later years against it.</p>
 </div>
 <h2 id="settings-for-the-whole-project">Settings for the whole project<a class="headerlink" href="#settings-for-the-whole-project" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1"># settings.py</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="n">NPDT_DEFAULTS</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"language"</span><span class="p">:</span> <span class="s2">"np"</span><span class="p">,</span> <span class="s2">"calendars"</span><span class="p">:</span> <span class="s2">"bs"</span><span class="p">,</span> <span class="s2">"weekly_off"</span><span class="p">:</span> <span class="p">[</span><span class="mi">6</span><span class="p">]}</span>
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="n">NPDT_THEME</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"brand_color"</span><span class="p">:</span> <span class="s2">"#8a1f3c"</span><span class="p">,</span> <span class="s2">"corners"</span><span class="p">:</span> <span class="s2">"slight"</span><span class="p">}</span>
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="n">NPDT_CALENDAR</span> <span class="o">=</span> <span class="n">BASE_DIR</span> <span class="o">/</span> <span class="s2">"calendar.json"</span>  <span class="c1"># only if you keep your own calendar</span>
+<div class="np-window highlight"><div class="np-window-top" data-search-exclude><span>settings.py</span><button type="button" class="np-copy">Copy</button></div><pre tabindex="0"><span></span><code><span class="n">NPDT_DEFAULTS</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"language"</span><span class="p">:</span> <span class="s2">"np"</span><span class="p">,</span> <span class="s2">"calendars"</span><span class="p">:</span> <span class="s2">"bs"</span><span class="p">,</span> <span class="s2">"weekly_off"</span><span class="p">:</span> <span class="p">[</span><span class="mi">6</span><span class="p">]}</span>
+<span class="n">NPDT_THEME</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"brand_color"</span><span class="p">:</span> <span class="s2">"#8a1f3c"</span><span class="p">,</span> <span class="s2">"corners"</span><span class="p">:</span> <span class="s2">"slight"</span><span class="p">}</span>
+<span class="n">NPDT_CALENDAR</span> <span class="o">=</span> <span class="n">BASE_DIR</span> <span class="o">/</span> <span class="s2">"calendar.json"</span>  <span class="c1"># only if you keep your own calendar</span>
 </code></pre></div>
 <p>An option given to a field wins. For <code>NPDT_CALENDAR</code> see <a href="../accuracy/#use-your-own-calendar">your own calendar</a>.</p>
 <h2 id="templates">Templates<a class="headerlink" href="#templates" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="cp">{%</span> <span class="k">load</span> <span class="nv">nepali_date</span> <span class="cp">%}</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="cp">{{</span> <span class="nv">invoice.due</span><span class="o">|</span><span class="nf">to_nepali_date</span> <span class="cp">}}</span><span class="x">                </span><span class="c">{# AD to BS: 2083-09-16 #}</span>
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="cp">{{</span> <span class="nv">invoice.due</span><span class="o">|</span><span class="nf">to_nepali_date</span><span class="s2">:"%d %B %Y"</span> <span class="cp">}}</span><span class="x">     </span><span class="c">{# 16 Poush 2083 #}</span>
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="cp">{{</span> <span class="s2">"2083-09-16"</span><span class="o">|</span><span class="nf">to_gregorian_date</span> <span class="cp">}}</span><span class="x">            </span><span class="c">{# 2026-12-31 #}</span>
-<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a><span class="cp">{{</span> <span class="s2">"2083-09-16"</span><span class="o">|</span><span class="nf">fiscal_year</span> <span class="cp">}}</span><span class="x">                  </span><span class="c">{# 2083/84 #}</span>
-<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a><span class="cp">{{</span> <span class="m">2083</span><span class="o">|</span><span class="nf">to_nepali_number</span> <span class="cp">}}</span><span class="x">                     </span><span class="c">{# २०८३ #}</span>
-<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a><span class="cp">{%</span> <span class="k">nepali_date_today</span> <span class="cp">%}</span>
+<div class="np-window highlight"><div class="np-window-top" data-search-exclude><span>Django template</span><button type="button" class="np-copy">Copy</button></div><pre tabindex="0"><span></span><code><span class="cp">{%</span> <span class="k">load</span> <span class="nv">nepali_date</span> <span class="cp">%}</span>
+
+<span class="cp">{{</span> <span class="nv">invoice.due</span><span class="o">|</span><span class="nf">to_nepali_date</span> <span class="cp">}}</span><span class="x">                </span><span class="c">{# AD to BS: 2083-09-16 #}</span>
+<span class="cp">{{</span> <span class="nv">invoice.due</span><span class="o">|</span><span class="nf">to_nepali_date</span><span class="s2">:"%d %B %Y"</span> <span class="cp">}}</span><span class="x">     </span><span class="c">{# 16 Poush 2083 #}</span>
+<span class="cp">{{</span> <span class="s2">"2083-09-16"</span><span class="o">|</span><span class="nf">to_gregorian_date</span> <span class="cp">}}</span><span class="x">            </span><span class="c">{# 2026-12-31 #}</span>
+<span class="cp">{{</span> <span class="s2">"2083-09-16"</span><span class="o">|</span><span class="nf">fiscal_year</span> <span class="cp">}}</span><span class="x">                  </span><span class="c">{# 2083/84 #}</span>
+<span class="cp">{{</span> <span class="m">2083</span><span class="o">|</span><span class="nf">to_nepali_number</span> <span class="cp">}}</span><span class="x">                     </span><span class="c">{# २०८३ #}</span>
+<span class="cp">{%</span> <span class="k">nepali_date_today</span> <span class="cp">%}</span>
 </code></pre></div>
 <h2 id="admin">Admin<a class="headerlink" href="#admin" title="Permanent link">&para;</a></h2>
 <p>Use the widget in the form of your <code>ModelAdmin</code>. <code>theme="admin"</code> takes the colour of the admin's buttons.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">django.contrib</span><span class="w"> </span><span class="kn">import</span> <span class="n">admin</span>
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">django.db</span><span class="w"> </span><span class="kn">import</span> <span class="n">models</span>
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">npdt.widgets</span><span class="w"> </span><span class="kn">import</span> <span class="n">NepaliDatePickerWidget</span>
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>
-<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>
-<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a><span class="k">class</span><span class="w"> </span><span class="nc">InvoiceAdmin</span><span class="p">(</span><span class="n">admin</span><span class="o">.</span><span class="n">ModelAdmin</span><span class="p">):</span>
-<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a>    <span class="n">formfield_overrides</span> <span class="o">=</span> <span class="p">{</span><span class="n">models</span><span class="o">.</span><span class="n">DateField</span><span class="p">:</span> <span class="p">{</span><span class="s2">"widget"</span><span class="p">:</span> <span class="n">NepaliDatePickerWidget</span><span class="p">(</span><span class="n">theme</span><span class="o">=</span><span class="s2">"admin"</span><span class="p">)}}</span>
+<div class="np-window highlight"><div class="np-window-top" data-search-exclude><span>Python</span><button type="button" class="np-copy">Copy</button></div><pre tabindex="0"><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">django.contrib</span><span class="w"> </span><span class="kn">import</span> <span class="n">admin</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">django.db</span><span class="w"> </span><span class="kn">import</span> <span class="n">models</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">npdt.widgets</span><span class="w"> </span><span class="kn">import</span> <span class="n">NepaliDatePickerWidget</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">InvoiceAdmin</span><span class="p">(</span><span class="n">admin</span><span class="o">.</span><span class="n">ModelAdmin</span><span class="p">):</span>
+    <span class="n">formfield_overrides</span> <span class="o">=</span> <span class="p">{</span><span class="n">models</span><span class="o">.</span><span class="n">DateField</span><span class="p">:</span> <span class="p">{</span><span class="s2">"widget"</span><span class="p">:</span> <span class="n">NepaliDatePickerWidget</span><span class="p">(</span><span class="n">theme</span><span class="o">=</span><span class="s2">"admin"</span><span class="p">)}}</span>
 </code></pre></div>
 
 
@@ -1532,7 +1530,7 @@ dates.</p>
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.sections", "navigation.expand", "navigation.top", "navigation.footer", "search.suggest", "search.highlight", "content.code.copy", "content.code.annotate", "content.tabs.link", "content.action.edit", "toc.follow"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.sections", "navigation.expand", "navigation.top", "navigation.footer", "search.suggest", "search.highlight", "content.code.annotate", "content.tabs.link", "content.action.edit", "toc.follow"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
   

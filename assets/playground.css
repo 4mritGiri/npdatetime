@@ -63,9 +63,6 @@ h3{font-size:14.5px;margin:0}
 .tabs .name{display:block;font-size:12.5px;color:var(--muted);margin-bottom:3px}
 .tabs .group{display:flex;flex-wrap:wrap;gap:4px}
 .tabs button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
-.file{margin-top:12px;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--surface)}
-.file header{display:flex;align-items:center;justify-content:space-between;padding:5px 8px 5px 14px;background:var(--sunken);border-bottom:1px solid var(--line)}
-.file pre{margin:0;padding:12px 14px;overflow-x:auto;line-height:1.55;tab-size:4}
 
 .scroll{overflow-x:auto}
 table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
