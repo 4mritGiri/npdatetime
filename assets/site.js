@@ -1,4 +1,5 @@
 /** Every page: the design, light or dark for the pickers, the search window and the filter of the changelog. */
+
 import { copyText } from "./code.js";
 
 const root = document.documentElement;
@@ -50,36 +51,44 @@ async function showToday() {
   icon.type = "image/png";
   icon.href = canvas.toDataURL();
 }
+
 showToday();
 document.addEventListener("visibilitychange", () => document.hidden || showToday()); // a tab left open past midnight
 
 /* ---- design ---- */
 const menu = q(".np-design");
 const designs = all("[data-np-design]");
+
 function showDesign() {
   designs.forEach((button) => button.setAttribute("aria-pressed", button.dataset.npDesign === root.dataset.design));
   if (root.dataset.design === "night") import("./bar.js").then(({ drawBar }) => drawBar(q("#np-bar")));
 }
+
 function setDesign(name) {
   const before = window.npDesign(root.dataset.design);
   window.npDesign(name);
+
   try {
     localStorage.setItem("np-design", name);
   } catch {
     // not kept, for example in a private window
   }
+
   // Night Desk is a dark design. It can be made light afterwards. The others follow the system again.
   if (name !== before && name === "night" && !dark()) setTheme("(prefers-color-scheme: dark)");
   if (name !== before && before === "night" && dark()) setTheme("(prefers-color-scheme)");
   showDesign();
 }
+
 designs.forEach((button) => button.addEventListener("click", () => setDesign(button.dataset.npDesign)));
 document.addEventListener("click", (e) => menu.open && !menu.contains(e.target) && (menu.open = false));
+
 menu.addEventListener("keydown", (e) => {
   if (e.key !== "Escape") return;
   menu.open = false;
   q("summary", menu).focus();
 });
+
 showDesign();
 
 /* ---- search: Ctrl+K or Cmd+K, with commands above the results ---- */
@@ -95,6 +104,7 @@ const openSearch = (open) => {
   if (toggle.checked !== open) toggle.click();
   if (open) query.focus();
 };
+
 const LIST = [
   ...all(".np-pages a").map((a) => [a.textContent, "Page", () => (location.href = a.href)]),
   ...designs.map((b) => [`${q("b", b).textContent} design`, "Design", () => setDesign(b.dataset.npDesign)]),
@@ -103,21 +113,26 @@ const LIST = [
   ["Light or dark like the system", "Colours", () => setTheme("(prefers-color-scheme)")],
   ["GitHub repository", "Link", () => (location.href = q(".md-source").href)],
 ];
+
 function drawCommands() {
   const words = query.value.trim().toLowerCase();
   const found = LIST.filter(([name, kind]) => `${name} ${kind}`.toLowerCase().includes(words));
+
   commands.replaceChildren(
     ...found.slice(0, words ? 4 : LIST.length).map(([name, kind, run]) => {
       const button = Object.assign(document.createElement("button"), { type: "button", textContent: name });
       button.append(Object.assign(document.createElement("small"), { textContent: kind }));
+
       button.addEventListener("click", () => {
         openSearch(false);
         run();
       });
+
       return button;
     }),
   );
 }
+
 query.addEventListener("input", drawCommands);
 query.form.addEventListener("reset", () => setTimeout(drawCommands));
 drawCommands();
@@ -131,6 +146,7 @@ window.addEventListener(
       e.preventDefault();
       e.stopImmediatePropagation();
     };
+
     if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === "k") {
       stop();
       openSearch(!toggle.checked);
@@ -157,27 +173,33 @@ document.addEventListener("click", (e) => {
 
 /* ---- changelog ---- */
 const releases = all(".np-release");
+
 if (releases.length) {
   const box = Object.assign(document.createElement("div"), { className: "np-kinds", role: "group", ariaLabel: "Kind of change" });
+
   const show = (kind) => {
     all("button", box).forEach((b) => b.setAttribute("aria-pressed", b.textContent === kind));
+
     for (const release of releases) {
       const changes = all(".np-change", release);
       changes.forEach((x) => (x.hidden = kind !== "All" && x.dataset.kind !== kind));
       release.hidden = kind !== "All" && changes.every((x) => x.hidden);
     }
   };
+
   for (const kind of ["All", "Added", "Changed", "Fixed"]) {
     const button = Object.assign(document.createElement("button"), { type: "button", textContent: kind });
     button.addEventListener("click", () => show(kind));
     box.append(button);
   }
+
   q(".np-releases").before(box);
   show("All");
 }
 
 /* ---- playground: the picker as it looks in other pages ---- */
 const tools = q(".np-play #field .tools");
+
 if (tools) {
   const box = Object.assign(document.createElement("input"), { type: "checkbox" });
   const label = document.createElement("label");

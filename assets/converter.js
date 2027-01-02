@@ -1,4 +1,5 @@
 /** The converter page. */
+
 import NepaliDatePicker, { CALENDARS, fiscalQuarter, fiscalYear, iso, toSerial } from "../picker.js";
 import { WEEKDAYS, chosenDay, drawMonth, el, english, keepDay, nepali, weekday } from "./calendar.js";
 import { copyText } from "./code.js";
@@ -26,6 +27,7 @@ function draw() {
   $("np-big").textContent = nepali.long(day, "BS").replace(/^(\S+) (\S+), (\S+)$/, "$1 $2");
   const moon = tithi(day);
   const [sunrise, sunset] = sun(day);
+
   const rows = [
     ["BS", english.long(day, "BS"), iso(day, "BS")],
     ["AD", english.long(day, "AD"), iso(day, "AD")],
@@ -35,6 +37,7 @@ function draw() {
     ["Tithi at sunrise", `${moon.name}, ${moon.nameNp}`, ""],
     ["Sun in Kathmandu", `Rises ${sunrise}, sets ${sunset}`, ""],
   ];
+
   $("np-answers").replaceChildren(
     ...rows.flatMap(([name, value, code]) => [
       el("dt", {}, name),
@@ -44,6 +47,7 @@ function draw() {
 
   const { y, m } = CALENDARS.BS.parts(day);
   let total = 0;
+
   const months = Array.from({ length: 12 }, (_, i) => {
     const first = CALENDARS.BS.serial(y, i + 1, 1);
     const length = CALENDARS.BS.len(y, i + 1);
@@ -57,6 +61,7 @@ function draw() {
       el("td", {}, `${WEEKDAYS[weekday(first)]}, ${english.long(first, "AD")}`),
     );
   });
+
   $("np-year").replaceChildren(...months);
   $("np-year-title").textContent = `BS ${y}, a year of ${total} days`;
 }
@@ -76,12 +81,15 @@ const between = new NepaliDatePicker($("np-from"), {
   showHint: false,
   onChange: count,
 });
+
 function count() {
   const [a, b] = between.value || [];
+
   if (a === undefined || b === null || b === undefined) {
     $("np-days").textContent = "";
     return;
   }
+
   const n = b - a;
   const days = (x) => `${x.toLocaleString("en")} ${x === 1 ? "day" : "days"}`;
   $("np-days").textContent = `${days(n)} apart, or ${days(n + 1)} counting both.`;

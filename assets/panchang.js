@@ -4,6 +4,7 @@
  *
  * `day` is the number of a day from 1 January 1970, as in picker.js. Moments are milliseconds, as in Date.
  */
+
 import { CALENDARS } from "../picker.js";
 import init, { BsDate, festivals, moon, moonPhase, panchang as ofDate, seasons, sky, sunDay as lightOf } from "../pkg/npdatetime_wasm.js";
 
@@ -14,6 +15,7 @@ export { moon, moonPhase, seasons, sky };
 /** Ask once for each key. */
 function kept(ask) {
   const answers = new Map();
+
   return (key) => {
     if (!answers.has(key)) answers.set(key, ask(key));
     return answers.get(key);
@@ -42,10 +44,12 @@ export const sun = (day) => [panchang(day).sunrise, panchang(day).sunset].map(cl
 const CLOCK = new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Kathmandu", hour: "numeric", minute: "2-digit" });
 // The browser knows that the clocks of Nepal were 15 minutes behind those of today until 1986, and on sun time until 1920.
 const ZONE = new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Kathmandu", timeZoneName: "longOffset" });
+
 const offset = kept((year) => {
   const [, h, m, s] = ZONE.format(new Date(0).setUTCFullYear(year, 6, 1)).match(/GMT\+(\d+):(\d+)(?::(\d+))?/);
   return (h * 3600 + m * 60 + Number(s || 0)) * 1000;
 });
+
 /** The time on the clock on that day, to the nearest minute. */
 export const clock = (moment) => CLOCK.format(moment + 30000);
 /** The day it is in Nepal at a moment, by the clock of that time. */
@@ -75,12 +79,15 @@ export const SKY = {
 const ofYear = (calendar) =>
   kept((year) => {
     const days = new Map();
+
     for (const festival of festivals(year, calendar === SKY)) {
       const day = calendar.serial(...festival.bs);
       days.set(day, [...(days.get(day) || []), festival]);
     }
+
     return days;
   });
+
 const official = ofYear(CALENDARS.BS);
 const astronomical = ofYear(SKY);
 

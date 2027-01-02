@@ -1,4 +1,5 @@
 /** The way of the sun or the moon through a whole day, over and under the horizon, for the patro. */
+
 import { el, longAD } from "./calendar.js";
 import { STAGES, arrow, compared, highest, length, lightAt, photo, shape, solstices, wind } from "./light.js";
 import { SECONDS, face, ready } from "./moon.js";
@@ -24,11 +25,13 @@ export function wayOf(body, box) {
   const says = el("dl", { className: "np-way-says" });
   const notes = el("div", { className: "np-way-notes" });
   const turned = arrow(0);
+
   const values = ["Time", "Height", "Direction", body === "sun" ? "Light" : "Lit"].map((name) => {
     const value = el("span");
     says.append(el("dt", {}, name), el("dd", {}, value, ...(name === "Direction" ? [" ", turned] : [])));
     return value;
   });
+
   box.replaceChildren(head, plot, el("div", { className: "np-way-more" }, says, notes));
   let move = () => {};
 
@@ -42,6 +45,7 @@ export function wayOf(body, box) {
         ["Set", sunset],
       ];
     }
+
     const { moonrise, moonset } = panchang(day);
     return [
       ["Rise", moonrise],
@@ -49,6 +53,7 @@ export function wayOf(body, box) {
       ["Set", moonset],
     ].filter(([, at]) => at);
   }
+
   const top = () => turns().find(([name]) => name === "Highest")?.[1] ?? midnight(day) + 12 * HOUR;
 
   function draw() {
@@ -58,6 +63,7 @@ export function wayOf(body, box) {
     const svg = shape("svg", { viewBox: `0 0 ${width} ${HIGH}`, width, height: HIGH, "aria-hidden": "true" });
     // the colours of the sky come and go with the light of the day
     const sun = sunDay(day);
+
     const dawn = [
       [sun.astronomicalDawn, 0],
       [sun.nauticalDawn, 1],
@@ -67,6 +73,7 @@ export function wayOf(body, box) {
       [sun.sunrise + 0.7 * HOUR, 5],
       [sun.sunrise + 2.5 * HOUR, 6],
     ];
+
     const dusk = [
       [sun.sunset - 2.5 * HOUR, 6],
       [sun.sunset - 0.7 * HOUR, 5],
@@ -76,19 +83,24 @@ export function wayOf(body, box) {
       [sun.nauticalDusk, 1],
       [sun.astronomicalDusk, 0],
     ];
+
     const stops = [...dawn, ...dusk];
+
     const gradient = (name, attributes, list) =>
       shape(
         "linearGradient",
         { id: id(name), ...attributes },
         ...list.map(([offset, colour, opacity = 1]) => shape("stop", { offset, "stop-color": colour, "stop-opacity": opacity })),
       );
+
     const points = Array.from(
       { length: 145 },
       (_, i) => `${((i / 144) * width).toFixed(1)} ${yOf(sky(from + ((to - from) * i) / 144)[body].altitude).toFixed(1)}`,
     ).join("L");
+
     const clip = (name, y, height) => shape("clipPath", { id: id(name) }, shape("rect", { x: 0, y, width, height }));
     const past = shape("rect", { x: 0, y: 0, width: 0, height: HIGH });
+
     svg.append(
       shape(
         "defs",
@@ -134,7 +146,9 @@ export function wayOf(body, box) {
       ),
       shape("rect", { class: "ground", y: GROUND, width, height: HIGH - GROUND }),
     );
+
     const area = `M0 ${GROUND}L${points}L${width} ${GROUND}Z`;
+
     for (const part of ["up", "down"]) {
       svg.append(
         shape(
@@ -145,6 +159,7 @@ export function wayOf(body, box) {
         ),
       );
     }
+
     svg.append(shape("path", { class: "way", d: `M${points}` }), shape("path", { class: "horizon", d: `M0 ${GROUND}H${width}` }));
     const every = width < 420 ? 6 : 3;
     for (let h = 0; h <= 24; h += every)
@@ -155,6 +170,7 @@ export function wayOf(body, box) {
           `${h % 12 || 12} ${h % 24 < 12 ? "AM" : "PM"}`,
         ),
       );
+
     for (const [name, at] of turns()) {
       const place = sky(at)[body];
       const rows = [name, clock(at), name === "Highest" ? `${Math.round(place.altitude)}° high` : `${Math.round(place.azimuth)}° ${wind(place.azimuth)}`];
@@ -163,11 +179,13 @@ export function wayOf(body, box) {
       if (x(at) < 72) anchor = "start";
       if (x(at) > width - 72) anchor = "end";
       const lower = name === "Highest" && width < 460 ? 50 : 0; // on a phone there is no room beside the others
+
       svg.append(
         shape("path", { class: "tick", d: `M${x(at)} ${GROUND - 5}V${GROUND + 9}` }),
         ...rows.map((row, i) => shape("text", { class: i === 1 ? "time" : "", x: x(at), y: GROUND + 25 + lower + i * 17, "text-anchor": anchor }, row)),
       );
     }
+
     const size = body === "sun" ? 46 : 32;
     const glow = shape("circle", { r: size * 1.1, fill: `url(#${id("halo")})` });
     const disc = shape("image", { width: size, height: size });
@@ -191,23 +209,27 @@ export function wayOf(body, box) {
       past.setAttribute("width", live || looked ? at : 0);
       if (document.activeElement !== slider) slider.value = Math.round((moment - from) / 60000);
       const whole = body === "moon" && moon(moment);
+
       const texts = [
         live && !looked ? SECONDS.format(moment) : clock(moment),
         `${Math.abs(now.altitude).toFixed(1)}° ${now.altitude < 0 ? "below the horizon" : "high"}`,
         `${Math.round(now.azimuth)}° ${wind(now.azimuth)}`,
         whole ? `${whole.lit.toFixed(1)}%, ${moonPhase(whole.elongation).name}` : STAGES[lightAt(moment)],
       ];
+
       values.forEach((node, i) => node.textContent !== texts[i] && (node.textContent = texts[i]));
       turned.style.transform = `rotate(${now.azimuth}deg)`;
       slider.setAttribute("aria-valuetext", texts.slice(0, 3).join(", "));
       tellHead(whole);
     };
+
     move();
   }
 
   function tellHead(whole) {
     const now = Date.now();
     let text;
+
     if (body === "sun") {
       const { sunrise, sunset } = sunDay(day);
       text = `The sun is up for ${length(sunset - sunrise)}`;
@@ -223,24 +245,31 @@ export function wayOf(body, box) {
       const far = `${Math.round(way.distance).toLocaleString("en")} km away`;
       if (notes.textContent !== about + then + far) notes.replaceChildren(el("p", {}, about), el("p", {}, then), el("p", {}, far));
     }
+
     if (head.textContent !== text) head.textContent = text;
   }
+
   function sunNotes() {
     const { summer, winter } = solstices(day);
+
     const notes = [
       [day - 1, "the day before"],
       [winter, `on the shortest day, ${winter && longAD(winter)}`],
       [summer, `on the longest day, ${summer && longAD(summer)}`],
     ];
+
     return notes.filter(([other]) => other !== undefined).map(([other, name]) => el("p", {}, compared(day, other, name)));
   }
+
   // A picture of the moon is needed only when its light has changed.
   let [faceOf, facePicture] = [null, ""];
+
   function moonFace(moment) {
     const look = Math.round(moon(moment).elongation);
     if (faceOf !== look) [faceOf, facePicture] = [look, face(48, look).toDataURL()];
     return facePicture;
   }
+
   ready.then(() => {
     faceOf = null;
     move();
@@ -252,18 +281,23 @@ export function wayOf(body, box) {
     looked = midnight(day) + Math.floor(part * 1440) * 60000;
     move();
   };
+
   const back = () => {
     looked = null;
     move();
   };
+
   plot.addEventListener("pointermove", look);
   plot.addEventListener("pointerdown", look);
   plot.addEventListener("pointerleave", back);
+
   slider.addEventListener("input", () => {
     looked = midnight(day) + slider.value * 60000;
     move();
   });
+
   slider.addEventListener("blur", back);
+
   new ResizeObserver(([x]) => {
     const next = Math.round(x.contentRect.width);
     if (next === width || !next) return;

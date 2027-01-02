@@ -13,10 +13,12 @@ export const nepali = createText({ language: "np", today: FIRST });
 /** An element with properties and children. Text is never read as HTML. */
 export function el(tag, properties = {}, ...children) {
   const node = document.createElement(tag);
+
   for (const [key, value] of Object.entries(properties)) {
     if (key in node) node[key] = value;
     else node.setAttribute(key, value);
   }
+
   node.append(...children);
   return node;
 }
@@ -29,6 +31,7 @@ export function longBS(day, calendar = CALENDARS.BS, language = 0) {
   const { y, m, d } = calendar.parts(day);
   return `${MONTHS[m - 1][language]} ${language ? nepali.n(`${d}, ${y}`) : `${d}, ${y}`}`;
 }
+
 /** "Jan 2, 2027", also for years before Christ. */
 export const longAD = (day) => english.long(day, "AD").replace(/, (-\d+|0)$/, (_, y) => `, ${1 - y} BC`);
 
@@ -39,6 +42,7 @@ function months(first, last) {
       .match(/^(\S+) \d+, (.+)/)
       .slice(1),
   );
+
   if (a[0] === b[0]) return b.join(" ");
   return `${a[0]}${a[1] === b[1] ? "" : ` ${a[1]}`} – ${b.join(" ")}`;
 }
@@ -51,41 +55,52 @@ export function today() {
   const now = new Date();
   return Math.round(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86400000);
 }
+
 export const isOfficial = (day) => day >= FIRST && day <= LAST;
+
 /** The day chosen on this or another page. Only the patro has days outside the official calendar. */
 export function keptDay() {
   let kept = null;
+
   try {
     kept = sessionStorage.getItem(KEY);
   } catch {
     // no storage: today
   }
+
   const day = kept === null ? today() : Number(kept);
   return Number.isInteger(day) ? day : today();
 }
+
 export const chosenDay = () => (isOfficial(keptDay()) ? keptDay() : today());
+
 export function keepDay(day) {
   try {
     sessionStorage.setItem(KEY, day);
   } catch {
     // only this page knows it
   }
+
   document.dispatchEvent(new CustomEvent(KEY));
 }
 
 const SVG = "http://www.w3.org/2000/svg";
+
 function svg(className, viewBox, ...parts) {
   const node = document.createElementNS(SVG, "svg");
   node.setAttribute("class", className);
   node.setAttribute("viewBox", viewBox);
   node.setAttribute("aria-hidden", "true");
+
   for (const [tag, attributes] of parts) {
     const part = document.createElementNS(SVG, tag);
     for (const [name, value] of Object.entries(attributes)) part.setAttribute(name, value);
     node.append(part);
   }
+
   return node;
 }
+
 /** A circle drawn by hand, in one stroke that ends past its start. */
 const ring = (draw) =>
   svg(`np-ring${draw ? " draw" : ""}`, "0 0 88 68", ["path", { pathLength: 1, d: "M58 7C34-2 8 10 5 32c-3 24 22 34 46 31 24-3 36-18 32-37C79 8 54 2 30 9" }]);
@@ -98,6 +113,7 @@ function wall() {
     ["circle", { cx: 90, cy: 9, r: 6.5, fill: "var(--np-nail)" }],
     ["circle", { cx: 88, cy: 7, r: 2.2, fill: "#fff9" }],
   );
+
   hang.setAttribute("width", 180);
   const wire = el("div", { className: "np-wire", ariaHidden: "true" }, ...Array.from({ length: 21 }, () => el("i")));
   return [hang, el("div", { className: "np-pad" }), wire];
@@ -107,12 +123,15 @@ function wall() {
 function turnSheet(pad, old, leaf, forward) {
   pad.querySelectorAll(".np-moving").forEach((x) => x.remove());
   pad.classList.remove("np-shade");
+
   if (!old || matchMedia("(prefers-reduced-motion: reduce)").matches) {
     pad.replaceChildren(leaf);
     return;
   }
+
   old.inert = true;
   old.setAttribute("aria-hidden", "true");
+
   if (forward) {
     old.classList.add("np-moving", "np-up");
     old.addEventListener("animationend", (e) => e.target === old && old.remove());
@@ -123,11 +142,13 @@ function turnSheet(pad, old, leaf, forward) {
     old.classList.add("np-moving");
     old.style.zIndex = 1;
     leaf.classList.add("np-down");
+
     leaf.addEventListener("animationend", (e) => {
       if (e.target !== leaf) return;
       leaf.classList.remove("np-down");
       old.remove();
     });
+
     pad.replaceChildren(old, leaf);
   }
 }
@@ -148,27 +169,34 @@ export function drawMonth(box, day, today, pick, events = () => [], BS = CALENDA
     const [year, month] = [Math.floor(k / 12), (k % 12) + 1];
     const button = el("button", { type: "button", className: "np-turn", ariaLabel: label }, sign);
     button.disabled = year < BS.min || year > BS.max;
+
     button.addEventListener("click", () => {
       pick(BS.serial(year, month, Math.min(d, BS.len(year, month))));
       box.querySelector(`.np-leaf:not(.np-moving) [aria-label="${label}"]`)?.focus();
     });
+
     return button;
   };
 
   const rows = [];
+
   for (let i = -weekday(first); i < length; i += 7) {
     const row = el("tr");
+
     for (let k = i; k < i + 7; k++) {
       const at = first + k;
+
       if (k < 0 || k >= length) {
         // the neighbouring month, in pale print
         const pale = at >= from && at <= to ? nepali.n(BS.parts(at).d) : "";
         row.append(el("td", {}, el("span", { className: "np-pale", lang: "ne", ariaHidden: "true" }, pale)));
         continue;
       }
+
       const ad = CALENDARS.AD.parts(at);
       const moon = tithi(at);
       const printed = events(at);
+
       const button = el(
         "button",
         { type: "button", tabIndex: at === day ? 0 : -1, ariaLabel: [longBS(at, BS), longAD(at), ...printed.map((x) => x.name)].join(", ") },
@@ -177,16 +205,21 @@ export function drawMonth(box, day, today, pick, events = () => [], BS = CALENDA
         el("i", { lang: "ne", className: { Purnima: "full", Aunsi: "new" }[moon.name] || "" }, moon.nameNp),
         el("small", {}, ad.d === 1 ? english.shortMonth("AD", ad.m) : String(ad.d)),
       );
+
       button.dataset.day = at;
+
       button.className = [at === day && "chosen", at === today && "today", ([0, 6].includes(weekday(at)) || printed.some((x) => x.holiday)) && "off"]
         .filter(Boolean)
         .join(" ");
+
       if (at === day) {
         button.setAttribute("aria-current", "date");
         button.append(ring(Number(box.dataset.day) !== day));
       }
+
       row.append(el("td", {}, button));
     }
+
     rows.push(row);
   }
 
@@ -211,10 +244,12 @@ export function drawMonth(box, day, today, pick, events = () => [], BS = CALENDA
     ),
     el("tbody", {}, ...rows),
   );
+
   table.addEventListener("click", (e) => {
     const button = e.target.closest("[data-day]");
     if (button) pick(Number(button.dataset.day));
   });
+
   table.addEventListener("keydown", (e) => {
     const move = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[e.key];
     if (!move) return;
@@ -224,6 +259,7 @@ export function drawMonth(box, day, today, pick, events = () => [], BS = CALENDA
 
   const curl = el("button", { type: "button", className: "np-curl", title: "Next month", tabIndex: -1, ariaHidden: "true" });
   curl.addEventListener("click", () => box.querySelector('.np-leaf:not(.np-moving) [aria-label="Next month"]').click());
+
   const leaf = el(
     "div",
     { className: "np-leaf" },
@@ -242,6 +278,7 @@ export function drawMonth(box, day, today, pick, events = () => [], BS = CALENDA
     ),
     curl,
   );
+
   if (!box.querySelector(".np-pad")) box.replaceChildren(...wall());
 
   const pad = box.querySelector(".np-pad");

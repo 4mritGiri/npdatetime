@@ -7,6 +7,7 @@ const KEYWORDS = new Set(
     "pub public raise return self static struct super switch this throw trait true try type undefined use using val var void where while with yield"
   ).split(" "),
 );
+
 const STRING = /"""[\s\S]*?"""|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|`(?:\\.|[^`\\])*`/.source;
 const REST = /(?<number>\b\d[\w.]*)|(?<variable>\$\w+)|(?<call>[A-Za-z_]\w*(?=!?\())|(?<word>[A-Za-z_]\w*)/.source;
 const hash = new RegExp(`(?<comment>#(?!\\[).*)|(?<string>${STRING})|${REST}`, "g");
@@ -17,6 +18,7 @@ const json = /(?<call>"(?:\\.|[^"\\])*"(?=\s*:))|(?<string>"(?:\\.|[^"\\])*")|(?
 // Inside < > and {{ }}.
 const tag = /(?<call>(?<=^<\/?)[\w:-]+)|(?<string>"[^"]*"|'[^']*')|(?<variable>[@:\w.-]+(?==))/g;
 const template = new RegExp(`(?<comment>\\{#[\\s\\S]*?#\\})|(?<string>${STRING})|(?<filter>(?<=\\||\\{%-?\\s*)\\w+)|${REST}`, "g");
+
 const markup =
   /(?<note><!--[\s\S]*?-->)|(?<php><\?(?:php|=)?[\s\S]*?(?:\?>|$))|(?<script>(?<=<script\b[^>]*>)[\s\S]+?(?=<\/script>))|(?<template>\{[{%#][\s\S]*?[}%#]\})|(?<tag><\/?[a-zA-Z](?:"[^"]*"|'[^']*'|[^'">])*>)/g;
 
@@ -43,12 +45,14 @@ const LANGUAGE = {
   xml: markup,
   json,
 };
+
 const CLASS = { comment: "c", note: "c", string: "s", number: "n", variable: "v", call: "f", filter: "f", keyword: "k" };
 
 /** The code as text and spans. Only the colours depend on this, never the text. */
 function pieces(code, rule) {
   const out = [];
   let end = 0;
+
   for (const found of code.matchAll(rule)) {
     const [text] = found;
     let [kind] = Object.entries(found.groups).find(([, x]) => x !== undefined);
@@ -61,6 +65,7 @@ function pieces(code, rule) {
     else if (CLASS[kind]) out.push(Object.assign(document.createElement("span"), { className: `np-${CLASS[kind]}`, textContent: text }));
     else out.push(text);
   }
+
   out.push(code.slice(end));
   return out;
 }
@@ -79,6 +84,7 @@ export function codeWindow(file, text) {
 export async function copyText(text, button) {
   const words = (button.dataset.words ??= button.textContent);
   let done = true;
+
   try {
     await navigator.clipboard.writeText(text);
   } catch {
@@ -90,6 +96,7 @@ export async function copyText(text, button) {
     area.remove();
     button.focus?.();
   }
+
   button.textContent = done ? "Copied" : "Press Ctrl+C";
   clearTimeout(button.timer);
   button.timer = setTimeout(() => (button.textContent = words), 1500);

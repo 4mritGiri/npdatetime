@@ -3,22 +3,27 @@
  * images go into an SVG, which is drawn on a canvas. Everything in it has to be a data address, or it is left out.
  */
 const kept = new Map();
+
 /** The answer of an address, asked once. */
 function load(address, read) {
   const key = read + address;
+
   if (!kept.has(key)) {
     const answer = fetch(address).then((x) => (x.ok ? x[read]() : Promise.reject(new Error(`${address} answered ${x.status}`))));
     kept.set(key, answer);
     answer.catch(() => kept.delete(key));
   }
+
   return kept.get(key);
 }
+
 async function asData(address) {
   const reader = new FileReader();
   reader.readAsDataURL(await load(address, "blob"));
   await new Promise((done, failed) => Object.assign(reader, { onload: done, onerror: failed }));
   return reader.result;
 }
+
 /** Put data addresses for what `pattern` finds; its first group is the address. */
 async function embed(css, base, pattern) {
   const found = [...new Set([...css.matchAll(pattern)].map((x) => x[1]))];
@@ -34,17 +39,21 @@ function covers(range, characters) {
     return characters.some((c) => c >= a && c <= b);
   });
 }
+
 /** The web fonts that `text` needs in one of the `families`. */
 async function fonts(text, families) {
   const characters = [...new Set(text)].map((x) => x.codePointAt(0));
   const sheets = [...document.querySelectorAll('link[rel=stylesheet][href*="fonts.googleapis.com"]')].map((x) => load(x.href, "text").catch(() => ""));
   const faces = (await Promise.all(sheets)).join("").match(/@font-face\s*{[^}]*}/g) || [];
+
   const used = faces.filter(
     (face) =>
       families.includes(/font-family:\s*['"]?([^'";]+)/.exec(face)?.[1]) && covers(/unicode-range:\s*([^;}]+)/.exec(face)?.[1] ?? "U+0-10FFFF", characters),
   );
+
   return embed([...new Set(used)].join(""), location.href, /url\(["']?(https:[^)"']+)["']?\)/g);
 }
+
 /** The styles of this site with their images. */
 async function styles() {
   const links = [...document.querySelectorAll("link[rel=stylesheet]")].filter((x) => new URL(x.href).origin === location.origin);
@@ -59,11 +68,13 @@ async function styles() {
 export async function picture(part, { width, height, scale = 2, css = "" }) {
   const copy = part.cloneNode(true);
   const drawn = part.querySelectorAll("canvas"); // the copy of a canvas is empty
+
   copy.querySelectorAll("canvas").forEach((x, i) => {
     const image = Object.assign(document.createElement("img"), { className: x.className, src: drawn[i].toDataURL(), alt: "" });
     image.style.cssText = x.style.cssText;
     x.replaceWith(image);
   });
+
   copy.querySelectorAll(".np-moving, .np-tools, script").forEach((x) => x.remove());
   const families = [part, ...part.querySelectorAll("*")].map((x) => getComputedStyle(x).fontFamily).join();
   const [usual, letters] = await Promise.all([styles(), fonts(part.textContent, families)]);
@@ -74,20 +85,25 @@ export async function picture(part, { width, height, scale = 2, css = "" }) {
   frame.tabIndex = -1;
   frame.style.cssText = `position:fixed;left:-99999px;top:0;width:${width}px;height:${height || 900}px;border:0;visibility:hidden`;
   document.body.append(frame);
+
   try {
     const page = frame.contentDocument;
+
     for (const [from, to] of [
       [document.documentElement, page.documentElement],
       [document.body, page.body],
     ]) {
       for (const { name, value } of from.attributes) if (name !== "style") to.setAttribute(name, value);
     }
+
     const style = page.createElement("style");
+
     style.textContent = `${letters}\n${usual}
       *, ::before, ::after { animation: none !important; transition: none !important; }
       html, body { margin: 0; width: ${width}px; height: auto !important; min-height: 0 !important; overflow: hidden; } body { display: block !important; }
       .np-turn, .np-curl { visibility: hidden; } .np-paper { clip-path: none !important; } .np-page.np-patro { max-width: none; box-sizing: border-box; margin: 0; }
       ${css}`;
+
     page.head.append(style);
     const holder = page.createElement("div");
     holder.className = part.closest(".np-page").className;
@@ -126,6 +142,7 @@ export function save(blob, name) {
 /** Copy the picture that `make()` promises. Resolves to "copied", or "saved" where pictures cannot be copied. */
 export async function copy(make, name) {
   const blob = make();
+
   if (navigator.clipboard?.write && window.ClipboardItem) {
     try {
       // The promise itself: a browser allows copying only right after the click.
@@ -135,6 +152,7 @@ export async function copy(make, name) {
       console.warn("The picture could not be copied.", error);
     }
   }
+
   save(await blob, name);
   return "saved";
 }
