@@ -7,8 +7,10 @@
     "access": "public"
   },
   "main": "picker.js",
+  "types": "picker.d.ts",
   "files": [
     "picker.js",
+    "picker.d.ts",
     "picker.css",
     "llms.txt",
     "pkg/",

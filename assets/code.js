@@ -1,9 +1,9 @@
 /** Code in a window, with the name of the file and a Copy button. website/hooks.py writes the same for the docs. */
 
 const KEYWORDS = new Set(
-  ("as async await break case catch class const continue def default del echo elif else enum except export extends false finally fn for " +
-    "foreach from function if impl import in is lambda let loop match mod mut namespace new none not null or and pass private protected " +
-    "pub public raise return self static struct super switch this throw trait true try type undefined use var void where while with yield").split(" "),
+  ("as async await boolean break case catch class const continue def default del echo elif else enum except export extends false final finally fn for " +
+    "foreach from fun func function if impl import in int is lambda let loop match mod mut namespace new none not null or and package pass private protected " +
+    "pub public raise return self static struct super switch this throw trait true try type undefined use using val var void where while with yield").split(" "),
 );
 const STRING = /"""[\s\S]*?"""|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|`(?:\\.|[^`\\])*`/.source;
 const REST = /(?<number>\b\d[\w.]*)|(?<variable>\$\w+)|(?<call>[A-Za-z_]\w*(?=!?\())|(?<word>[A-Za-z_]\w*)/.source;
@@ -17,7 +17,7 @@ const tag = /(?<call>(?<=^<\/?)[\w:-]+)|(?<string>"[^"]*"|'[^']*')|(?<variable>[
 const template = new RegExp(`(?<comment>\\{#[\\s\\S]*?#\\})|(?<string>${STRING})|(?<filter>(?<=\\||\\{%-?\\s*)\\w+)|${REST}`, "g");
 const markup = /(?<note><!--[\s\S]*?-->)|(?<php><\?(?:php|=)?[\s\S]*?(?:\?>|$))|(?<script>(?<=<script\b[^>]*>)[\s\S]+?(?=<\/script>))|(?<template>\{[{%#][\s\S]*?[}%#]\})|(?<tag><\/?[a-zA-Z](?:"[^"]*"|'[^']*'|[^'">])*>)/g;
 
-const LANGUAGE = { py: hash, toml: hash, yaml: hash, js: slash, jsx: slash, rs: slash, php: markup, html: markup, twig: markup, vue: markup, json };
+const LANGUAGE = { py: hash, toml: hash, yaml: hash, js: slash, jsx: slash, rs: slash, ts: slash, java: slash, kt: slash, kts: slash, cs: slash, go: slash, dart: slash, php: markup, html: markup, twig: markup, vue: markup, svelte: markup, cshtml: markup, xml: markup, json };
 const CLASS = { comment: "c", note: "c", string: "s", number: "n", variable: "v", call: "f", filter: "f", keyword: "k" };
 
 /** The code as text and spans. Only the colours depend on this, never the text. */
