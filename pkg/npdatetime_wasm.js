@@ -35,13 +35,13 @@ export class BsDate {
      */
     static fromGregorian(year, month, day) {
         try {
-            const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
+            const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
             wasm.bsdate_fromGregorian(retptr, year, month, day);
             var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
             var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
             var r2 = getDataViewMemory0().getInt32(retptr + 4 * 2, true);
             if (r2) {
-                throw takeFromExternrefTable0(r1);
+                throw takeObject(r1);
             }
             return BsDate.__wrap(r0);
         } finally {
@@ -63,13 +63,13 @@ export class BsDate {
      */
     constructor(year, month, day) {
         try {
-            const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
+            const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
             wasm.bsdate_new(retptr, year, month, day);
             var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
             var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
             var r2 = getDataViewMemory0().getInt32(retptr + 4 * 2, true);
             if (r2) {
-                throw takeFromExternrefTable0(r1);
+                throw takeObject(r1);
             }
             this.__wbg_ptr = r0;
             BsDateFinalization.register(this, this.__wbg_ptr, this);
@@ -79,14 +79,14 @@ export class BsDate {
         }
     }
     /**
-     * Get Tithi for the date (Astronomical)
+     * Get the tithi of the day: the one at sunrise in Kathmandu, as in a printed calendar
      * @returns {string}
      */
     tithi() {
         let deferred2_0;
         let deferred2_1;
         try {
-            const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
+            const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
             wasm.bsdate_tithi(retptr, this.__wbg_ptr);
             var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
             var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
@@ -96,7 +96,7 @@ export class BsDate {
             var len1 = r1;
             if (r3) {
                 ptr1 = 0; len1 = 0;
-                throw takeFromExternrefTable0(r2);
+                throw takeObject(r2);
             }
             deferred2_0 = ptr1;
             deferred2_1 = len1;
@@ -111,14 +111,14 @@ export class BsDate {
      */
     toGregorian() {
         try {
-            const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
+            const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
             wasm.bsdate_toGregorian(retptr, this.__wbg_ptr);
             var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
             var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
             var r2 = getDataViewMemory0().getInt32(retptr + 4 * 2, true);
             var r3 = getDataViewMemory0().getInt32(retptr + 4 * 3, true);
             if (r3) {
-                throw takeFromExternrefTable0(r2);
+                throw takeObject(r2);
             }
             var v1 = getArrayI32FromWasm0(r0, r1).slice();
             wasm.__wbindgen_export3(r0, r1 * 4, 4);
@@ -134,7 +134,7 @@ export class BsDate {
         let deferred1_0;
         let deferred1_1;
         try {
-            const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
+            const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
             wasm.bsdate_toString(retptr, this.__wbg_ptr);
             var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
             var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
@@ -186,13 +186,13 @@ export class NepaliDate {
      */
     addDays(days) {
         try {
-            const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
+            const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
             wasm.nepalidate_addDays(retptr, this.__wbg_ptr, days);
             var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
             var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
             var r2 = getDataViewMemory0().getInt32(retptr + 4 * 2, true);
             if (r2) {
-                throw takeFromExternrefTable0(r1);
+                throw takeObject(r1);
             }
             return NepaliDate.__wrap(r0);
         } finally {
@@ -223,28 +223,8 @@ export class NepaliDate {
         let deferred1_0;
         let deferred1_1;
         try {
-            const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
+            const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
             wasm.nepalidate_fiscalYear(retptr, this.__wbg_ptr);
-            var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
-            var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
-            deferred1_0 = r0;
-            deferred1_1 = r1;
-            return getStringFromWasm0(r0, r1);
-        } finally {
-            wasm.__wbindgen_add_to_stack_pointer(16);
-            wasm.__wbindgen_export3(deferred1_0, deferred1_1, 1);
-        }
-    }
-    /**
-     * Format the date in Unicode Devanagari script
-     * @returns {string}
-     */
-    formatUnicode() {
-        let deferred1_0;
-        let deferred1_1;
-        try {
-            const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
-            wasm.nepalidate_formatUnicode(retptr, this.__wbg_ptr);
             var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
             var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
             deferred1_0 = r0;
@@ -271,7 +251,7 @@ export class NepaliDate {
         let deferred2_0;
         let deferred2_1;
         try {
-            const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
+            const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
             const ptr0 = passStringToWasm0(format_str, wasm.__wbindgen_export, wasm.__wbindgen_export2);
             const len0 = WASM_VECTOR_LEN;
             wasm.nepalidate_format(retptr, this.__wbg_ptr, ptr0, len0);
@@ -283,6 +263,26 @@ export class NepaliDate {
         } finally {
             wasm.__wbindgen_add_to_stack_pointer(16);
             wasm.__wbindgen_export3(deferred2_0, deferred2_1, 1);
+        }
+    }
+    /**
+     * Format the date in Unicode Devanagari script
+     * @returns {string}
+     */
+    formatUnicode() {
+        let deferred1_0;
+        let deferred1_1;
+        try {
+            const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+            wasm.nepalidate_formatUnicode(retptr, this.__wbg_ptr);
+            var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
+            var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
+            deferred1_0 = r0;
+            deferred1_1 = r1;
+            return getStringFromWasm0(r0, r1);
+        } finally {
+            wasm.__wbindgen_add_to_stack_pointer(16);
+            wasm.__wbindgen_export3(deferred1_0, deferred1_1, 1);
         }
     }
     /**
@@ -303,13 +303,13 @@ export class NepaliDate {
      */
     static fromGregorian(year, month, day) {
         try {
-            const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
+            const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
             wasm.nepalidate_fromGregorian(retptr, year, month, day);
             var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
             var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
             var r2 = getDataViewMemory0().getInt32(retptr + 4 * 2, true);
             if (r2) {
-                throw takeFromExternrefTable0(r1);
+                throw takeObject(r1);
             }
             return NepaliDate.__wrap(r0);
         } finally {
@@ -323,18 +323,26 @@ export class NepaliDate {
      */
     static fromOrdinal(ordinal) {
         try {
-            const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
+            const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
             wasm.nepalidate_fromOrdinal(retptr, ordinal);
             var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
             var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
             var r2 = getDataViewMemory0().getInt32(retptr + 4 * 2, true);
             if (r2) {
-                throw takeFromExternrefTable0(r1);
+                throw takeObject(r1);
             }
             return NepaliDate.__wrap(r0);
         } finally {
             wasm.__wbindgen_add_to_stack_pointer(16);
         }
+    }
+    /**
+     * Get the month (1-12)
+     * @returns {number}
+     */
+    get month() {
+        const ret = wasm.nepalidate_month(this.__wbg_ptr);
+        return ret;
     }
     /**
      * Generate a visual month calendar
@@ -344,7 +352,7 @@ export class NepaliDate {
         let deferred1_0;
         let deferred1_1;
         try {
-            const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
+            const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
             wasm.nepalidate_monthCalendar(retptr, this.__wbg_ptr);
             var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
             var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
@@ -355,14 +363,6 @@ export class NepaliDate {
             wasm.__wbindgen_add_to_stack_pointer(16);
             wasm.__wbindgen_export3(deferred1_0, deferred1_1, 1);
         }
-    }
-    /**
-     * Get the month (1-12)
-     * @returns {number}
-     */
-    get month() {
-        const ret = wasm.nepalidate_month(this.__wbg_ptr);
-        return ret;
     }
     /**
      * Create a new Nepali date
@@ -381,13 +381,13 @@ export class NepaliDate {
      */
     constructor(year, month, day) {
         try {
-            const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
+            const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
             wasm.nepalidate_new(retptr, year, month, day);
             var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
             var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
             var r2 = getDataViewMemory0().getInt32(retptr + 4 * 2, true);
             if (r2) {
-                throw takeFromExternrefTable0(r1);
+                throw takeObject(r1);
             }
             this.__wbg_ptr = r0;
             NepaliDateFinalization.register(this, this.__wbg_ptr, this);
@@ -397,26 +397,7 @@ export class NepaliDate {
         }
     }
     /**
-     * Get detailed Tithi information including start and end times in NPT
-     * @returns {any}
-     */
-    tithiDetails() {
-        try {
-            const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
-            wasm.nepalidate_tithiDetails(retptr, this.__wbg_ptr);
-            var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
-            var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
-            var r2 = getDataViewMemory0().getInt32(retptr + 4 * 2, true);
-            if (r2) {
-                throw takeFromExternrefTable0(r1);
-            }
-            return takeFromExternrefTable0(r0);
-        } finally {
-            wasm.__wbindgen_add_to_stack_pointer(16);
-        }
-    }
-    /**
-     * Get Tithi for the date (Astronomical)
+     * Get the tithi of the day: the one at sunrise in Kathmandu, as in a printed calendar
      *
      * @returns {string} Tithi name (e.g., "Shukla Pratipada")
      * @returns {string}
@@ -425,7 +406,7 @@ export class NepaliDate {
         let deferred2_0;
         let deferred2_1;
         try {
-            const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
+            const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
             wasm.nepalidate_tithi(retptr, this.__wbg_ptr);
             var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
             var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
@@ -435,7 +416,7 @@ export class NepaliDate {
             var len1 = r1;
             if (r3) {
                 ptr1 = 0; len1 = 0;
-                throw takeFromExternrefTable0(r2);
+                throw takeObject(r2);
             }
             deferred2_0 = ptr1;
             deferred2_1 = len1;
@@ -443,6 +424,25 @@ export class NepaliDate {
         } finally {
             wasm.__wbindgen_add_to_stack_pointer(16);
             wasm.__wbindgen_export3(deferred2_0, deferred2_1, 1);
+        }
+    }
+    /**
+     * Get the tithi at sunrise in Kathmandu with its paksha and index, start and end times in NPT
+     * @returns {any}
+     */
+    tithiDetails() {
+        try {
+            const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+            wasm.nepalidate_tithiDetails(retptr, this.__wbg_ptr);
+            var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
+            var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
+            var r2 = getDataViewMemory0().getInt32(retptr + 4 * 2, true);
+            if (r2) {
+                throw takeObject(r1);
+            }
+            return takeObject(r0);
+        } finally {
+            wasm.__wbindgen_add_to_stack_pointer(16);
         }
     }
     /**
@@ -458,14 +458,14 @@ export class NepaliDate {
      */
     toGregorian() {
         try {
-            const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
+            const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
             wasm.nepalidate_toGregorian(retptr, this.__wbg_ptr);
             var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
             var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
             var r2 = getDataViewMemory0().getInt32(retptr + 4 * 2, true);
             var r3 = getDataViewMemory0().getInt32(retptr + 4 * 3, true);
             if (r3) {
-                throw takeFromExternrefTable0(r2);
+                throw takeObject(r2);
             }
             var v1 = getArrayI32FromWasm0(r0, r1).slice();
             wasm.__wbindgen_export3(r0, r1 * 4, 4);
@@ -490,7 +490,7 @@ export class NepaliDate {
         let deferred1_0;
         let deferred1_1;
         try {
-            const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
+            const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
             wasm.nepalidate_toString(retptr, this.__wbg_ptr);
             var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
             var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
@@ -510,13 +510,13 @@ export class NepaliDate {
      */
     static today() {
         try {
-            const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
+            const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
             wasm.nepalidate_today(retptr);
             var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
             var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
             var r2 = getDataViewMemory0().getInt32(retptr + 4 * 2, true);
             if (r2) {
-                throw takeFromExternrefTable0(r1);
+                throw takeObject(r1);
             }
             return NepaliDate.__wrap(r0);
         } finally {
@@ -562,7 +562,7 @@ export function setCalendar(json) {
     let deferred3_0;
     let deferred3_1;
     try {
-        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16) >>> 0;
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
         const ptr0 = passStringToWasm0(json, wasm.__wbindgen_export, wasm.__wbindgen_export2);
         const len0 = WASM_VECTOR_LEN;
         wasm.setCalendar(retptr, ptr0, len0);
@@ -574,7 +574,7 @@ export function setCalendar(json) {
         var len2 = r1;
         if (r3) {
             ptr2 = 0; len2 = 0;
-            throw takeFromExternrefTable0(r2);
+            throw takeObject(r2);
         }
         deferred3_0 = ptr2;
         deferred3_1 = len2;
@@ -588,16 +588,16 @@ function __wbg_get_imports() {
     const import0 = {
         __proto__: null,
         __wbg_String_8564e559799eccda: function(arg0, arg1) {
-            const ret = String(arg1);
+            const ret = String(getObject(arg1));
             const ptr1 = passStringToWasm0(ret, wasm.__wbindgen_export, wasm.__wbindgen_export2);
             const len1 = WASM_VECTOR_LEN;
-            getDataViewMemory0().setInt32((arg0 >>> 0) + 4 * 1, len1, true);
-            getDataViewMemory0().setInt32((arg0 >>> 0) + 4 * 0, ptr1, true);
+            getDataViewMemory0().setInt32(arg0 + 4 * 1, len1, true);
+            getDataViewMemory0().setInt32(arg0 + 4 * 0, ptr1, true);
         },
-        __wbg___wbindgen_throw_5fdf39e2e70b75b3: function(arg0, arg1) {
+        __wbg___wbindgen_throw_344f42d3211c4765: function(arg0, arg1) {
             throw new Error(getStringFromWasm0(arg0, arg1));
         },
-        __wbg_error_757e9472f8410341: function(arg0, arg1) {
+        __wbg_error_a6fa202b58aa1cd3: function(arg0, arg1) {
             let deferred0_0;
             let deferred0_1;
             try {
@@ -608,57 +608,56 @@ function __wbg_get_imports() {
                 wasm.__wbindgen_export3(deferred0_0, deferred0_1, 1);
             }
         },
-        __wbg_getDate_17959babe343036c: function(arg0) {
-            const ret = arg0.getDate();
+        __wbg_getDate_a1a40c1c5f40fe3b: function(arg0) {
+            const ret = getObject(arg0).getDate();
             return ret;
         },
-        __wbg_getFullYear_ec74754f6a9996c4: function(arg0) {
-            const ret = arg0.getFullYear();
+        __wbg_getFullYear_6af8b229792ae254: function(arg0) {
+            const ret = getObject(arg0).getFullYear();
             return ret;
         },
-        __wbg_getMonth_d8c116b4ff1d5851: function(arg0) {
-            const ret = arg0.getMonth();
+        __wbg_getMonth_fffe29d654d5eb69: function(arg0) {
+            const ret = getObject(arg0).getMonth();
             return ret;
         },
-        __wbg_new_0_ee4d260d71f282f8: function() {
+        __wbg_new_0_3da9e97f24fc69be: function() {
             const ret = new Date();
-            return ret;
+            return addHeapObject(ret);
         },
-        __wbg_new_5c129466051b228f: function() {
-            const ret = new Object();
-            return ret;
-        },
-        __wbg_new_bb74001155cb8ca8: function() {
+        __wbg_new_227d7c05414eb861: function() {
             const ret = new Error();
-            return ret;
+            return addHeapObject(ret);
         },
-        __wbg_set_e4b9a833d288759a: function(arg0, arg1, arg2) {
-            arg0[arg1] = arg2;
+        __wbg_new_da52cf8fe3429cb2: function() {
+            const ret = new Object();
+            return addHeapObject(ret);
         },
-        __wbg_stack_575c4e0918581b9c: function(arg0, arg1) {
-            const ret = arg1.stack;
+        __wbg_set_6be42768c690e380: function(arg0, arg1, arg2) {
+            getObject(arg0)[takeObject(arg1)] = takeObject(arg2);
+        },
+        __wbg_stack_3b0d974bbf31e44f: function(arg0, arg1) {
+            const ret = getObject(arg1).stack;
             const ptr1 = passStringToWasm0(ret, wasm.__wbindgen_export, wasm.__wbindgen_export2);
             const len1 = WASM_VECTOR_LEN;
-            getDataViewMemory0().setInt32((arg0 >>> 0) + 4 * 1, len1, true);
-            getDataViewMemory0().setInt32((arg0 >>> 0) + 4 * 0, ptr1, true);
+            getDataViewMemory0().setInt32(arg0 + 4 * 1, len1, true);
+            getDataViewMemory0().setInt32(arg0 + 4 * 0, ptr1, true);
         },
-        __wbindgen_generic_0000000000000001: function(arg0) {
+        __wbindgen_cast_0000000000000001: function(arg0) {
             // Cast intrinsic for `F64 -> Externref`.
             const ret = arg0;
-            return ret;
+            return addHeapObject(ret);
         },
-        __wbindgen_generic_0000000000000002: function(arg0, arg1) {
+        __wbindgen_cast_0000000000000002: function(arg0, arg1) {
             // Cast intrinsic for `Ref(String) -> Externref`.
             const ret = getStringFromWasm0(arg0, arg1);
-            return ret;
+            return addHeapObject(ret);
         },
-        __wbindgen_init_externref_table: function() {
-            const table = wasm.__wbindgen_externrefs;
-            table.set(0, undefined);
-            table.set(1024, undefined);
-            table.set(1025, null);
-            table.set(1026, true);
-            table.set(1027, false);
+        __wbindgen_object_clone_ref: function(arg0) {
+            const ret = getObject(arg0);
+            return addHeapObject(ret);
+        },
+        __wbindgen_object_drop_ref: function(arg0) {
+            takeObject(arg0);
         },
     };
     return {
@@ -673,6 +672,21 @@ const BsDateFinalization = (typeof FinalizationRegistry === 'undefined')
 const NepaliDateFinalization = (typeof FinalizationRegistry === 'undefined')
     ? { register: () => {}, unregister: () => {} }
     : new FinalizationRegistry(ptr => wasm.__wbg_nepalidate_free(ptr, 1));
+
+function addHeapObject(obj) {
+    if (heap_next === heap.length) heap.push(heap.length + 1);
+    const idx = heap_next;
+    heap_next = heap[idx];
+
+    heap[idx] = obj;
+    return idx;
+}
+
+function dropObject(idx) {
+    if (idx < 1028) return;
+    heap[idx] = heap_next;
+    heap_next = idx;
+}
 
 function getArrayI32FromWasm0(ptr, len) {
     ptr = ptr >>> 0;
@@ -696,24 +710,7 @@ function getInt32ArrayMemory0() {
 }
 
 function getStringFromWasm0(ptr, len) {
-    ptr = ptr >>> 0;
-    if (len <= 12) {
-        const mem = getUint8ArrayMemory0();
-        const end = ptr + len;
-        let str = '';
-        let i = ptr;
-        for (; i + 4 <= end; i += 4) {
-            const a = mem[i], b = mem[i + 1], c = mem[i + 2], d = mem[i + 3];
-            if ((a | b | c | d) > 0x7F) break;
-            str += String.fromCharCode(a, b, c, d);
-        }
-        for (; i < end; i++) {
-            if (mem[i] > 0x7F) break;
-            str += String.fromCharCode(mem[i]);
-        }
-        if (i === end) return str;
-    }
-    return decodeText(getUint8ArrayMemory0().subarray(ptr, ptr + len));
+    return decodeText(ptr >>> 0, len);
 }
 
 let cachedUint8ArrayMemory0 = null;
@@ -723,6 +720,13 @@ function getUint8ArrayMemory0() {
     }
     return cachedUint8ArrayMemory0;
 }
+
+function getObject(idx) { return heap[idx]; }
+
+let heap = new Array(1024).fill(undefined);
+heap.push(undefined, null, true, false);
+
+let heap_next = heap.length;
 
 function passStringToWasm0(arg, malloc, realloc) {
     if (realloc === undefined) {
@@ -761,24 +765,24 @@ function passStringToWasm0(arg, malloc, realloc) {
     return ptr;
 }
 
-function takeFromExternrefTable0(idx) {
-    const value = wasm.__wbindgen_externrefs.get(idx);
-    wasm.__wbindgen_export4(idx);
-    return value;
+function takeObject(idx) {
+    const ret = getObject(idx);
+    dropObject(idx);
+    return ret;
 }
 
-let cachedTextDecoder = new TextDecoder('utf-8', { ignoreBOM: true });
+let cachedTextDecoder = new TextDecoder('utf-8', { ignoreBOM: true, fatal: true });
 cachedTextDecoder.decode();
 const MAX_SAFARI_DECODE_BYTES = 2146435072;
 let numBytesDecoded = 0;
-function decodeText(bytes) {
-    numBytesDecoded += bytes.length;
+function decodeText(ptr, len) {
+    numBytesDecoded += len;
     if (numBytesDecoded >= MAX_SAFARI_DECODE_BYTES) {
-        cachedTextDecoder = new TextDecoder('utf-8', { ignoreBOM: true });
+        cachedTextDecoder = new TextDecoder('utf-8', { ignoreBOM: true, fatal: true });
         cachedTextDecoder.decode();
-        numBytesDecoded = bytes.length;
+        numBytesDecoded = len;
     }
-    return cachedTextDecoder.decode(bytes);
+    return cachedTextDecoder.decode(getUint8ArrayMemory0().subarray(ptr, ptr + len));
 }
 
 const cachedTextEncoder = new TextEncoder();
@@ -810,15 +814,11 @@ function __wbg_finalize_init(instance, module) {
 
 async function __wbg_load(module, imports) {
     if (typeof Response === 'function' && module instanceof Response) {
-        if (!module.ok) {
-            throw new Error(`failed to fetch Wasm: ${module.status} ${module.statusText} fetching '${module.url}'`);
-        }
-
         if (typeof WebAssembly.instantiateStreaming === 'function') {
             try {
                 return await WebAssembly.instantiateStreaming(module, imports);
             } catch (e) {
-                const validResponse = expectedResponseType(module.type);
+                const validResponse = module.ok && expectedResponseType(module.type);
 
                 if (validResponse && module.headers.get('Content-Type') !== 'application/wasm') {
                     console.warn("`WebAssembly.instantiateStreaming` failed because your server does not serve Wasm with `application/wasm` MIME type. Falling back to `WebAssembly.instantiate` which is slower. Original error:\n", e);
@@ -867,17 +867,9 @@ function initSync(module) {
     return __wbg_finalize_init(instance, module);
 }
 
-let __wbg_init_promise;
 async function __wbg_init(module_or_path) {
     if (wasm !== undefined) return wasm;
-    if (__wbg_init_promise === undefined) {
-        __wbg_init_promise = __wbg_init_once(module_or_path);
-        __wbg_init_promise.catch(() => { __wbg_init_promise = undefined; });
-    }
-    return __wbg_init_promise;
-}
 
-async function __wbg_init_once(module_or_path) {
 
     if (module_or_path !== undefined) {
         if (Object.getPrototypeOf(module_or_path) === Object.prototype) {

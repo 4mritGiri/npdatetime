@@ -1,1 +1,1 @@
-window.SIDEBAR_ITEMS = {"mod":["position","sankranti","vsop87"]};
+window.SIDEBAR_ITEMS = {"mod":["position","sankranti","sunrise","vsop87"]};
