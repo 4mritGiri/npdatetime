@@ -186,6 +186,7 @@ which one outright. Always check the same rules on the server.
 | `disableWeekends` | `false` | The days in `weeklyOff` |
 | `onDateDisabled` | `'prevent'` | `'warn'` accepts such a date with a warning |
 | `warnNonWorking` | `false` | Warn on a holiday or weekly off and offer the next working day |
+| `warnUnconfirmed` | `false` | Say so when the calendar of the BS year is not final yet. For maturity dates and contracts |
 | `knownDate` | `false` | For a date of birth: shows the age, and asks when a year could be BS or AD |
 | `tenorDays`, `baseField` | `[]`, `null` | Buttons such as +90 days, counted from the field with that id or name |
 | `calendarData` | `null` | Corrected BS years or the address of a JSON document with them, for the whole page. See Your own calendar data |
@@ -279,6 +280,13 @@ await NepaliDatePicker.useCalendar('/api/bs-calendar.json'); // or the data itse
 
 A list of `{"year": 2083, "months": [...]}` works too, and either form may be under
 the key `"years"` of a larger document. Years that are left out stay as they are.
+
+When the calendar of a later year is published and agrees with the built-in one, say that it is final. This can be the
+only key, or stand beside the years:
+
+```json
+{"confirmed": 2084}
+```
 
 The data is checked first, and refused as a whole when a month does not have 29 to
 32 days, or when a year became longer or shorter and the years after it, in the same

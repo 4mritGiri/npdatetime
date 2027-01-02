@@ -41,6 +41,8 @@ final class Native {
 
     static native void resetCalendar();
 
+    static native int confirmedYear();
+
     /** From the property npdatetime.library, else from the jar, else from java.library.path (Android). */
     private static void load() {
         String file = System.getProperty("npdatetime.library");

@@ -129,6 +129,7 @@ export const GROUPS = [
       }),
       select("onDateDisabled", "A date that is not allowed", "prevent", [["prevent", "Is refused"], ["warn", "Gives a warning"]]),
       check("warnNonWorking", "Warn on a holiday or weekly off", false),
+      check("warnUnconfirmed", "Warn when the BS year is not final yet", false, { help: "For maturity dates and contracts" }),
       check("knownDate", "Known date, such as a date of birth", false),
       s("tenorDays", "Tenor buttons, in days", "numbers", [], { placeholder: "30, 90, 180" }),
       s("baseField", "Count from the field named", "text", null, { placeholder: "value_date" }),
@@ -525,7 +526,7 @@ const DJANGO_SETTINGS = ["themeOptions", "calendarData"];
 const DJANGO_DEFAULTS = (
   "calendars displayCalendar inputShows dayBoxShows showCalendarSwitch headerOrder digits showFiscalQuarter showHint " +
   "showPlaceholder showInputToday weekStart weeklyOff showNeighbourDays closeOnSelect density disableFutureDates " +
-  "closedPeriods warnNonWorking knownDate tenorDays baseField language format theme showTodayButton " +
+  "closedPeriods warnNonWorking warnUnconfirmed knownDate tenorDays baseField language format theme showTodayButton " +
   "showClearButton showHolidays"
 ).split(" ");
 
@@ -1071,7 +1072,7 @@ final class SubmittedDate
 /* For AI assistants                                                   */
 /* ------------------------------------------------------------------ */
 
-const RULES = `- Future BS dates can change: Nepal finalizes the calendar of each year only shortly before the year begins, so a month of a later year can become a day longer or shorter. For maturity dates, contracts and anything else in a later BS year, store the AD date too and treat it as the fixed one. Tell the user to update npdatetime every year, or to connect their own calendar data (calendarData, NPDT_CALENDAR, set_calendar).
+const RULES = `- Future BS dates can change: Nepal finalizes the calendar of each year only shortly before the year begins, so a month of a later year can become a day longer or shorter. For maturity dates, contracts and anything else in a later BS year, store the AD date too and treat it as the fixed one, and set warnUnconfirmed on the field. In code, is_confirmed (isConfirmed) of a date tells whether its year is final. Tell the user to update npdatetime every year, or to connect their own calendar data (calendarData, NPDT_CALENDAR, set_calendar).
 - The original input keeps its name and is what the form submits: always YYYY-MM-DD in the calendar given by "mode" (AD when left out), whatever the screen shows. With includeTime it is "YYYY-MM-DD HH:MM".
 - A range or fiscal period submits two inputs when there is an end input, otherwise one input holding "start to end".
 - "mode" is the calendar of the submitted value. "calendars" and "displayCalendar" only change what people see, BS first when nothing is given. Do not convert dates in the page.
@@ -1203,6 +1204,8 @@ export class NepaliDatePicker {
   static init(selector?: string, options?: NepaliDatePickerOptions): void;
   /** Give the browser's own date inputs this picker. */
   static replaceDateInputs(options?: NepaliDatePickerOptions, selector?: string): void;
+  /** The last BS year whose calendar is final. */
+  static readonly confirmedYear: number;
   static destroyWithin(container: Element | null): void;
   /** Correct the BS calendar of every picker: the address of a JSON document, or its content. Null is the built-in one. */
   static useCalendar(source: string | object | null): Promise<unknown>;

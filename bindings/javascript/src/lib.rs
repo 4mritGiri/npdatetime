@@ -147,6 +147,12 @@ impl NepaliDate {
         self.inner.fiscal_quarter()
     }
 
+    /// Whether the calendar of this year is final. In a later year the date can still move by a day.
+    #[wasm_bindgen(getter, js_name = isConfirmed)]
+    pub fn is_confirmed(&self) -> bool {
+        self.inner.is_confirmed()
+    }
+
     /// Format the date in Unicode Devanagari script
     #[wasm_bindgen(js_name = formatUnicode)]
     pub fn format_unicode(&self) -> String {
@@ -388,7 +394,8 @@ fn js_value(value: Value) -> JsValue {
 /// Use corrected BS years for every conversion.
 ///
 /// @param {string} json - Month lengths: {"2083": [31, 31, ...]},
-///   [{"year": 2083, "months": [31, 31, ...]}], or either of them under the key "years"
+///   [{"year": 2083, "months": [31, 31, ...]}], or either of them under the key "years".
+///   "confirmed": 2084 in an object is the last year that is final
 /// @returns {string} JSON of the years that now differ from the built-in calendar
 /// @throws {string} when the data cannot be right; the calendar stays as it was
 #[wasm_bindgen(js_name = setCalendar)]
@@ -407,6 +414,12 @@ pub fn set_calendar(json: &str) -> Result<String, JsValue> {
 #[wasm_bindgen(js_name = resetCalendar)]
 pub fn reset_calendar() {
     npdatetime::reset_calendar();
+}
+
+/// The last BS year whose calendar is final.
+#[wasm_bindgen(js_name = confirmedYear)]
+pub fn confirmed_year() -> i32 {
+    npdatetime::calendar().confirmed()
 }
 
 /// Initialize WASM module

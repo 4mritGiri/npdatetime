@@ -372,6 +372,7 @@ In the browser only:
 | Option | Default | Description |
 |--------|---------|-------------|
 | `warn_non_working` | `False` | Warn on a holiday or weekly off and offer the next working day |
+| `warn_unconfirmed` | `False` | Say so when the calendar of the BS year is not final yet. For maturity dates and contracts |
 | `known_date` | `False` | For a date of birth: shows the age, and asks when a year could be BS or AD |
 | `tenor_days`, `base_field` | `[]`, `None` | Buttons such as +90 days, counted from the field with that id or name. The date must be after it; check that again in your form's `clean()` |
 
@@ -383,7 +384,7 @@ value_date = NepaliDateField(
     }
 )
 maturity_date = NepaliDateField(
-    widget_kwargs={"tenor_days": [30, 90, 180, 365], "base_field": "value_date", "warn_non_working": True}
+    widget_kwargs={"tenor_days": [30, 90, 180, 365], "base_field": "value_date", "warn_non_working": True, "warn_unconfirmed": True}
 )
 ```
 
@@ -431,6 +432,13 @@ The JSON is
 
 A list of `{"year": 2083, "months": [...]}` works too, and either form may be under
 the key `"years"` of a larger document. Years that are left out stay as they are.
+
+When the calendar of a later year is published and agrees with the built-in one, say that it is final. This can be the
+only key, or stand beside the years:
+
+```json
+{"confirmed": 2084}
+```
 
 The data is checked first, and refused as a whole when a month does not have 29 to
 32 days, or when a year became longer or shorter and the years after it, in the same

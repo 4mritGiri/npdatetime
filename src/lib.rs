@@ -13,7 +13,7 @@
 //! ## Future dates can change
 //! Nepal finalizes the calendar of each year only shortly before the year begins, so a month of a later
 //! year can still become a day longer or shorter. Update this crate every year, or give it your own month
-//! lengths with `set_calendar`. For contracts, store the AD date too.
+//! lengths with `set_calendar`. `NepaliDate::is_confirmed` tells whether the year is final. For contracts, store the AD date too.
 //!
 //! ## Feature Flags
 //! - `lookup-tables` (default): Enables CSV-backed pre-calculated calendar data (1975-2100 BS).
@@ -32,7 +32,7 @@ pub mod astronomical;
 pub use core::date::NepaliDate;
 pub use core::error::{NpdatetimeError, Result};
 #[cfg(feature = "lookup-tables")]
-pub use lookup::{Calendar, calendar, reset_calendar, set_calendar};
+pub use lookup::{CONFIRMED_YEAR, Calendar, calendar, reset_calendar, set_calendar};
 
 /// Prelude for common imports
 pub mod prelude {

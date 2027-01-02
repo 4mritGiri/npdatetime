@@ -104,6 +104,8 @@ export interface NepaliDatePickerOptions {
   onDateDisabled?: "prevent" | "warn";
   /** Warn on a holiday or weekly off. Default: false */
   warnNonWorking?: boolean;
+  /** Warn when the BS year is not final yet. For maturity dates and contracts. Default: false */
+  warnUnconfirmed?: boolean;
   /** Known date, such as a date of birth. Default: false */
   knownDate?: boolean;
   /** Tenor buttons, in days. Default: [] */
@@ -153,6 +155,8 @@ export class NepaliDatePicker {
   static init(selector?: string, options?: NepaliDatePickerOptions): void;
   /** Give the browser's own date inputs this picker. */
   static replaceDateInputs(options?: NepaliDatePickerOptions, selector?: string): void;
+  /** The last BS year whose calendar is final. */
+  static readonly confirmedYear: number;
   static destroyWithin(container: Element | null): void;
   /** Correct the BS calendar of every picker: the address of a JSON document, or its content. Null is the built-in one. */
   static useCalendar(source: string | object | null): Promise<unknown>;

@@ -83,3 +83,17 @@ func TestOwnCalendar(t *testing.T) {
 		t.Error(got)
 	}
 }
+
+func TestConfirmed(t *testing.T) {
+	defer ResetCalendar()
+	late := must(New(2100, 1, 1))
+	if late.IsConfirmed() || !must(New(2083, 1, 1)).IsConfirmed() {
+		t.Error(ConfirmedYear())
+	}
+	if err := SetCalendar(`{"confirmed": 2100}`); err != nil {
+		t.Fatal(err)
+	}
+	if !late.IsConfirmed() {
+		t.Error(ConfirmedYear())
+	}
+}

@@ -59,6 +59,14 @@ npdatetime.reset_calendar()
 `check_calendar(data)` checks without using it. Both raise `ValueError` when the data
 cannot be right. The calendar belongs to the process: set it when the program starts.
 
+## Is the year final?
+
+```python
+NepaliDate(2090, 5, 10).is_confirmed           # False: this date can still move by a day
+npdatetime.confirmed_year()                    # the last BS year whose calendar is published
+npdatetime.set_calendar({"confirmed": 2084})   # when the next one is, before you update
+```
+
 ## Features
 
 - ⚡ **Blazing Fast**: 100x faster than pure Python implementations

@@ -248,3 +248,11 @@ pub extern "system" fn Java_npdatetime_Native_setCalendar<'a>(
 pub extern "system" fn Java_npdatetime_Native_resetCalendar<'a>(_: JNIEnv<'a>, _: JClass<'a>) {
     npdatetime::reset_calendar();
 }
+
+#[unsafe(no_mangle)]
+pub extern "system" fn Java_npdatetime_Native_confirmedYear<'a>(
+    _: JNIEnv<'a>,
+    _: JClass<'a>,
+) -> jint {
+    npdatetime::calendar().confirmed()
+}

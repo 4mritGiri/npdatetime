@@ -252,6 +252,13 @@ impl NepaliDate {
         }
     }
 
+    /// Whether the calendar of this year is final. In a later year the date can still move by a day,
+    /// because Nepal finalizes each year only shortly before it begins.
+    #[cfg(feature = "lookup-tables")]
+    pub fn is_confirmed(&self) -> bool {
+        self.year <= crate::lookup::calendar().confirmed()
+    }
+
     /// Formats the date as a string
     pub fn format(&self, format_str: &str) -> String {
         format_str

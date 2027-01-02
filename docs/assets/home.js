@@ -167,8 +167,8 @@ const CASES = [
   ["Value date", "The books are closed up to last month, and the future is not open yet. Type a date in a closed month and the field says why it is refused.", {
     closedPeriods: [{ to: `BS:${lastMonthEnd}`, message: "Books are closed for this period" }], disableFutureDates: true,
   }, "Closed months and no future dates"],
-  ["Maturity date", "Buttons count days from today. If the result is a weekly off, the field says so and offers the next working day.", {
-    tenorDays: [30, 90, 180, 365], warnNonWorking: true,
+  ["Maturity date", "Buttons count days from today. If the result is a weekly off, the field says so and offers the next working day. It also says when the calendar of that year is not final yet.", {
+    tenorDays: [30, 90, 180, 365], warnNonWorking: true, warnUnconfirmed: true,
   }, "30, 90, 180 or 365 days ahead"],
   ["Date of birth", "Most people type this one. The age under the field makes a wrong decade obvious.", { knownDate: true, disableFutureDates: true }, "Typed, with the age as a check"],
   ["Fiscal period", "A month, a quarter or the whole fiscal year from Shrawan to Ashadh, in one click.", { kind: "period" }, "Month, quarter or fiscal year"],

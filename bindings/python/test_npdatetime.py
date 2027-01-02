@@ -100,6 +100,24 @@ def test_calendar_data():
     assert npdatetime.calendar_changes() == {}
 
 
+def test_confirmed_year():
+    """A date after the last published calendar says that it can still change."""
+    import npdatetime
+    from npdatetime import NepaliDate
+
+    last = npdatetime.CONFIRMED_YEAR
+    assert npdatetime.confirmed_year() == last
+    assert NepaliDate(last, 12, 1).is_confirmed
+    assert not NepaliDate(last + 1, 1, 1).is_confirmed
+    try:
+        assert npdatetime.set_calendar({"confirmed": last + 1}) == {}
+        assert npdatetime.confirmed_year() == last + 1
+        assert NepaliDate(last + 1, 1, 1).is_confirmed
+    finally:
+        npdatetime.reset_calendar()
+    assert npdatetime.confirmed_year() == last
+
+
 if __name__ == "__main__":
     test_create_date()
     test_to_gregorian()

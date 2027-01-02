@@ -75,4 +75,16 @@ class NepaliDateTest {
         }
         assertEquals(30, NepaliDate.daysInMonth(2083, 9));
     }
+
+    @Test
+    void finalYears() {
+        assertTrue(NepaliDate.of(2083, 1, 1).isConfirmed());
+        assertTrue(!NepaliDate.of(2100, 1, 1).isConfirmed());
+        NepaliDate.setCalendar("{\"confirmed\": 2100}");
+        try {
+            assertTrue(NepaliDate.of(2100, 1, 1).isConfirmed());
+        } finally {
+            NepaliDate.resetCalendar();
+        }
+    }
 }

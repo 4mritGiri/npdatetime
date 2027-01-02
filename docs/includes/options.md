@@ -53,6 +53,7 @@
 | `closedPeriods` | `closed_periods` | [{"from": date, "to": date, "message": text}], from or to may be left out | `[]` | Closed periods. Leave from or to empty for no limit |
 | `onDateDisabled` | `on_date_disabled` | `"prevent"` Is refused<br>`"warn"` Gives a warning | `"prevent"` | A date that is not allowed |
 | `warnNonWorking` | `warn_non_working` | true or false | `false` | Warn on a holiday or weekly off |
+| `warnUnconfirmed` | `warn_unconfirmed` | true or false | `false` | Warn when the BS year is not final yet. For maturity dates and contracts |
 | `knownDate` | `known_date` | true or false | `false` | Known date, such as a date of birth |
 | `tenorDays` | `tenor_days` | list of numbers, [30, 90] | `[]` | Tenor buttons, in days |
 | `baseField` | `base_field` | text | `null` | Count from the field named |

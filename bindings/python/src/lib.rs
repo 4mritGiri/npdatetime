@@ -138,6 +138,12 @@ impl NepaliDate {
         self.inner.fiscal_quarter()
     }
 
+    /// Whether the calendar of this year is final. In a later year the date can still move by a day.
+    #[getter]
+    fn is_confirmed(&self) -> bool {
+        self.inner.is_confirmed()
+    }
+
     /// Format the date in Unicode Devanagari script
     fn format_unicode(&self) -> String {
         self.inner.format_unicode()
@@ -444,7 +450,8 @@ fn read_calendar(data: &Bound<'_, PyAny>) -> PyResult<npdatetime_core::Calendar>
 ///     data (str | dict | list): Month lengths, as JSON text or as Python data:
 ///         {2083: [31, 31, ...]}, [{"year": 2083, "months": [31, 31, ...]}], or
 ///         either of them under the key "years". Years that are left out stay as
-///         they are in the built-in calendar.
+///         they are in the built-in calendar. "confirmed": 2084 is the last year
+///         that is final, for a calendar published after this version.
 ///
 /// Returns:
 ///     dict: The years that now differ from the built-in calendar
@@ -477,6 +484,12 @@ fn calendar_changes() -> Changes {
     changes(npdatetime_core::calendar())
 }
 
+/// The last BS year whose calendar is final: CONFIRMED_YEAR, or "confirmed" of set_calendar().
+#[pyfunction]
+fn confirmed_year() -> i32 {
+    npdatetime_core::calendar().confirmed()
+}
+
 /// NPDateTime - Fast Nepali (Bikram Sambat) datetime library
 #[pymodule]
 fn npdatetime(m: &Bound<'_, PyModule>) -> PyResult<()> {
@@ -487,6 +500,8 @@ fn npdatetime(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(check_calendar, m)?)?;
     m.add_function(wrap_pyfunction!(reset_calendar, m)?)?;
     m.add_function(wrap_pyfunction!(calendar_changes, m)?)?;
+    m.add_function(wrap_pyfunction!(confirmed_year, m)?)?;
+    m.add("CONFIRMED_YEAR", npdatetime_core::CONFIRMED_YEAR)?;
     m.add("__version__", env!("CARGO_PKG_VERSION"))?;
     m.add("__all__", vec![
         "NepaliDate",
@@ -496,6 +511,8 @@ fn npdatetime(m: &Bound<'_, PyModule>) -> PyResult<()> {
         "check_calendar",
         "reset_calendar",
         "calendar_changes",
+        "confirmed_year",
+        "CONFIRMED_YEAR",
         "__version__",
     ])?;
     Ok(())

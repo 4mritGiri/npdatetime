@@ -53,6 +53,11 @@ impl NepaliDate {
             .map_err(|e| PhpException::default(e.to_string()))
     }
 
+    /// Whether the calendar of this year is final. In a later year the date can still move by a day.
+    pub fn is_confirmed(&self) -> bool {
+        self.inner.is_confirmed()
+    }
+
     /// Format the date as a string
     pub fn format(&self, format_str: &str) -> String {
         self.inner.format(format_str)

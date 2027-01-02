@@ -93,11 +93,18 @@ final class NepaliDate implements Comparable<NepaliDate> {
 
   /// Use corrected month lengths for the whole program, given as JSON:
   /// {"2083": [31, 31, 32, 31, 31, 31, 30, 29, 30, 29, 30, 30]}.
+  /// "confirmed": 2084 beside the years is the last year that is final; it can be the only key.
   static void setCalendar(String json) =>
       using((arena) => _check(_native.setCalendar(json.toNativeUtf8(allocator: arena))));
 
   /// Go back to the built-in calendar.
   static void resetCalendar() => _native.resetCalendar();
+
+  /// The last BS year whose calendar is final.
+  static int get confirmedYear => _native.confirmedYear();
+
+  /// Whether the calendar of this year is final. In a later year the date can still move by a day.
+  bool get isConfirmed => year <= confirmedYear;
 
   @override
   int compareTo(NepaliDate other) => hashCode.compareTo(other.hashCode);
@@ -186,4 +193,5 @@ final class _Native {
       library.lookupFunction<Pointer<Utf8> Function(Pointer<Utf8>), Pointer<Utf8> Function(Pointer<Utf8>)>(
           'npdt_set_calendar');
   late final resetCalendar = library.lookupFunction<Void Function(), void Function()>('npdt_reset_calendar');
+  late final confirmedYear = library.lookupFunction<Int Function(), int Function()>('npdt_confirmed_year');
 }

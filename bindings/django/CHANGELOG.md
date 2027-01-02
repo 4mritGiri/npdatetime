@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Added
+- `warn_unconfirmed`: under a date in a year whose calendar is not final yet, the field says that the date can still move by a day.
+- `is_confirmed` of a date. `NPDT_CALENDAR` can have `"confirmed": 2084`, the last year that is final.
+
 ### Changed
 - The heading of the calendar shows the year, then the month. For the month first, as before: `header_order="month-year"`.
 

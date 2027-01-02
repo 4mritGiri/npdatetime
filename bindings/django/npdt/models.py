@@ -46,6 +46,11 @@ class NepaliDateWrapper(str):
         return self._date_obj.fiscal_quarter if self._date_obj else None
 
     @property
+    def is_confirmed(self):
+        """Whether the calendar of this BS year is final. In a later year the date can still move by a day."""
+        return self._date_obj.is_confirmed if self._date_obj else None
+
+    @property
     def year(self):
         return self._date_obj.year if self._date_obj else None
 

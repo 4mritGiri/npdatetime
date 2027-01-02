@@ -141,7 +141,45 @@ test("corrected years are used, and data that cannot be right is refused", () =>
   assert.deepEqual(monthsOf(2083), usual);
 });
 
+const { NepaliDatePicker } = picker;
+test("the last final year comes from the calendar data, in every form", () => {
+  const usual = NepaliDatePicker.confirmedYear;
+  const corrected = swapped(monthsOf(2083), 8, 9);
+  const use = (data) => {
+    const { years, confirmed } = NepaliDatePicker._calendarParts(data);
+    NepaliDatePicker._setYears(years, confirmed);
+    return [NepaliDatePicker.confirmedYear, monthsOf(2083)[8]];
+  };
+  try {
+    assert.deepEqual(use({ confirmed: 2084 }), [2084, 30]);
+    assert.deepEqual(use({ 2083: corrected, confirmed: 2085 }), [2085, 29]);
+    assert.deepEqual(use({ years: { 2083: corrected }, confirmed: 2084 }), [2084, 29]);
+    for (const confirmed of [2101, 1974, "2084", 2084.5]) assert.throws(() => use({ confirmed }), /Calendar data/);
+    assert.deepEqual([NepaliDatePicker.confirmedYear, monthsOf(2083)[8]], [2084, 29], "bad data changes nothing");
+    assert.deepEqual(use({ 2083: corrected }), [usual, 29]);
+  } finally {
+    use({});
+  }
+  assert.deepEqual([NepaliDatePicker.confirmedYear, monthsOf(2083)[8]], [usual, 30]);
+});
+
 const wasmFile = new URL("../pkg/npdatetime_wasm_bg.wasm", import.meta.url);
+test("the Rust library and the picker agree about the last final year", { skip: !existsSync(wasmFile) }, async () => {
+  const wasm = await import("../pkg/npdatetime_wasm.js");
+  wasm.initSync({ module: readFileSync(wasmFile) });
+  const last = wasm.confirmedYear();
+  assert.equal(last, NepaliDatePicker.confirmedYear);
+  assert.equal(new wasm.NepaliDate(last, 12, 30).isConfirmed, true);
+  assert.equal(new wasm.NepaliDate(last + 1, 1, 1).isConfirmed, false);
+  try {
+    assert.equal(wasm.setCalendar(JSON.stringify({ confirmed: last + 1 })), "{}");
+    assert.equal(new wasm.NepaliDate(last + 1, 1, 1).isConfirmed, true);
+  } finally {
+    wasm.resetCalendar();
+  }
+  assert.equal(wasm.confirmedYear(), last);
+});
+
 test("the Rust library and the picker agree about corrected years", { skip: !existsSync(wasmFile) }, async () => {
   const wasm = await import("../pkg/npdatetime_wasm.js");
   wasm.initSync({ module: readFileSync(wasmFile) });

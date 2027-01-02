@@ -6,7 +6,7 @@ import { sun, tithi } from "./panchang.js";
 
 const $ = (id) => document.getElementById(id);
 
-const picker = new NepaliDatePicker($("np-date"), { mode: "AD", displayCalendar: "BS", showFiscalQuarter: false, onChange: changed });
+const picker = new NepaliDatePicker($("np-date"), { mode: "AD", displayCalendar: "BS", showFiscalQuarter: false, warnUnconfirmed: true, onChange: changed });
 const asked = new URLSearchParams(location.search).get("date");
 let day = (asked ? toSerial(asked, "BS") : null) ?? chosenDay();
 

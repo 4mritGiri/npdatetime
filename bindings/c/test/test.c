@@ -76,6 +76,12 @@ int main(void) {
     works(npdt_days_in_month(2083, 9, &number), "days of the built-in calendar");
     must(number == 30, "30 days in Poush");
 
+    must(npdt_confirmed_year() >= 2083, "a last final year");
+    works(npdt_set_calendar("{\"confirmed\": 2090}"), "a later final year");
+    must(npdt_confirmed_year() == 2090, "2090 is final");
+    npdt_reset_calendar();
+    must(npdt_confirmed_year() < 2090, "2090 is not final");
+
     printf("npdatetime %s: the C functions work\n", npdt_version());
     return 0;
 }

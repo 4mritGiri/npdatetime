@@ -110,6 +110,7 @@ PICKER_OPTIONS = {
     "disable_future_dates": ("disableFutureDates", False),
     "closed_periods": ("closedPeriods", []),
     "warn_non_working": ("warnNonWorking", False),
+    "warn_unconfirmed": ("warnUnconfirmed", False),
     "known_date": ("knownDate", False),
     "tenor_days": ("tenorDays", []),
     "base_field": ("baseField", None),
@@ -262,6 +263,8 @@ class NepaliDatePickerWidget(Input):
         closed_periods (list): (from, to, message) for dates that are closed, such
             as (None, '2083-08-29', 'Books are closed'). None means no limit.
         disable_future_dates (bool): Disable all dates after today.
+        warn_unconfirmed (bool): Say so when the calendar of the BS year is not
+            final yet, so the date can still move by a day. Default: False
         warn_non_working (bool): Warn on a holiday or weekly off and offer the
             next working day.
         known_date (bool): For a date of birth: shows the age, and asks when a
@@ -468,9 +471,11 @@ class NepaliDatePickerWidget(Input):
         theme_options = _project_theme()
         if theme_options:
             picker_options["themeOptions"] = theme_options
-        corrected_years = npdatetime.calendar_changes()
-        if corrected_years:  # see calendar_data.py
-            picker_options["calendarData"] = corrected_years
+        calendar = npdatetime.calendar_changes()  # see calendar_data.py
+        if npdatetime.confirmed_year() != npdatetime.CONFIRMED_YEAR:
+            calendar = {**calendar, "confirmed": npdatetime.confirmed_year()}
+        if calendar:
+            picker_options["calendarData"] = calendar
         local_now = timezone.now().astimezone(ZoneInfo(self.timezone_name))
         picker_options["todayAD"] = local_now.strftime("%Y-%m-%d")
         if self.include_time:

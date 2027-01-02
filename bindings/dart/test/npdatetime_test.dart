@@ -52,4 +52,12 @@ void main() {
     addTearDown(NepaliDate.resetCalendar);
     expect(NepaliDate.daysInMonth(2083, 9), 29);
   });
+
+  test('final years', () {
+    addTearDown(NepaliDate.resetCalendar);
+    expect(NepaliDate(2083, 1, 1).isConfirmed, isTrue);
+    expect(NepaliDate(2100, 1, 1).isConfirmed, isFalse);
+    NepaliDate.setCalendar('{"confirmed": 2100}');
+    expect(NepaliDate(2100, 1, 1).isConfirmed, isTrue);
+  });
 }

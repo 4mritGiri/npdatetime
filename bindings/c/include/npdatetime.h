@@ -43,10 +43,13 @@ char *npdt_festivals(int bs_year, int astronomical, char **json);
 
 /*
  * Corrected month lengths for the whole process, as JSON: {"2083": [31, 31, 32, 31, 31, 31, 30, 29, 30, 29, 30, 30]}.
+ * "confirmed": 2084 beside the years is the last year that is final; it can be the only key.
  * Data that cannot be right is refused, and the calendar stays as it was.
  */
 char *npdt_set_calendar(const char *json);
 void npdt_reset_calendar(void);
+/* The last BS year whose calendar is final. A date in a later year can still move by a day. */
+int npdt_confirmed_year(void);
 
 #ifdef __cplusplus
 }

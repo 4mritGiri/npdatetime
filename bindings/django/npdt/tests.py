@@ -26,6 +26,7 @@ from npdt.holidays import (
     StaticHolidayProvider,
 )
 from npdt.models import NepaliDateField as NepaliDateModelField
+from npdt.models import NepaliDateWrapper
 from npdt.widgets import (
     NepaliDatePickerWidget,
     NepaliDateRangeWidget,
@@ -641,6 +642,21 @@ class CalendarDataTest(SimpleTestCase):
             field.clean("2083-09-30")
         self.assertEqual(self._sync(None), {})
         field.clean("2083-09-30")
+
+    def test_the_last_final_year_reaches_the_browser(self):
+        later = npdatetime.CONFIRMED_YEAR + 1
+        date = NepaliDateWrapper(f"{later}-01-01")
+        self.assertIs(date.is_confirmed, False)
+        self._sync({"confirmed": later})
+        self.assertIs(date.is_confirmed, True)
+        self.assertEqual(self._options()["calendarData"], {"confirmed": later})
+        self._sync({"confirmed": later, **self.YEARS})
+        self.assertEqual(self._options()["calendarData"], {"confirmed": later, **self.YEARS})
+        self._sync(None)
+        self.assertNotIn("calendarData", self._options())
+        self.assertNotIn("warnUnconfirmed", self._options())
+        context = NepaliDatePickerWidget(warn_unconfirmed=True).get_context("d", None, {})
+        self.assertIs(json.loads(context["widget"]["picker_options"])["warnUnconfirmed"], True)
 
     def test_data_that_cannot_be_right_changes_nothing(self):
         self._sync(self.YEARS)

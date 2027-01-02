@@ -42,6 +42,30 @@ What to do:
 | Rust | `cargo update -p npdatetime`, after raising the version in `Cargo.toml` if needed |
 | Java, C#, Go, Dart, C, PHP | Take the [latest release](https://github.com/4mritGiri/npdatetime/releases/latest), or pull the repository and build again |
 
+### Which years are final
+
+This version knows that the calendar is published up to **BS 2083**. The calendar of 2084 is expected in the second week of
+Magh 2083 ([Nepal Khabar](https://nepalkhabar.com/society/294490-2026-12-22-8-30-41),
+[Radio Nepal](https://radionepalonline.com/2026/12/22/758265.html)).
+
+In a date field, turn on `warnUnconfirmed` (`warn_unconfirmed` in Django). Under a date in a later year it then says that the date
+can still move by a day. The date is accepted as usual. In code:
+
+| Language | Is the year of this date final? | The last final year |
+|---|---|---|
+| Python | `date.is_confirmed` | `npdatetime.confirmed_year()` |
+| JavaScript | `date.isConfirmed` | `confirmedYear()`, or `NepaliDatePicker.confirmedYear` |
+| Rust | `date.is_confirmed()` | `calendar().confirmed()` |
+| Java, Kotlin | `date.isConfirmed()` | `NepaliDate.confirmedYear()` |
+| C# | `date.IsConfirmed` | `NepaliDate.ConfirmedYear` |
+| Go | `date.IsConfirmed()` | `npdatetime.ConfirmedYear()` |
+| Dart | `date.isConfirmed` | `NepaliDate.confirmedYear` |
+| C | | `npdt_confirmed_year()` |
+| PHP | `$date->is_confirmed()` | |
+
+When the next calendar is published and agrees with the table, you need not wait for a new version. Give
+`{"confirmed": 2084}` as [your own calendar](#use-your-own-calendar), alone or beside corrected years.
+
 ## Use your own calendar
 
 If your bank or office keeps the calendar, or a published year differs, give the right month lengths as JSON:

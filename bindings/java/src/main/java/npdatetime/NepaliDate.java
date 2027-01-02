@@ -137,7 +137,8 @@ public final class NepaliDate implements Comparable<NepaliDate>, Serializable {
     /**
      * Use corrected month lengths for the whole program.
      *
-     * @param json such as {@code {"2083": [31, 31, 32, 31, 31, 31, 30, 29, 30, 29, 30, 30]}}
+     * @param json such as {@code {"2083": [31, 31, 32, 31, 31, 31, 30, 29, 30, 29, 30, 30]}}. {@code "confirmed": 2084}
+     *     beside the years is the last year that is final; it can be the only key.
      */
     public static void setCalendar(String json) {
         Native.setCalendar(json);
@@ -146,6 +147,16 @@ public final class NepaliDate implements Comparable<NepaliDate>, Serializable {
     /** Go back to the built-in calendar. */
     public static void resetCalendar() {
         Native.resetCalendar();
+    }
+
+    /** The last BS year whose calendar is final. */
+    public static int confirmedYear() {
+        return Native.confirmedYear();
+    }
+
+    /** Whether the calendar of this year is final. In a later year the date can still move by a day. */
+    public boolean isConfirmed() {
+        return year <= confirmedYear();
     }
 
     @Override

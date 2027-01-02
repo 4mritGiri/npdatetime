@@ -139,11 +139,18 @@ public sealed partial record NepaliDate : IComparable<NepaliDate>
     /// <summary>
     /// Use corrected month lengths for the whole program, given as JSON:
     /// {"2083": [31, 31, 32, 31, 31, 31, 30, 29, 30, 29, 30, 30]}.
+    /// "confirmed": 2084 beside the years is the last year that is final; it can be the only key.
     /// </summary>
     public static void SetCalendar(string json) => Check(Native.npdt_set_calendar(json));
 
     /// <summary>Go back to the built-in calendar.</summary>
     public static void ResetCalendar() => Native.npdt_reset_calendar();
+
+    /// <summary>The last BS year whose calendar is final.</summary>
+    public static int ConfirmedYear => Native.npdt_confirmed_year();
+
+    /// <summary>Whether the calendar of this year is final. In a later year the date can still move by a day.</summary>
+    public bool IsConfirmed => Year <= ConfirmedYear;
 
     /// <inheritdoc/>
     public int CompareTo(NepaliDate? other) =>
@@ -213,5 +220,8 @@ public sealed partial record NepaliDate : IComparable<NepaliDate>
 
         [DllImport(Library, CallingConvention = CallingConvention.Cdecl)]
         internal static extern void npdt_reset_calendar();
+
+        [DllImport(Library, CallingConvention = CallingConvention.Cdecl)]
+        internal static extern int npdt_confirmed_year();
     }
 }

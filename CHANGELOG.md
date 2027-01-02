@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A link to a day of the patro, such as `/patro/2083-09-18`, shows that day on a calendar in WhatsApp, Facebook, Slack and others. The
   first page and the patro show today. There are pages for this and the next BS year.
 - The Java, .NET and C packages of a release also work on a Mac with an Intel processor.
+- A date knows whether the calendar of its year is final: `is_confirmed` in Python, and the same in every language. The calendar is
+  published up to BS 2083. When the next one is out, `{"confirmed": 2084}` in your calendar data says so before you update.
+- `warnUnconfirmed` of the picker, `warn_unconfirmed` in Django: under a date in a later year the field says that the date can still
+  move by a day. It is off unless you turn it on.
 
 ### Changed
 - The website, every README and llms.txt say that **future BS dates can change**: Nepal finalizes each year only shortly before it

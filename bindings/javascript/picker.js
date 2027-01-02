@@ -38,6 +38,8 @@ const BUILT_IN_MONTHS = (
   .split(" ")
   .map((year) => [...year].map((code) => ({ 9: 29, 0: 30, 1: 31, 2: 32 })[code]));
 
+// The last BS year whose calendar Nepal has published. The same number as in src/lookup/mod.rs, raised once a year.
+const CONFIRMED_YEAR = 2083;
 const LAST_BS_YEAR = FIRST_BS_YEAR + BUILT_IN_MONTHS.length - 1;
 
 const adSerial = (y, m, d) => Math.round(Date.UTC(y, m - 1, d) / DAY_MS);
@@ -609,6 +611,7 @@ const DEFAULTS = {
   holidayNames: {},
   onDateDisabled: "prevent", // or "warn"
   warnNonWorking: false,
+  warnUnconfirmed: false, // say so when the calendar of that BS year is not final yet
   knownDate: false,
   tenorDays: [],
   baseField: null, // id or name of the field that tenors and +90 count from
@@ -1289,6 +1292,23 @@ export class NepaliDatePicker {
 
   /** The line under the field: an error, a warning, or what was understood. */
   _drawEcho() {
+    this._drawMeaning();
+    const s = this.isRange ? (this.value?.[1] ?? this.value?.[0]) : this.value;
+    // An AD date stays the same day whatever the BS calendar becomes.
+    if (!this.options.warnUnconfirmed || this.error || this.only === "AD" || !Number.isFinite(s)) return;
+    const { y } = CALENDARS.BS.parts(s);
+    if (y <= NepaliDatePicker.confirmedYear) return;
+    const { L, n } = this.text;
+    const note = document.createElement("div");
+    note.textContent = L(
+      `The calendar for BS ${y} is not final yet, so this date can still move by a day.`,
+      `वि.सं. ${n(y)} को पात्रो अझै अन्तिम भएको छैन, त्यसैले यो मिति एक दिन फेरिन सक्छ।`,
+    );
+    this.echo.append(note);
+    this.echo.className = "npd-echo warn";
+  }
+
+  _drawMeaning() {
     const { L, t, n, long, show, lang, fiscalYearName, quarterName } = this.text;
     const { echo, error, options: o } = this;
     this.box.classList.toggle("bad", !!error);
@@ -2187,6 +2207,7 @@ export class NepaliDatePicker {
    * `source` is the address of a JSON document, or its content:
    *   {"2083": [31, 31, 32, ...]}, [{"year": 2083, "months": [31, 31, 32, ...]}],
    *   or either of them under the key "years". Null is the built-in calendar.
+   *   "confirmed": 2084 in an object is the last year that is final.
    * The Rust library (WASM) reads and checks it. Resolves to the years that
    * differ from the built-in calendar; rejects, and changes nothing, when the
    * data cannot be right.
@@ -2204,7 +2225,7 @@ export class NepaliDatePicker {
       console.warn("NepaliDatePicker: the WASM library is not available.", error);
     });
     if (turn !== this._calendarTurn) return this.calendarYears; // a later call was made meanwhile
-    let years = data.years ?? data;
+    let { years, confirmed } = this._calendarParts(data);
     if (wasm?.setCalendar) {
       try {
         years = JSON.parse(wasm.setCalendar(JSON.stringify(data)));
@@ -2214,16 +2235,30 @@ export class NepaliDatePicker {
     } else if (Array.isArray(years)) {
       years = Object.fromEntries(years.map((row) => [row.year, row.months]));
     }
-    this._setYears(years);
+    this._setYears(years, confirmed);
     return this.calendarYears;
   }
 
   /** Years that were put over the built-in calendar: {year: [12 month lengths]}. */
   static calendarYears = {};
 
-  static _setYears(years) {
-    if (JSON.stringify(years) === JSON.stringify(this.calendarYears)) return;
+  /** The last BS year whose calendar is final: the built-in one, or "confirmed" of the calendar data. */
+  static confirmedYear = CONFIRMED_YEAR;
+
+  /** Month lengths and the last final year, from any form of the data. */
+  static _calendarParts(data) {
+    if (Array.isArray(data)) return { years: data };
+    const { confirmed, ...rest } = data;
+    return { years: rest.years ?? rest, confirmed: confirmed ?? undefined };
+  }
+
+  static _setYears(years, confirmed = CONFIRMED_YEAR) {
+    if (!Number.isInteger(confirmed) || confirmed < FIRST_BS_YEAR || confirmed > LAST_BS_YEAR) {
+      throw new Error(`Calendar data: confirmed must be a year from ${FIRST_BS_YEAR} to ${LAST_BS_YEAR}`);
+    }
+    if (JSON.stringify(years) === JSON.stringify(this.calendarYears) && confirmed === this.confirmedYear) return;
     useYears(years);
+    this.confirmedYear = confirmed;
     this.calendarYears = years;
     // Limits, holidays and values were read with the old calendar.
     for (const picker of this.instances.values()) {
@@ -2244,7 +2279,8 @@ export class NepaliDatePicker {
       return;
     }
     try {
-      this._setYears(data);
+      const { years, confirmed } = this._calendarParts(data);
+      this._setYears(years, confirmed);
     } catch (error) {
       failed(error);
     }

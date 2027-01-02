@@ -22,6 +22,7 @@ char *npdt_panchang(int year, int month, int day, char **json);
 char *npdt_festivals(int bs_year, int astronomical, char **json);
 char *npdt_set_calendar(const char *json);
 void npdt_reset_calendar(void);
+int npdt_confirmed_year(void);
 */
 import "C"
 
@@ -209,6 +210,7 @@ func Festivals(year int, astronomical bool) ([]Festival, error) {
 
 // SetCalendar uses corrected month lengths for the whole program, given as JSON:
 // {"2083": [31, 31, 32, 31, 31, 31, 30, 29, 30, 29, 30, 30]}.
+// "confirmed": 2084 beside the years is the last year that is final; it can be the only key.
 func SetCalendar(data string) error {
 	p := C.CString(data)
 	defer C.free(unsafe.Pointer(p))
@@ -218,4 +220,14 @@ func SetCalendar(data string) error {
 // ResetCalendar goes back to the built-in calendar.
 func ResetCalendar() {
 	C.npdt_reset_calendar()
+}
+
+// ConfirmedYear returns the last BS year whose calendar is final.
+func ConfirmedYear() int {
+	return int(C.npdt_confirmed_year())
+}
+
+// IsConfirmed tells whether the calendar of this year is final. In a later year the date can still move by a day.
+func (d Date) IsConfirmed() bool {
+	return d.Year <= ConfirmedYear()
 }

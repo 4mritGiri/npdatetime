@@ -50,4 +50,10 @@ Same(NepaliDate.DaysInMonth(2083, 9), 29);
 NepaliDate.ResetCalendar();
 Same(NepaliDate.DaysInMonth(2083, 9), 30);
 
+Same(new NepaliDate(2083, 1, 1).IsConfirmed, true);
+Same(new NepaliDate(2100, 1, 1).IsConfirmed, false);
+NepaliDate.SetCalendar("{\"confirmed\": 2100}");
+Same(new NepaliDate(2100, 1, 1).IsConfirmed, true);
+NepaliDate.ResetCalendar();
+
 Console.WriteLine("Npdatetime for .NET works");

@@ -272,8 +272,8 @@ function readyMade() {
       closedPeriods: [{ to: `BS:${lastMonth}`, message: "Books are closed for this period" }],
       disableFutureDates: true,
     }],
-    ["Maturity date", "Buttons add days to the value date. A holiday or weekly off gives a warning and the next working day.", {
-      tenorDays: [30, 90, 180, 365], baseField: "value_date", warnNonWorking: true,
+    ["Maturity date", "Buttons add days to the value date. A holiday or weekly off gives a warning and the next working day, and so does a year whose calendar is not final.", {
+      tenorDays: [30, 90, 180, 365], baseField: "value_date", warnNonWorking: true, warnUnconfirmed: true,
     }],
     ["Date of birth", "Shows the age, so a wrong decade is obvious.", { knownDate: true, disableFutureDates: true }],
     ["Report period", "A range with shortcuts for months, quarters and fiscal years.", { kind: "range", disableFutureDates: true }],

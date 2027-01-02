@@ -305,3 +305,8 @@ pub extern "C" fn npdt_set_calendar(json: *const c_char) -> *mut c_char {
 pub extern "C" fn npdt_reset_calendar() {
     npdatetime::reset_calendar();
 }
+
+#[unsafe(no_mangle)]
+pub extern "C" fn npdt_confirmed_year() -> c_int {
+    npdatetime::calendar().confirmed()
+}
