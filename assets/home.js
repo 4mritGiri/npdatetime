@@ -3,7 +3,7 @@ import NepaliDatePicker, { CALENDARS, FIRST, LAST, fiscalQuarter, fiscalYear, is
 import { SNIPPETS, pickerOptions, snippet } from "./playground-code.js";
 import { WEEKDAYS, chosenDay, drawMonth, el, english, keepDay, nepali, weekday } from "./calendar.js";
 import { codeWindow } from "./code.js";
-import { tithi } from "./tithi.js";
+import { sun, tithi } from "./tithi.js";
 
 const $ = (id) => document.getElementById(id);
 const two = (x) => String(x).padStart(2, "0");
@@ -27,6 +27,7 @@ function changed() {
 function drawFacts() {
   const { y, m, d } = CALENDARS.AD.parts(day);
   const moon = tithi(y, m, d);
+  const [sunrise, sunset] = sun(y, m, d);
   const year = fiscalYear(day);
   const facts = [
     ["bs", "Bikram Sambat", english.long(day, "BS")],
@@ -35,6 +36,8 @@ function drawFacts() {
     ["weekday", "Day", WEEKDAYS[weekday(day)]],
     ["fiscal", "Fiscal year", `FY ${year}/${two((year + 1) % 100)}, Q${fiscalQuarter(day)}`],
     ["tithi", "Tithi", moon.en],
+    ["sunrise", "Sunrise in Kathmandu", sunrise],
+    ["sunset", "Sunset", sunset],
   ];
   $("np-facts").replaceChildren(
     ...facts.map(([id, name, value]) => {
