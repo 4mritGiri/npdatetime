@@ -1,1 +1,1 @@
-window.SIDEBAR_ITEMS = {"struct":["Name","Panchang","Part"],"type":["Period"]};
+window.SIDEBAR_ITEMS = {"struct":["Choghadiya","Name","Panchang","Part"],"type":["Period"]};
