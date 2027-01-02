@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 
-import { GROUPS, SETTINGS, SNIPPETS, TYPES, changed, guide, literal, optionTables, pickerOptions, snippet } from "../demo/playground-code.js";
+import { GROUPS, SETTINGS, SNIPPETS, TYPES, changed, guide, literal, optionTables, pickerOptions, snippet } from "../../../docs/assets/playground-code.js";
 
 const source = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
 

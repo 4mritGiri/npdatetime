@@ -9,10 +9,10 @@ copyright: MIT License
 
 theme:
   name: material
-  custom_dir: overrides
+  custom_dir: website/templates
   logo: assets/logo.svg
   favicon: assets/favicon.svg
-  font: false  # the fonts belong to the design, see overrides/main.html
+  font: false  # the fonts belong to the design, see website/templates/main.html
   palette:
     - media: "(prefers-color-scheme: light)"
       scheme: default
@@ -61,7 +61,7 @@ extra:
       name: crates.io
 
 hooks:
-  - mkdocs_hooks.py
+  - website/hooks.py
 
 plugins:
   - search

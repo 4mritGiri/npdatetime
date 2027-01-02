@@ -62,9 +62,9 @@ site: ## Build the website into site/
 serve-site: ## Preview the website on :8000/npdatetime/
 	$(MKDOCS) serve
 
-playground: ## Start the playground on :8081, with the WASM package built last
-	@echo "Playground running at http://localhost:8081/demo/playground.html"
-	cd bindings/javascript && python3 -m http.server 8081
+playground: ## Preview the playground, a page of the website
+	@echo "Playground running at http://localhost:8000/npdatetime/playground/"
+	$(MKDOCS) serve
 
 # ── Django Bindings ──────────────────────────────────────────────────
 

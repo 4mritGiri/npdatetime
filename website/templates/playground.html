@@ -1,0 +1,113 @@
+{% extends "main.html" %}
+{#- The parts are filled by docs/assets/playground.js. -#}
+{% block container %}
+<div class="np-play">
+<div class="top">
+  <h1>Playground</h1>
+  <nav aria-label="Page">
+    <a href="#field">Field</a><a href="#code">Code</a><a href="#ready">Ready-made</a><a href="#typing">Typing</a><a href="#convert">Convert</a><a href="#keys">Keyboard</a>
+  </nav>
+  <button type="button" class="btn" id="share">Copy link</button>
+</div>
+<p id="server">The playground needs JavaScript.</p>
+<div class="layout" id="app" hidden>
+  <form id="settings" aria-label="Settings" autocomplete="off">
+    <div class="bar"><b>Settings</b><button type="button" class="btn" id="reset">Reset</button></div>
+    <div id="groups"></div>
+  </form>
+  <div class="work">
+    <section id="field">
+      <h2>Your field</h2>
+      <p class="lead">This is the real picker, with the settings beside it. Click the calendar icon, or type a date.</p>
+      <div class="panel try">
+        <div>
+          <div id="preview"></div>
+          <div class="under">Whatever follows the field starts here</div>
+          <div class="tools">
+            <label>Width <input type="range" id="width" min="180" max="640" value="440"></label>
+            <label><input type="checkbox" data-state="required"> Required</label>
+            <label><input type="checkbox" data-state="readOnly"> Read only</label>
+            <label><input type="checkbox" data-state="disabled"> Disabled</label>
+          </div>
+          <div class="tools" id="methods">
+            <button type="button" class="btn" data-call="open">open()</button>
+            <button type="button" class="btn" data-call="close">close()</button>
+            <button type="button" class="btn" data-call="selectToday">selectToday()</button>
+            <button type="button" class="btn" data-call="clear">clear()</button>
+          </div>
+          <div class="tools">
+            <input class="in" id="set-value" aria-label="Value for setValue" placeholder="2083-09-16">
+            <button type="button" class="btn" data-call="setValue">setValue()</button>
+          </div>
+        </div>
+        <div>
+          <dl class="facts" id="facts"></dl>
+          <pre id="log" tabindex="0" aria-label="Events"></pre>
+        </div>
+      </div>
+    </section>
+
+    <section id="code">
+      <h2>Copy the settings</h2>
+      <p class="lead">Only what differs from the defaults. The second group reads the submitted value on the server or in the page.</p>
+      <div class="tabs" id="tabs"></div>
+      <div id="files"></div>
+    </section>
+
+    <section id="ready">
+      <h2>Ready-made fields</h2>
+      <p class="lead">Common fields for banking, government and accounts. Load one into the settings to change it or copy its code.</p>
+      <div class="cards" id="cards"></div>
+    </section>
+
+    <section id="typing">
+      <h2>How typed text is read</h2>
+      <p class="lead">Uses the language, format and calendars from the settings.</p>
+      <div class="panel">
+        <div class="line">
+          <label>Type anything<input class="in" id="typed" value="17 poush 2083"></label>
+          <label class="small">In a field for<select class="in" id="typed-calendar"><option>BS</option><option>AD</option></select></label>
+        </div>
+        <dl class="facts" id="typed-result" aria-live="polite"></dl>
+      </div>
+      <div class="panel scroll" style="margin-top:14px"><table><thead><tr><th>Text</th><th>BS</th><th>AD</th></tr></thead><tbody id="examples"></tbody></table></div>
+    </section>
+
+    <section id="convert">
+      <h2>Convert and check</h2>
+      <p class="lead">The same date in the picker and in the Rust library (WASM), which the other languages use.</p>
+      <div class="panel">
+        <div class="line">
+          <label>Date, YYYY-MM-DD<input class="in" id="from" value="2083-09-16"></label>
+          <label class="small">Calendar<select class="in" id="from-calendar"><option>BS</option><option>AD</option></select></label>
+          <label class="small">Add days<input class="in" id="add" type="number" value="0"></label>
+          <label>Format<input class="in" id="pattern" value="%d %B %Y"></label>
+        </div>
+        <div class="scroll"><table><thead><tr><th></th><th>Picker</th><th>Rust library</th></tr></thead><tbody id="converted"></tbody></table></div>
+        <div class="tools"><button type="button" class="btn" id="check-all">Check every day, BS 1975 to 2100</button><span id="check-result" role="status"></span></div>
+      </div>
+    </section>
+
+    <section id="keys">
+      <h2>Keyboard</h2>
+      <div class="panel scroll"><table><tbody>
+        <tr><th>In the field</th><td><kbd>↓</kbd> opens the calendar, <kbd>Enter</kbd> accepts what was typed</td></tr>
+        <tr><th>Day or week</th><td><kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd>, and <kbd>Home</kbd> <kbd>End</kbd> for the ends of the week</td></tr>
+        <tr><th>Month or year</th><td><kbd>PgUp</kbd> <kbd>PgDn</kbd>, with <kbd>Shift</kbd> for a year</td></tr>
+        <tr><th>Month and year grids</th><td>Arrow keys move, <kbd>Enter</kbd> chooses, <kbd>Esc</kbd> goes back to the days</td></tr>
+        <tr><th>Choose or leave</th><td><kbd>Enter</kbd> or <kbd>Space</kbd> selects, <kbd>Esc</kbd> closes</td></tr>
+      </tbody></table></div>
+    </section>
+  </div>
+</div>
+</div>
+{% endblock %}
+{% block styles %}
+  {{ super() }}
+  <link rel="stylesheet" href="{{ 'picker.css' | url }}">
+  <link rel="stylesheet" href="{{ 'assets/playground.css' | url }}">
+{% endblock %}
+{% block scripts %}
+  {{ super() }}
+  <script type="module" src="{{ 'assets/playground.js' | url }}"></script>
+{% endblock %}

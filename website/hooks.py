@@ -1,4 +1,4 @@
-"""Puts the real picker and its playground into the built site, so they never differ from the code."""
+"""Puts the real picker into the built site, so it never differs from the code, and lays out the changelog."""
 
 import json
 import re
@@ -6,7 +6,7 @@ import shutil
 from datetime import date
 from pathlib import Path
 
-ROOT = Path(__file__).parent
+ROOT = Path(__file__).parents[1]
 JS = ROOT / "bindings/javascript"
 # The WASM package that is kept in the repository, so the site needs no Rust build.
 WASM = ROOT / "bindings/django/npdt/static/npdt/js/pkg"
@@ -15,27 +15,8 @@ WASM = ROOT / "bindings/django/npdt/static/npdt/js/pkg"
 NOTES = {"DEVELOPMENT_GUIDE.md", "ROADMAP.md", "IMPLEMENTATION_GUIDE.md", "PROJECT_STRUCTURE.md"}
 
 
-def between(text, start, end):
-    assert start in text and end in text, f"{start!r} or {end!r} is missing in playground.html"
-    return text.split(start, 1)[1].split(end, 1)[0]
-
-
-def playground():
-    """The page and the styles of demo/playground.html, for overrides/playground.html."""
-    demo = (JS / "demo/playground.html").read_text(encoding="utf-8")
-    body = between(demo, "<!-- page -->", "<!-- end of page -->")
-    # The website has a <header>, a <main> and a light or dark switch already.
-    body = re.sub(r"<(/?)main\b", r"<\1div", body.replace("<main>", '<main class="work">'))
-    body = body.replace('<header class="top">', '<div class="top">', 1).replace("</header>", "</div>", 1)
-    body = re.sub(r'\s*<button[^>]*id="page-theme".*?</button>', "", body)
-    body = body.replace("npdatetime playground</h1>", "Playground</h1>")
-    css = between(demo, "See mkdocs_hooks.py. */", "</style>")
-    return {"body": body, "css": re.sub(r"^(\s*)main\{", r"\1.work{", css, flags=re.M)}
-
-
 def on_config(config, **kwargs):
     config.extra["release"] = json.loads((JS / "package.json").read_text(encoding="utf-8"))["version"]
-    config.extra["playground"] = playground()
     return config
 
 
@@ -85,12 +66,9 @@ def on_post_build(config, **kwargs):
         shutil.copyfile(JS / name, site / name)
     for name in ("npdatetime_wasm.js", "npdatetime_wasm_bg.wasm"):
         shutil.copyfile(WASM / name, package / name)
-    for name in ("playground.js", "playground-code.js"):
-        shutil.copyfile(JS / "demo" / name, site / "playground" / name)
 
 
 def on_serve(server, config, **kwargs):
-    server.watch(str(JS / "demo"))
     server.watch(str(JS / "picker.js"))
     server.watch(str(JS / "picker.css"))
     return server

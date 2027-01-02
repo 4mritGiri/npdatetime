@@ -104,7 +104,7 @@ NepaliDatePicker.init();
 
 ### Playground
 
-`make playground` in the repository opens `demo/playground.html` on port 8081: the real
+The [playground](https://4mritgiri.github.io/npdatetime/playground/) has the real
 picker with every setting, and the code for it in HTML, JavaScript, React, Vue, Django,
 Symfony and PHP. It also has code that reads the submitted value in Python, Rust,
 JavaScript, PHP and Symfony, shows how typed text is understood, and compares the picker
@@ -505,8 +505,7 @@ picker.destroy();
 │   ├── npdatetime_bg.wasm
 │   └── ...
 ├── demo/
-│   ├── index.html        # Demo page
-│   └── playground.html   # Every setting, with the code to copy
+│   └── index.html        # Demo page
 └── README.md
 ```
 
@@ -526,7 +525,7 @@ wasm-pack build --target web
 # Test
 npm test
 python -m http.server 8000
-# Open http://localhost:8000/demo/playground.html
+# Open http://localhost:8000/demo/index.html
 ```
 
 ## 📝 Format Strings

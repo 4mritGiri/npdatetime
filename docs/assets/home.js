@@ -1,6 +1,6 @@
 /** The home page: one date, chosen once, used by the calendar sheet and the code. */
 import NepaliDatePicker, { CALENDARS, FIRST, LAST, fiscalQuarter, fiscalYear, iso } from "../picker.js";
-import { SNIPPETS, pickerOptions, snippet } from "../playground/playground-code.js";
+import { SNIPPETS, pickerOptions, snippet } from "./playground-code.js";
 import { WEEKDAYS, chosenDay, copyText, drawMonth, el, english, keepDay, nepali, weekday } from "./calendar.js";
 import { tithi } from "./tithi.js";
 
