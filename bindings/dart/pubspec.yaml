@@ -1,6 +1,6 @@
 name: npdatetime
 description: Nepali (Bikram Sambat) dates for Dart. BS and AD conversion, fiscal years, panchang and festivals.
-version: 0.2.15
+version: 0.3.0
 homepage: https://4mritgiri.github.io/npdatetime/
 repository: https://github.com/4mritGiri/npdatetime
 publish_to: none

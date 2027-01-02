@@ -1,6 +1,6 @@
 [package]
 name = "npdatetime-c"
-version = "0.2.15"
+version = "0.3.0"
 edition = "2024"
 publish = false
 description = "C functions of npdatetime, for C, C++, C#, Go and Dart, and the native half of the Java package"

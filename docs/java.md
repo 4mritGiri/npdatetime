@@ -19,11 +19,11 @@ mvn -f npdatetime/bindings/java install         # into your own ~/.m2
 <dependency>
   <groupId>io.github.4mritgiri</groupId>
   <artifactId>npdatetime</artifactId>
-  <version>0.2.15</version>
+  <version>0.3.0</version>
 </dependency>
 ```
 
-In Gradle: `implementation("io.github.4mritgiri:npdatetime:0.2.15")`, with `mavenLocal()` in the repositories.
+In Gradle: `implementation("io.github.4mritgiri:npdatetime:0.3.0")`, with `mavenLocal()` in the repositories.
 
 ## Convert and format
 

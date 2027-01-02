@@ -55,6 +55,10 @@ export class NepaliDate {
      */
     addDays(days: number): NepaliDate;
     /**
+     * Format the date in Unicode Devanagari script
+     */
+    formatUnicode(): string;
+    /**
      * Format the date as a string
      *
      * @param {string} format - Format string (strftime-style)
@@ -65,10 +69,6 @@ export class NepaliDate {
      * console.log(date.format("%d %B %Y")); // "19 Bhadra 2077"
      */
     format(format_str: string): string;
-    /**
-     * Format the date in Unicode Devanagari script
-     */
-    formatUnicode(): string;
     /**
      * Create NepaliDate from Gregorian (AD) date
      *
@@ -117,15 +117,15 @@ export class NepaliDate {
      */
     panchang(): any;
     /**
+     * Get the tithi at sunrise in Kathmandu with its paksha and index, start and end times in NPT
+     */
+    tithiDetails(): any;
+    /**
      * Get the tithi of the day: the one at sunrise in Kathmandu, as in a printed calendar
      *
      * @returns {string} Tithi name (e.g., "Shukla Pratipada")
      */
     tithi(): string;
-    /**
-     * Get the tithi at sunrise in Kathmandu with its paksha and index, start and end times in NPT
-     */
-    tithiDetails(): any;
     /**
      * Convert to Gregorian (AD) date
      *
@@ -215,6 +215,7 @@ export type InitInput = RequestInfo | URL | Response | BufferSource | WebAssembl
 export interface InitOutput {
     readonly memory: WebAssembly.Memory;
     readonly __wbg_bsdate_free: (a: number, b: number) => void;
+    readonly __wbg_nepalidate_free: (a: number, b: number) => void;
     readonly bsdate_day: (a: number) => number;
     readonly bsdate_fromGregorian: (a: number, b: number, c: number, d: number) => void;
     readonly bsdate_month: (a: number) => number;
@@ -228,12 +229,14 @@ export interface InitOutput {
     readonly festivals: (a: number, b: number, c: number) => void;
     readonly init: () => void;
     readonly nepalidate_addDays: (a: number, b: number, c: number) => void;
+    readonly nepalidate_day: (a: number) => number;
     readonly nepalidate_fiscalQuarter: (a: number) => number;
     readonly nepalidate_fiscalYear: (a: number, b: number) => void;
     readonly nepalidate_format: (a: number, b: number, c: number, d: number) => void;
     readonly nepalidate_formatUnicode: (a: number, b: number) => void;
     readonly nepalidate_fromGregorian: (a: number, b: number, c: number, d: number) => void;
     readonly nepalidate_fromOrdinal: (a: number, b: number) => void;
+    readonly nepalidate_month: (a: number) => number;
     readonly nepalidate_monthCalendar: (a: number, b: number) => void;
     readonly nepalidate_new: (a: number, b: number, c: number, d: number) => void;
     readonly nepalidate_panchang: (a: number, b: number) => void;
@@ -243,18 +246,18 @@ export interface InitOutput {
     readonly nepalidate_toOrdinal: (a: number) => number;
     readonly nepalidate_toString: (a: number, b: number) => void;
     readonly nepalidate_today: (a: number) => void;
+    readonly nepalidate_year: (a: number) => number;
     readonly panchang: (a: number, b: number, c: number, d: number) => void;
     readonly resetCalendar: () => void;
     readonly setCalendar: (a: number, b: number, c: number) => void;
-    readonly __wbg_nepalidate_free: (a: number, b: number) => void;
-    readonly nepalidate_year: (a: number) => number;
-    readonly nepalidate_month: (a: number) => number;
-    readonly nepalidate_day: (a: number) => number;
     readonly __wbindgen_export: (a: number, b: number) => number;
     readonly __wbindgen_export2: (a: number, b: number, c: number, d: number) => number;
     readonly __wbindgen_export3: (a: number, b: number, c: number) => void;
     readonly __wbindgen_export4: (a: number) => void;
+    readonly __wbindgen_export5: () => number;
+    readonly __wbindgen_externrefs: WebAssembly.Table;
     readonly __wbindgen_add_to_stack_pointer: (a: number) => number;
+    readonly __wbindgen_export6: (a: number) => void;
     readonly __wbindgen_start: () => void;
 }
 

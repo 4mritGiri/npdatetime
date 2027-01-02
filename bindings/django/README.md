@@ -703,7 +703,7 @@ class MyForm(forms.ModelForm):
 
 - Python >= 3.9
 - Django >= 3.2
-- npdatetime >= 0.2.15
+- npdatetime >= 0.3.0
 
 ## Browser Support
 

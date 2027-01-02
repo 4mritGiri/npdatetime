@@ -6,7 +6,7 @@
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <PackageId>Npdatetime</PackageId>
-    <Version>0.2.15</Version>
+    <Version>0.3.0</Version>
     <Authors>Amrit Giri</Authors>
     <Description>Nepali (Bikram Sambat) dates for .NET: BS and AD conversion, fiscal years, panchang and festivals</Description>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>

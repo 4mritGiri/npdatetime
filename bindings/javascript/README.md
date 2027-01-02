@@ -3,7 +3,7 @@
 A modern, production-ready date picker for Nepali (Bikram Sambat) and Gregorian calendars. Beautiful, accessible, and easy to use.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
-[![Version](https://img.shields.io/badge/version-0.2.15-green.svg)]()
+[![Version](https://img.shields.io/badge/version-0.3.0-green.svg)]()
 [![](https://data.jsdelivr.com/v1/package/npm/@4mritgiri/npdatetime/badge)](https://www.jsdelivr.com/package/npm/@4mritgiri/npdatetime)
 
 ## ✨ Features
@@ -38,11 +38,11 @@ You can use the library directly via CDN without installing:
 
 ```html
 <!-- CSS -->
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@4mritgiri/npdatetime@0.2.15/picker.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@4mritgiri/npdatetime@0.3.0/picker.css">
 
 <!-- JS Module -->
 <script type="module">
-  import NepaliDatePicker from 'https://cdn.jsdelivr.net/npm/@4mritgiri/npdatetime@0.2.15/picker.js';
+  import NepaliDatePicker from 'https://cdn.jsdelivr.net/npm/@4mritgiri/npdatetime@0.3.0/picker.js';
 
   // Auto-initialize inputs
   NepaliDatePicker.init();
