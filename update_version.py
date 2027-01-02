@@ -72,41 +72,166 @@ def update_version(version: str):
 
     updates = [
         # Rust crate
-        (root / "Cargo.toml", r'^version = ".*"', f'version = "{semver_version}"', "Cargo.toml"),
+        (
+            root / "Cargo.toml",
+            r'^version = ".*"',
+            f'version = "{semver_version}"',
+            "Cargo.toml",
+        ),
         # Python bindings
-        (root / "bindings/python/Cargo.toml", r'^version = ".*"', f'version = "{maturin_version}"', "Python Cargo.toml"),
-        (root / "bindings/python/pyproject.toml", r'version = ".*"', f'version = "{python_version}"', "Python pyproject.toml"),
+        (
+            root / "bindings/python/Cargo.toml",
+            r'^version = ".*"',
+            f'version = "{maturin_version}"',
+            "Python Cargo.toml",
+        ),
+        (
+            root / "bindings/python/pyproject.toml",
+            r'version = ".*"',
+            f'version = "{python_version}"',
+            "Python pyproject.toml",
+        ),
         # JavaScript/WASM
-        (root / "bindings/javascript/Cargo.toml", r'^version = ".*"', f'version = "{semver_version}"', "JavaScript/WASM Cargo.toml"),
-        (root / "bindings/javascript/package.json", r'"version": ".*"', f'"version": "{semver_version}"', "JavaScript package.json"),
+        (
+            root / "bindings/javascript/Cargo.toml",
+            r'^version = ".*"',
+            f'version = "{semver_version}"',
+            "JavaScript/WASM Cargo.toml",
+        ),
+        (
+            root / "bindings/javascript/package.json",
+            r'"version": ".*"',
+            f'"version": "{semver_version}"',
+            "JavaScript package.json",
+        ),
         # Django package
-        (root / "bindings/django/setup.py", r"""^(\s*)version=["'].*["']""", rf'\g<1>version="{python_version}"', "Django setup.py"),
-        (root / "bindings/django/pyproject.toml", r'version = ".*"', f'version = "{python_version}"', "Django pyproject.toml"),
+        (
+            root / "bindings/django/setup.py",
+            r"""^(\s*)version=["'].*["']""",
+            rf'\g<1>version="{python_version}"',
+            "Django setup.py",
+        ),
+        (
+            root / "bindings/django/pyproject.toml",
+            r'version = ".*"',
+            f'version = "{python_version}"',
+            "Django pyproject.toml",
+        ),
         # The picker and the server must share one calendar table, so they are released together.
-        (root / "bindings/django/setup.py", r'"npdatetime>=.*"', f'"npdatetime>={python_version}"', "Django setup.py dependency"),
-        (root / "bindings/django/pyproject.toml", r'"npdatetime>=.*"', f'"npdatetime>={python_version}"', "Django pyproject.toml dependency"),
-        (root / "bindings/django/npdt/__init__.py", r"""^__version__ = ["'].*["']""", f'__version__ = "{python_version}"', "Django __init__.py"),
+        (
+            root / "bindings/django/setup.py",
+            r'"npdatetime>=.*"',
+            f'"npdatetime>={python_version}"',
+            "Django setup.py dependency",
+        ),
+        (
+            root / "bindings/django/pyproject.toml",
+            r'"npdatetime>=.*"',
+            f'"npdatetime>={python_version}"',
+            "Django pyproject.toml dependency",
+        ),
+        (
+            root / "bindings/django/npdt/__init__.py",
+            r"""^__version__ = ["'].*["']""",
+            f'__version__ = "{python_version}"',
+            "Django __init__.py",
+        ),
         # PHP extension
-        (root / "bindings/php/Cargo.toml", r'^version = ".*"', f'version = "{semver_version}"', "PHP Cargo.toml"),
+        (
+            root / "bindings/php/Cargo.toml",
+            r'^version = ".*"',
+            f'version = "{semver_version}"',
+            "PHP Cargo.toml",
+        ),
         # The C library, and Java, .NET and Dart. Go takes its version from the tag.
-        (root / "bindings/c/Cargo.toml", r'^version = ".*"', f'version = "{semver_version}"', "C Cargo.toml"),
-        (root / "bindings/java/pom.xml", r"<version>.*</version><!-- npdatetime -->", f"<version>{semver_version}</version><!-- npdatetime -->", "Java pom.xml"),
-        (root / "bindings/csharp/src/Npdatetime.csproj", r"<Version>.*</Version>", f"<Version>{semver_version}</Version>", ".NET Npdatetime.csproj"),
-        (root / "bindings/dart/pubspec.yaml", r"^version: .*", f"version: {semver_version}", "Dart pubspec.yaml"),
-        (root / "docs/java.md", r"<version>.*</version>", f"<version>{semver_version}</version>", "docs/java.md"),
-        (root / "docs/java.md", r"npdatetime:\d[\w.-]*", f"npdatetime:{semver_version}", "docs/java.md Gradle"),
+        (
+            root / "bindings/c/Cargo.toml",
+            r'^version = ".*"',
+            f'version = "{semver_version}"',
+            "C Cargo.toml",
+        ),
+        (
+            root / "bindings/java/pom.xml",
+            r"<version>.*</version><!-- npdatetime -->",
+            f"<version>{semver_version}</version><!-- npdatetime -->",
+            "Java pom.xml",
+        ),
+        (
+            root / "bindings/csharp/src/Npdatetime.csproj",
+            r"<Version>.*</Version>",
+            f"<Version>{semver_version}</Version>",
+            ".NET Npdatetime.csproj",
+        ),
+        (
+            root / "bindings/dart/pubspec.yaml",
+            r"^version: .*",
+            f"version: {semver_version}",
+            "Dart pubspec.yaml",
+        ),
+        (
+            root / "docs/java.md",
+            r"<version>.*</version>",
+            f"<version>{semver_version}</version>",
+            "docs/java.md",
+        ),
+        (
+            root / "docs/java.md",
+            r"npdatetime:\d[\w.-]*",
+            f"npdatetime:{semver_version}",
+            "docs/java.md Gradle",
+        ),
         # The WASM package kept in the repository, and the lock file of the Python bindings
-        (root / "bindings/django/npdt/static/npdt/js/pkg/package.json", r'"version": ".*"', f'"version": "{semver_version}"', "Django WASM package.json"),
-        (root / "bindings/python/uv.lock", r'(name = "npdatetime"\nversion = )".*"', rf'\g<1>"{python_version}"', "Python uv.lock"),
+        (
+            root / "bindings/django/npdt/static/npdt/js/pkg/package.json",
+            r'"version": ".*"',
+            f'"version": "{semver_version}"',
+            "Django WASM package.json",
+        ),
+        (
+            root / "bindings/python/uv.lock",
+            r'(name = "npdatetime"\nversion = )".*"',
+            rf'\g<1>"{python_version}"',
+            "Python uv.lock",
+        ),
         # Documentation and website. The website itself reads package.json.
-        (root / "README.md", r'^npdatetime = ".*"', f'npdatetime = "{semver_version}"', "README.md"),
-        (root / "bindings/django/README.md", r"^- npdatetime >= .*", f"- npdatetime >= {python_version}", "Django README.md"),
-        (root / "bindings/javascript/README.md", r"badge/version-.*?-green", f"badge/version-{semver_version.replace('-', '--')}-green", "JavaScript README.md badge"),
-        (root / "bindings/javascript/README.md", CDN_VERSION, f"@4mritgiri/npdatetime@{semver_version}", "JavaScript README.md CDN"),
-        (root / "docs/picker.md", CDN_VERSION, f"@4mritgiri/npdatetime@{semver_version}", "docs/picker.md"),
+        (
+            root / "README.md",
+            r'^npdatetime = ".*"',
+            f'npdatetime = "{semver_version}"',
+            "README.md",
+        ),
+        (
+            root / "bindings/django/README.md",
+            r"^- npdatetime >= .*",
+            f"- npdatetime >= {python_version}",
+            "Django README.md",
+        ),
+        (
+            root / "bindings/javascript/README.md",
+            r"badge/version-.*?-green",
+            f"badge/version-{semver_version.replace('-', '--')}-green",
+            "JavaScript README.md badge",
+        ),
+        (
+            root / "bindings/javascript/README.md",
+            CDN_VERSION,
+            f"@4mritgiri/npdatetime@{semver_version}",
+            "JavaScript README.md CDN",
+        ),
+        (
+            root / "docs/picker.md",
+            CDN_VERSION,
+            f"@4mritgiri/npdatetime@{semver_version}",
+            "docs/picker.md",
+        ),
         # What was not released yet belongs to this version.
         (root / "CHANGELOG.md", r"^## Unreleased$", f"## {version}", "CHANGELOG.md"),
-        (root / "bindings/django/CHANGELOG.md", r"^## Unreleased$", f"## {version}", "Django CHANGELOG.md"),
+        (
+            root / "bindings/django/CHANGELOG.md",
+            r"^## Unreleased$",
+            f"## {version}",
+            "Django CHANGELOG.md",
+        ),
     ]
 
     success_count = 0

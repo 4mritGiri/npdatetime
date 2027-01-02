@@ -104,7 +104,9 @@ const dayPage = (day) => `<!doctype html>
 <link rel="canonical" href="${URL_OF_SITE}patro/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="npdatetime">
-${Object.entries(tags(day, `patro/${day.id}`)).map(([name, value]) => `<meta property="${name}" content="${escape(value)}">`).join("\n")}
+${Object.entries(tags(day, `patro/${day.id}`))
+  .map(([name, value]) => `<meta property="${name}" content="${escape(value)}">`)
+  .join("\n")}
 <meta name="twitter:card" content="summary_large_image">
 <script>location.replace("./?date=BS:${day.id}" + location.hash)</script>
 <p><a href="./?date=BS:${day.id}">${escape(day.title)}</a></p>
@@ -139,7 +141,9 @@ try {
     await page.waitForFunction(() => window.ready);
     await page.evaluate(() => window.draw(20000)); // the fonts are loaded when they are first used
     await page.evaluate(() => document.fonts.ready.then(() => undefined));
-    const missing = await page.evaluate(() => ["Eczar", "Mukta", "Alegreya Sans"].filter((x) => ![...document.fonts].some((f) => f.family.replace(/"/g, "") === x && f.status === "loaded")));
+    const missing = await page.evaluate(() =>
+      ["Eczar", "Mukta", "Alegreya Sans"].filter((x) => ![...document.fonts].some((f) => f.family.replace(/"/g, "") === x && f.status === "loaded")),
+    );
     if (missing.length) throw new Error(`Fonts are missing: ${missing}`);
     return page;
   };

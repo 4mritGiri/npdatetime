@@ -36,8 +36,12 @@ class EventForm(forms.ModelForm):
         model = Event
         fields = ["title", "event_type", "start_date_bs", "end_date_bs", "description"]
         widgets = {
-            "start_date_bs": NepaliDatePickerWidget(mode="BS", language="en", theme="light"),
-            "end_date_bs": NepaliDatePickerWidget(mode="BS", language="en", theme="light"),
+            "start_date_bs": NepaliDatePickerWidget(
+                mode="BS", language="en", theme="light"
+            ),
+            "end_date_bs": NepaliDatePickerWidget(
+                mode="BS", language="en", theme="light"
+            ),
             "description": forms.Textarea(attrs={"rows": 4}),
         }
 
@@ -47,7 +51,9 @@ class EventForm(forms.ModelForm):
         end = cleaned_data.get("end_date_bs")
 
         if start and end and end < start:
-            raise forms.ValidationError("End date must be after or equal to start date.")
+            raise forms.ValidationError(
+                "End date must be after or equal to start date."
+            )
 
         return cleaned_data
 
@@ -102,7 +108,9 @@ class DateRangeSearchForm(forms.Form):
         },
     )
 
-    event_type = forms.ChoiceField(choices=[("", "All")] + Event.EVENT_TYPES, required=False)
+    event_type = forms.ChoiceField(
+        choices=[("", "All")] + Event.EVENT_TYPES, required=False
+    )
 
 
 # --- Standalone form examples (not tied to a model) ---

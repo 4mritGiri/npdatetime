@@ -52,14 +52,18 @@ def main():
         shutil.copytree(pkg_dir, dest_pkg)
         print("   ✓ WASM bindings copied")
     else:
-        print("   ⚠ Warning: WASM pkg directory not found. Run 'wasm-pack build' first.")
+        print(
+            "   ⚠ Warning: WASM pkg directory not found. Run 'wasm-pack build' first."
+        )
 
     print("\n✅ Assets built successfully!")
     print("\n📝 Summary:")
     print("   - picker.js → picker.min.js")
     print("   - picker.css → picker.css")
     print("   - pkg/ → js/pkg/")
-    print("\n💡 Tip: Run 'python build_assets.py' whenever you update the JavaScript/CSS files")
+    print(
+        "\n💡 Tip: Run 'python build_assets.py' whenever you update the JavaScript/CSS files"
+    )
 
 
 if __name__ == "__main__":

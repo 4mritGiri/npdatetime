@@ -36,7 +36,14 @@ function ground(size) {
     if (Math.abs(maps[0] - 128) > 6 || Math.abs(maps[1] - 128) > 6) maps = null;
   }
   const n = size * size;
-  const made = { cover: new Float32Array(n), colour: new Float32Array(n * 3), looks: new Float32Array(n * 3), depth: new Float32Array(n), x: new Float32Array(n), y: new Float32Array(n) };
+  const made = {
+    cover: new Float32Array(n),
+    colour: new Float32Array(n * 3),
+    looks: new Float32Array(n * 3),
+    depth: new Float32Array(n),
+    x: new Float32Array(n),
+    y: new Float32Array(n),
+  };
   const radius = (size / 2) * FILE_RADIUS;
   for (let i = 0; i < n; i++) {
     const column = i % size;
@@ -56,7 +63,7 @@ function ground(size) {
     const grey = (rgb[0] + rgb[1] + rgb[2]) / 3;
     for (let k = 0; k < 3; k++) {
       made.looks[i * 3 + k] = look[k] / long;
-      made.colour[i * 3 + k] = (((grey + rgb[k]) / 2 / 255) ** 2.2) * 1.45; // as light, and half as colourful
+      made.colour[i * 3 + k] = ((grey + rgb[k]) / 2 / 255) ** 2.2 * 1.45; // as light, and half as colourful
     }
     [made.x[i], made.y[i], made.depth[i]] = [x, y, z];
   }
@@ -137,7 +144,14 @@ export function drawMoon(box, moment, phase, live) {
     box.dataset.rows = key;
     box.replaceChildren(
       el("div", { className: "np-luna-face" }, el("div"), el("b"), el("span", {})),
-      el("dl", { className: "np-answers" }, ...Object.keys(rows).flatMap((name) => [el("dt", {}, name), el("dd", {}, el("span"), ...(name === "Direction" ? [el("i", { className: "np-arrow", ariaHidden: "true" }, "↑")] : []))])),
+      el(
+        "dl",
+        { className: "np-answers" },
+        ...Object.keys(rows).flatMap((name) => [
+          el("dt", {}, name),
+          el("dd", {}, el("span"), ...(name === "Direction" ? [el("i", { className: "np-arrow", ariaHidden: "true" }, "↑")] : [])),
+        ]),
+      ),
     );
   }
   const [picture, percent, name] = box.firstChild.children;
@@ -158,7 +172,16 @@ export function drawMoon(box, moment, phase, live) {
 }
 
 /* ---- through a lunar month ---- */
-const PRESETS = [["New moon", 0], ["Waxing crescent", 45], ["First quarter", 90], ["Waxing gibbous", 135], ["Full moon", 180], ["Waning gibbous", 225], ["Last quarter", 270], ["Waning crescent", 315]];
+const PRESETS = [
+  ["New moon", 0],
+  ["Waxing crescent", 45],
+  ["First quarter", 90],
+  ["Waxing gibbous", 135],
+  ["Full moon", 180],
+  ["Waning gibbous", 225],
+  ["Last quarter", 270],
+  ["Waning crescent", 315],
+];
 const [CX, CY, R] = [196, 150, 96];
 
 /** The model in `box`. Returns a function that puts it on a day, by its elongation and phase, unless someone is using it. */
@@ -169,10 +192,13 @@ export function moonMonth(box) {
   let follows = true;
   let frame = 0;
   const on = (a, r = R) => [CX - r * Math.cos((a * Math.PI) / 180), CY + r * Math.sin((a * Math.PI) / 180)];
-  const marks = PRESETS.map(([, a]) => on(a)).map(([x, y]) => `<circle class="mark" cx="${x}" cy="${y}" r="3"/>`).join("");
+  const marks = PRESETS.map(([, a]) => on(a))
+    .map(([x, y]) => `<circle class="mark" cx="${x}" cy="${y}" r="3"/>`)
+    .join("");
   const rays = [-34, 0, 34].map((y) => `<path class="ray" d="M46 ${CY + y}H84M78 ${CY + y - 4}l7 4l-7 4"/>`).join("");
   const options = (rows) => rows.map(([value, text]) => `<option value="${value}">${text}</option>`).join("");
-  const sky = (id, title, facing, left, right) => `<div class="np-sky-view" data-sky="${id}"><b>${title}</b><small>${facing}</small><div><span>${left}</span><div></div><span>${right}</span></div><small class="np-side"></small></div>`;
+  const sky = (id, title, facing, left, right) =>
+    `<div class="np-sky-view" data-sky="${id}"><b>${title}</b><small>${facing}</small><div><span>${left}</span><div></div><span>${right}</span></div><small class="np-side"></small></div>`;
   box.innerHTML = `<div class="np-orbit-top">
       <svg class="np-orbit" viewBox="0 0 320 300" role="img" aria-label="The moon on its way around the Earth, seen from above the North Pole, with the sun on the left">
         <defs><linearGradient id="np-sunlight"><stop offset="0" stop-color="#ffc83d" stop-opacity=".5"/><stop offset="1" stop-color="#ffc83d" stop-opacity="0"/></linearGradient></defs>
@@ -189,7 +215,11 @@ export function moonMonth(box) {
       <label class="np-slide">Day of the lunar month <input type="range" min="0" max="29.5" step="0.1"></label><output></output>
       <button type="button" class="np-play"></button>
       <label>Phase <select data-set="phase">${options([["day", "The chosen day"], ["own", "Your own"], ...PRESETS.map(([name, a]) => [a, name])])}</select></label>
-      <label>Seen from <select data-set="sky">${options([["both", "Both"], ["north", "Nepal, the north"], ["south", "The south"]])}</select></label>
+      <label>Seen from <select data-set="sky">${options([
+        ["both", "Both"],
+        ["north", "Nepal, the north"],
+        ["south", "The south"],
+      ])}</select></label>
     </div>`;
   const q = (selector) => box.querySelector(selector);
   const [phase, tithi, lit, degrees] = box.querySelectorAll(".np-orbit-says dd");
@@ -212,7 +242,12 @@ export function moonMonth(box) {
       const place = view.querySelector(":scope > div > div");
       const moon = face(150, angle, south ? { edge: grows ? 90 : 270, north: 180 } : {}, place.firstChild);
       if (!moon.parentNode) place.append(moon);
-      view.querySelector(".np-side").textContent = names.name === "New moon" ? "Dark" : names.name === "Full moon" ? "All lit" : `Lit on the ${grows === south ? "left" : "right"}, it ${grows ? "grows" : "shrinks"}`;
+      view.querySelector(".np-side").textContent =
+        names.name === "New moon"
+          ? "Dark"
+          : names.name === "Full moon"
+            ? "All lit"
+            : `Lit on the ${grows === south ? "left" : "right"}, it ${grows ? "grows" : "shrinks"}`;
     }
     phase.replaceChildren(`${names.name} `, el("span", { lang: "ne" }, names.nameNp));
     tithi.replaceChildren(`${names.tithi} `, el("span", { lang: "ne" }, names.tithiNp));

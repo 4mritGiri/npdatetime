@@ -69,9 +69,35 @@ def get_nepali_month_names(language="en"):
     Returns:
         list: List of month names
     """
-    months_en = ["Baisakh", "Jestha", "Ashadh", "Shrawan", "Bhadra", "Ashwin", "Kartik", "Mangshir", "Poush", "Magh", "Falgun", "Chaitra"]
+    months_en = [
+        "Baisakh",
+        "Jestha",
+        "Ashadh",
+        "Shrawan",
+        "Bhadra",
+        "Ashwin",
+        "Kartik",
+        "Mangshir",
+        "Poush",
+        "Magh",
+        "Falgun",
+        "Chaitra",
+    ]
 
-    months_np = ["बैशाख", "जेठ", "असार", "साउन", "भदौ", "असोज", "कात्तिक", "मंसिर", "पुस", "माघ", "फागुन", "चैत"]
+    months_np = [
+        "बैशाख",
+        "जेठ",
+        "असार",
+        "साउन",
+        "भदौ",
+        "असोज",
+        "कात्तिक",
+        "मंसिर",
+        "पुस",
+        "माघ",
+        "फागुन",
+        "चैत",
+    ]
 
     return months_np if language == "np" else months_en
 

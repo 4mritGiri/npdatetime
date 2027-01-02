@@ -36,7 +36,10 @@ function draw() {
     ["Sun in Kathmandu", `Rises ${sunrise}, sets ${sunset}`, ""],
   ];
   $("np-answers").replaceChildren(
-    ...rows.flatMap(([name, value, code]) => [el("dt", {}, name), el("dd", {}, el("span", name === "नेपाली" ? { lang: "ne" } : {}, value), ...(code ? [copyable(code)] : []))]),
+    ...rows.flatMap(([name, value, code]) => [
+      el("dt", {}, name),
+      el("dd", {}, el("span", name === "नेपाली" ? { lang: "ne" } : {}, value), ...(code ? [copyable(code)] : [])),
+    ]),
   );
 
   const { y, m } = CALENDARS.BS.parts(day);
@@ -65,7 +68,14 @@ function copyable(code) {
   return button;
 }
 
-const between = new NepaliDatePicker($("np-from"), { kind: "range", mode: "AD", displayCalendar: "BS", showFiscalQuarter: false, showHint: false, onChange: count });
+const between = new NepaliDatePicker($("np-from"), {
+  kind: "range",
+  mode: "AD",
+  displayCalendar: "BS",
+  showFiscalQuarter: false,
+  showHint: false,
+  onChange: count,
+});
 function count() {
   const [a, b] = between.value || [];
   if (a === undefined || b === null || b === undefined) {

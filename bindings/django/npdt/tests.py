@@ -174,7 +174,9 @@ class NepaliDateRangeWidgetTest(TestCase):
 
     def test_decompress_range(self):
         widget = NepaliDateRangeWidget()
-        self.assertEqual(widget.decompress("2082-01-01 to 2082-01-15"), ["2082-01-01", "2082-01-15"])
+        self.assertEqual(
+            widget.decompress("2082-01-01 to 2082-01-15"), ["2082-01-01", "2082-01-15"]
+        )
 
     def test_decompress_single(self):
         widget = NepaliDateRangeWidget()
@@ -211,23 +213,76 @@ class HolidayProviderTest(TestCase):
 
     # AD dates of the published calendars. AD, because that is what cannot be argued about.
     PUBLISHED_FESTIVALS = {
-        "Buddha Jayanti": ("2018-04-30", "2023-05-05", "2024-05-23", "2025-05-12", "2026-05-01"),
+        "Buddha Jayanti": (
+            "2018-04-30",
+            "2023-05-05",
+            "2024-05-23",
+            "2025-05-12",
+            "2026-05-01",
+        ),
         "Janai Purnima": ("2023-08-31", "2024-08-19", "2025-08-09", "2026-08-28"),
-        "Gai Jatra": ("2022-08-12", "2023-08-31", "2024-08-20", "2025-08-10", "2026-08-29"),
-        "Krishna Janmashtami": ("2018-09-02", "2022-08-19", "2023-09-06", "2024-08-26", "2026-09-04"),
-        "Kushe Aushi (Father's Day)": ("2023-09-14", "2024-09-02", "2025-08-23", "2026-09-11"),
+        "Gai Jatra": (
+            "2022-08-12",
+            "2023-08-31",
+            "2024-08-20",
+            "2025-08-10",
+            "2026-08-29",
+        ),
+        "Krishna Janmashtami": (
+            "2018-09-02",
+            "2022-08-19",
+            "2023-09-06",
+            "2024-08-26",
+            "2026-09-04",
+        ),
+        "Kushe Aushi (Father's Day)": (
+            "2023-09-14",
+            "2024-09-02",
+            "2025-08-23",
+            "2026-09-11",
+        ),
         "Haritalika Teej": ("2023-09-18", "2024-09-06", "2025-08-26", "2026-09-14"),
         "Rishi Panchami": ("2023-09-19", "2024-09-08", "2025-08-28", "2026-09-15"),
         "Indra Jatra": ("2019-09-13", "2025-09-06"),
-        "Dashain (Ghatasthapana)": ("2020-10-17", "2023-10-15", "2024-10-03", "2025-09-22", "2026-10-11"),
+        "Dashain (Ghatasthapana)": (
+            "2020-10-17",
+            "2023-10-15",
+            "2024-10-03",
+            "2025-09-22",
+            "2026-10-11",
+        ),
         "Phulpati": ("2023-10-21", "2024-10-10", "2025-09-29", "2026-10-17"),
-        "Maha Ashtami": ("2020-10-24", "2023-10-22", "2024-10-11", "2025-09-30", "2026-10-18"),
-        "Maha Nawami": ("2020-10-25", "2023-10-23", "2024-10-11", "2025-10-01", "2026-10-20"),
-        "Vijaya Dashami": ("2020-10-26", "2023-10-24", "2024-10-12", "2025-10-02", "2026-10-21"),
+        "Maha Ashtami": (
+            "2020-10-24",
+            "2023-10-22",
+            "2024-10-11",
+            "2025-09-30",
+            "2026-10-18",
+        ),
+        "Maha Nawami": (
+            "2020-10-25",
+            "2023-10-23",
+            "2024-10-11",
+            "2025-10-01",
+            "2026-10-20",
+        ),
+        "Vijaya Dashami": (
+            "2020-10-26",
+            "2023-10-24",
+            "2024-10-12",
+            "2025-10-02",
+            "2026-10-21",
+        ),
         "Kojagrat Purnima": ("2023-10-28", "2024-10-16", "2025-10-06", "2026-10-25"),
         "Tihar (Laxmi Puja)": ("2023-11-12", "2024-10-31", "2025-10-20", "2026-11-08"),
         "Tihar (Mha Puja)": ("2023-11-14", "2024-11-02", "2025-10-22", "2026-11-10"),
-        "Tihar (Bhai Tika)": ("2020-11-16", "2023-11-15", "2024-11-03", "2025-10-23", "2026-11-11"),
+        "Tihar (Bhai Tika)": (
+            "2020-11-16",
+            "2023-11-15",
+            "2024-11-03",
+            "2025-10-23",
+            "2026-11-11",
+        ),
         "Chhath": ("2023-11-19", "2024-11-07", "2025-10-27", "2026-11-15"),
         "Shree Panchami": ("2024-02-14", "2025-02-03", "2026-01-23", "2027-02-11"),
         "Shivaratri": ("2024-03-08", "2025-02-26", "2026-02-15", "2027-03-06"),
@@ -239,14 +294,22 @@ class HolidayProviderTest(TestCase):
     def test_festivals_fall_on_the_published_days(self):
         provider = NepalPublicHolidays()
         fixed = {"New Year", "Constitution Day", "Maghe Sankranti", "Labour Day"}
-        self.assertEqual(set(self.PUBLISHED_FESTIVALS) | fixed, {h.name for year in (2082, 2083) for h in provider.get_holidays(year)})
+        self.assertEqual(
+            set(self.PUBLISHED_FESTIVALS) | fixed,
+            {h.name for year in (2082, 2083) for h in provider.get_holidays(year)},
+        )
         for name, published in self.PUBLISHED_FESTIVALS.items():
             for text in published:
                 ad = datetime.date.fromisoformat(text)
                 bs = NepaliDate.from_gregorian(ad.year, ad.month, ad.day)
                 with self.subTest(name=name, ad=text):
-                    holidays = [(h.date, h.name) for h in provider.get_holidays(bs.year, bs.month)]
-                    self.assertIn((f"{bs.year}-{bs.month:02d}-{bs.day:02d}", name), holidays)
+                    holidays = [
+                        (h.date, h.name)
+                        for h in provider.get_holidays(bs.year, bs.month)
+                    ]
+                    self.assertIn(
+                        (f"{bs.year}-{bs.month:02d}-{bs.day:02d}", name), holidays
+                    )
 
     def test_each_holiday_comes_once_a_year_and_in_order(self):
         for year in range(2050, 2100):
@@ -255,7 +318,11 @@ class HolidayProviderTest(TestCase):
                 dates = [h.date for h in holidays]
                 self.assertEqual(dates, sorted(dates))
                 # Chaitra Dashain and Ram Nawami can move over New Year
-                names = [h.name for h in holidays if h.name not in ("Chaitra Dashain", "Ram Nawami")]
+                names = [
+                    h.name
+                    for h in holidays
+                    if h.name not in ("Chaitra Dashain", "Ram Nawami")
+                ]
                 self.assertEqual(len(names), 25 if year >= 2072 else 24)
                 self.assertEqual(len(set(names)), len(names))
 
@@ -267,7 +334,9 @@ class HolidayProviderTest(TestCase):
         self.assertTrue(provider.get_holidays(2100))
 
     def test_static_provider(self):
-        provider = StaticHolidayProvider(["2082-01-01", "2082-06-20"], name="Test Holiday")
+        provider = StaticHolidayProvider(
+            ["2082-01-01", "2082-06-20"], name="Test Holiday"
+        )
         holidays = provider.get_holidays(2082)
         self.assertEqual(len(holidays), 2)
         self.assertEqual(holidays[0].name, "Test Holiday")
@@ -443,10 +512,17 @@ class PickerDefaultsTest(SimpleTestCase):
         self.assertEqual(picker_config(html)["displayCalendar"], "BS")
 
     def test_given_mode_is_shown_first(self):
-        self.assertEqual(picker_config(NepaliDatePickerWidget(mode="AD").render("due", ""))["displayCalendar"], "AD")
+        self.assertEqual(
+            picker_config(NepaliDatePickerWidget(mode="AD").render("due", ""))[
+                "displayCalendar"
+            ],
+            "AD",
+        )
 
     def test_only_differences_from_the_defaults_are_sent(self):
-        config = picker_config(NepaliDatePickerWidget(density="compact", weekly_off=[6]).render("due", ""))
+        config = picker_config(
+            NepaliDatePickerWidget(density="compact", weekly_off=[6]).render("due", "")
+        )
         self.assertEqual(config["density"], "compact")
         self.assertEqual(config["weeklyOff"], [6])
         for name in ("calendars", "digits", "format", "closedPeriods"):
@@ -459,12 +535,21 @@ class PickerDefaultsTest(SimpleTestCase):
 
         tags = re.findall(r"<script [^>]*></script>", str(DueForm().media))
         self.assertEqual(len(tags), 1)
-        self.assertInHTML('<script type="module" src="/static/npdt/js/picker.min.js"></script>', tags[0])
+        self.assertInHTML(
+            '<script type="module" src="/static/npdt/js/picker.min.js"></script>',
+            tags[0],
+        )
 
     def test_date_objects_name_their_calendar(self):
-        widget = NepaliDatePickerWidget(mode="BS", min_date=datetime.date(2026, 4, 14), max_date=NepaliDate(2083, 12, 30))
+        widget = NepaliDatePickerWidget(
+            mode="BS",
+            min_date=datetime.date(2026, 4, 14),
+            max_date=NepaliDate(2083, 12, 30),
+        )
         config = picker_config(widget.render("due", ""))
-        self.assertEqual((config["minDate"], config["maxDate"]), ("AD:2026-04-14", "BS:2083-12-30"))
+        self.assertEqual(
+            (config["minDate"], config["maxDate"]), ("AD:2026-04-14", "BS:2083-12-30")
+        )
 
     def test_bad_option_value(self):
         with self.assertRaises(ValueError):
@@ -476,21 +561,34 @@ class PickerDefaultsTest(SimpleTestCase):
     )
     def test_project_settings(self):
         config = picker_config(NepaliDatePickerWidget().render("due", ""))
-        self.assertEqual((config["language"], config["calendars"], config["weeklyOff"]), ("en", "bs", [6]))
-        self.assertEqual(config["themeOptions"], {"brandColor": "#8a1f3c", "corners": "square"})
+        self.assertEqual(
+            (config["language"], config["calendars"], config["weeklyOff"]),
+            ("en", "bs", [6]),
+        )
+        self.assertEqual(
+            config["themeOptions"], {"brandColor": "#8a1f3c", "corners": "square"}
+        )
         self.assertEqual(NepaliDatePickerWidget(language="np").language, "np")
 
     def test_unknown_project_setting(self):
-        with override_settings(NPDT_DEFAULTS={"langauge": "en"}), self.assertRaises(ImproperlyConfigured):
+        with (
+            override_settings(NPDT_DEFAULTS={"langauge": "en"}),
+            self.assertRaises(ImproperlyConfigured),
+        ):
             NepaliDatePickerWidget()
-        with override_settings(NPDT_THEME={"brand": "#fff"}), self.assertRaises(ImproperlyConfigured):
+        with (
+            override_settings(NPDT_THEME={"brand": "#fff"}),
+            self.assertRaises(ImproperlyConfigured),
+        ):
             NepaliDatePickerWidget().render("due", "")
 
 
 class HeaderOrderTest(SimpleTestCase):
     def test_month_first_reaches_the_picker(self):
         widget = NepaliDatePickerWidget(header_order="month-year")
-        options = json.loads(widget.get_context("date", None, {})["widget"]["picker_options"])
+        options = json.loads(
+            widget.get_context("date", None, {})["widget"]["picker_options"]
+        )
         self.assertEqual(options["headerOrder"], "month-year")
 
     def test_other_orders_are_refused(self):
@@ -507,33 +605,52 @@ class LimitsInEitherCalendarTest(SimpleTestCase):
         self.assertEqual(ctx.exception.code, code)
 
     def test_bs_limit_on_an_ad_field(self):
-        widget = NepaliDatePickerWidget(mode="AD", min_date="2083-01-01")  # 14 April 2026
+        widget = NepaliDatePickerWidget(
+            mode="AD", min_date="2083-01-01"
+        )  # 14 April 2026
         self.refused(widget, "2026-04-13", "min_date")
         widget.validate_date("2026-04-14")
 
     def test_ad_holiday_list_on_a_bs_field(self):
         day = datetime.date.today()
         bs = NepaliDate.from_gregorian(day.year, day.month, day.day).format("%Y-%m-%d")
-        self.refused(NepaliDatePickerWidget(mode="BS", disabled_dates=[day.isoformat()]), bs, "disabled_date")
+        self.refused(
+            NepaliDatePickerWidget(mode="BS", disabled_dates=[day.isoformat()]),
+            bs,
+            "disabled_date",
+        )
 
     def test_weekly_off_is_the_same_in_both_calendars(self):
-        for mode, saturday, sunday in (("BS", "2083-01-05", "2083-01-06"), ("AD", "2026-04-18", "2026-04-19")):
+        for mode, saturday, sunday in (
+            ("BS", "2083-01-05", "2083-01-06"),
+            ("AD", "2026-04-18", "2026-04-19"),
+        ):
             both = NepaliDatePickerWidget(mode=mode, disable_weekends=True)
             self.refused(both, saturday, "disabled_weekend")
             self.refused(both, sunday, "disabled_weekend")
-            one = NepaliDatePickerWidget(mode=mode, disable_weekends=True, weekly_off=[6])
+            one = NepaliDatePickerWidget(
+                mode=mode, disable_weekends=True, weekly_off=[6]
+            )
             self.refused(one, saturday, "disabled_weekend")
             one.validate_date(sunday)
 
     def test_closed_period_and_future(self):
-        widget = NepaliDatePickerWidget(mode="BS", closed_periods=[(None, "2082-12-30", "Books are closed")])
+        widget = NepaliDatePickerWidget(
+            mode="BS", closed_periods=[(None, "2082-12-30", "Books are closed")]
+        )
         self.refused(widget, "2082-12-30", "closed_period")
         widget.validate_date("2083-01-01")
-        self.refused(NepaliDatePickerWidget(mode="BS", disable_future_dates=True), "2099-01-01", "future_date")
+        self.refused(
+            NepaliDatePickerWidget(mode="BS", disable_future_dates=True),
+            "2099-01-01",
+            "future_date",
+        )
 
     def test_dates_that_do_not_exist(self):
         self.refused(NepaliDatePickerWidget(mode="BS"), "2083-08-30", "invalid_date")
-        self.refused(NepaliDatePickerWidget(mode="BS"), "? 2083-08-30", "invalid_format")
+        self.refused(
+            NepaliDatePickerWidget(mode="BS"), "? 2083-08-30", "invalid_format"
+        )
 
 
 class FixedHolidaysTest(SimpleTestCase):
@@ -545,30 +662,50 @@ class FixedHolidaysTest(SimpleTestCase):
 
     def test_labour_day_is_1_may_every_year(self):
         for year in range(2080, 2090):
-            (labour_day,) = [h for h in NepalPublicHolidays().get_holidays(year) if h.name == "Labour Day"]
-            self.assertEqual(NepaliDate(*map(int, labour_day.date.split("-"))).to_gregorian()[1:], (5, 1))
+            (labour_day,) = [
+                h
+                for h in NepalPublicHolidays().get_holidays(year)
+                if h.name == "Labour Day"
+            ]
+            self.assertEqual(
+                NepaliDate(*map(int, labour_day.date.split("-"))).to_gregorian()[1:],
+                (5, 1),
+            )
 
 
 class RangePickerTest(SimpleTestCase):
     def test_one_picker_drives_two_inputs(self):
-        html = NepaliDateRangeWidget(mode="BS").render("period", "2083-01-01 to 2083-01-31")
+        html = NepaliDateRangeWidget(mode="BS").render(
+            "period", "2083-01-01 to 2083-01-31"
+        )
         self.assertIn('name="period_0"', html)
         self.assertIn('name="period_1"', html)
         self.assertEqual(html.count("data-npdate-config"), 1)
         self.assertEqual(html.count("data-npdate-end"), 1)
         self.assertEqual(picker_config(html)["kind"], "range")
-        self.assertEqual(picker_config(NepaliDateRangeWidget(kind="period").render("p", ""))["kind"], "period")
+        self.assertEqual(
+            picker_config(NepaliDateRangeWidget(kind="period").render("p", ""))["kind"],
+            "period",
+        )
 
     def test_half_a_range_is_an_error(self):
         field = NepaliDateRangeField(mode="BS", required=False)
-        value = field.widget.value_from_datadict({"p_0": "2083-01-01", "p_1": ""}, {}, "p")
+        value = field.widget.value_from_datadict(
+            {"p_0": "2083-01-01", "p_1": ""}, {}, "p"
+        )
         with self.assertRaises(ValidationError):
             field.clean(value)
-        self.assertEqual(field.widget.value_from_datadict({"p_0": "", "p_1": ""}, {}, "p"), "")
+        self.assertEqual(
+            field.widget.value_from_datadict({"p_0": "", "p_1": ""}, {}, "p"), ""
+        )
 
     def test_limits_apply_to_both_ends(self):
-        field = NepaliDateRangeField(mode="BS", widget_kwargs={"max_date": "2083-01-31"})
-        self.assertEqual(field.clean("2083-01-01 to 2083-01-31"), "2083-01-01 to 2083-01-31")
+        field = NepaliDateRangeField(
+            mode="BS", widget_kwargs={"max_date": "2083-01-31"}
+        )
+        self.assertEqual(
+            field.clean("2083-01-01 to 2083-01-31"), "2083-01-01 to 2083-01-31"
+        )
         for value in ("2083-01-01 to 2083-02-01", "2083-08-30 to 2083-09-01"):
             with self.assertRaises(ValidationError):
                 field.clean(value)
@@ -583,7 +720,12 @@ class FieldCalendarTest(SimpleTestCase):
         self.assertEqual(field.formfield().widget.display_calendar, "BS")
 
     def test_form_field_follows_the_calendar_of_its_widget(self):
-        self.assertEqual(NepaliDateField(widget=NepaliDatePickerWidget(mode="BS")).clean("2083-09-16"), "2083-09-16")
+        self.assertEqual(
+            NepaliDateField(widget=NepaliDatePickerWidget(mode="BS")).clean(
+                "2083-09-16"
+            ),
+            "2083-09-16",
+        )
 
 
 class TemplateTagTest(SimpleTestCase):
@@ -627,7 +769,13 @@ class CalendarDataTest(SimpleTestCase):
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / "calendar.json"
             path.write_text(json.dumps({"years": self.YEARS}))
-            for source in (self.YEARS, json.dumps(self.YEARS), path, str(path), lambda: self.YEARS):
+            for source in (
+                self.YEARS,
+                json.dumps(self.YEARS),
+                path,
+                str(path),
+                lambda: self.YEARS,
+            ):
                 self._reset()
                 self.assertEqual(self._sync(source), {2083: self.CORRECTED}, source)
 
@@ -651,22 +799,36 @@ class CalendarDataTest(SimpleTestCase):
         self.assertIs(date.is_confirmed, True)
         self.assertEqual(self._options()["calendarData"], {"confirmed": later})
         self._sync({"confirmed": later, **self.YEARS})
-        self.assertEqual(self._options()["calendarData"], {"confirmed": later, **self.YEARS})
+        self.assertEqual(
+            self._options()["calendarData"], {"confirmed": later, **self.YEARS}
+        )
         self._sync(None)
         self.assertNotIn("calendarData", self._options())
         self.assertNotIn("warnUnconfirmed", self._options())
-        context = NepaliDatePickerWidget(warn_unconfirmed=True).get_context("d", None, {})
-        self.assertIs(json.loads(context["widget"]["picker_options"])["warnUnconfirmed"], True)
+        context = NepaliDatePickerWidget(warn_unconfirmed=True).get_context(
+            "d", None, {}
+        )
+        self.assertIs(
+            json.loads(context["widget"]["picker_options"])["warnUnconfirmed"], True
+        )
 
     def test_data_that_cannot_be_right_changes_nothing(self):
         self._sync(self.YEARS)
         longer = [32, *self.USUAL[1:]]
-        for bad in ({"2083": longer}, {"2083": [31]}, "{", "no.such.function", "/no/such/file.json"):
+        for bad in (
+            {"2083": longer},
+            {"2083": [31]},
+            "{",
+            "no.such.function",
+            "/no/such/file.json",
+        ):
             with self.assertLogs("npdt.calendar_data", "ERROR"):
                 self.assertEqual(self._sync(bad), {2083: self.CORRECTED})
 
     def test_check_uses_nothing(self):
-        self.assertEqual(calendar_data.check(json.dumps(self.YEARS)), {2083: self.CORRECTED})
+        self.assertEqual(
+            calendar_data.check(json.dumps(self.YEARS)), {2083: self.CORRECTED}
+        )
         self.assertEqual(calendar_data.check(""), {})
         for bad in ('{"2083": [31]}', "{"):
             with self.assertRaises(ValueError):

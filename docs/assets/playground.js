@@ -213,7 +213,9 @@ document.querySelectorAll("[data-call]").forEach((button) =>
   button.addEventListener("click", () => {
     const call = button.dataset.call;
     if (call === "setValue") {
-      const [start, end] = $("set-value").value.trim().split(/\s+to\s+/);
+      const [start, end] = $("set-value")
+        .value.trim()
+        .split(/\s+to\s+/);
       if (picker.endInput) picker.endInput.value = end || start;
       picker.setValue(start);
       remember();
@@ -247,9 +249,7 @@ function drawCode() {
   document.querySelectorAll("[data-language]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.language === language));
   const calendar = values.mode || "AD";
   const value = days?.map((day) => iso(day, calendar)).join(" to ") || "";
-  $("files").replaceChildren(
-    ...snippet(language, values, { version, value }).map(({ file, code }) => codeWindow(file, code)),
-  );
+  $("files").replaceChildren(...snippet(language, values, { version, value }).map(({ file, code }) => codeWindow(file, code)));
 }
 
 fetch("../package.json")
@@ -268,13 +268,24 @@ function readyMade() {
   const { y, m } = CALENDARS.BS.parts(picker.today);
   const lastMonth = iso(CALENDARS.BS.serial(y, m, 1) - 1, "BS");
   return [
-    ["Value date", "Dates before this month are closed, and so are future dates.", {
-      closedPeriods: [{ to: `BS:${lastMonth}`, message: "Books are closed for this period" }],
-      disableFutureDates: true,
-    }],
-    ["Maturity date", "Buttons add days to the value date. A holiday or weekly off gives a warning and the next working day, and so does a year whose calendar is not final.", {
-      tenorDays: [30, 90, 180, 365], baseField: "value_date", warnNonWorking: true, warnUnconfirmed: true,
-    }],
+    [
+      "Value date",
+      "Dates before this month are closed, and so are future dates.",
+      {
+        closedPeriods: [{ to: `BS:${lastMonth}`, message: "Books are closed for this period" }],
+        disableFutureDates: true,
+      },
+    ],
+    [
+      "Maturity date",
+      "Buttons add days to the value date. A holiday or weekly off gives a warning and the next working day, and so does a year whose calendar is not final.",
+      {
+        tenorDays: [30, 90, 180, 365],
+        baseField: "value_date",
+        warnNonWorking: true,
+        warnUnconfirmed: true,
+      },
+    ],
     ["Date of birth", "Shows the age, so a wrong decade is obvious.", { knownDate: true, disableFutureDates: true }],
     ["Report period", "A range with shortcuts for months, quarters and fiscal years.", { kind: "range", disableFutureDates: true }],
     ["VAT period", "A fiscal month, a quarter or the whole year in one click.", { kind: "period" }],
@@ -310,8 +321,24 @@ function drawCards() {
 /* ------------------------------------------------------------------ */
 
 const EXAMPLES = [
-  "Jan 1 2027", "17 poush 2083", "१७ पुस २०८३", "१ जनवरी २०२७", "2083/09/17", "17/09/2083", "20830917", "2027-01-01",
-  "वि.सं. २०८३ पुस १७", "today", "भोलि", "+90", "+3m", "+1y", "17", "2083-08-30", "32 jan 2027", "hello",
+  "Jan 1 2027",
+  "17 poush 2083",
+  "१७ पुस २०८३",
+  "१ जनवरी २०२७",
+  "2083/09/17",
+  "17/09/2083",
+  "20830917",
+  "2027-01-01",
+  "वि.सं. २०८३ पुस १७",
+  "today",
+  "भोलि",
+  "+90",
+  "+3m",
+  "+1y",
+  "17",
+  "2083-08-30",
+  "32 jan 2027",
+  "hello",
 ];
 
 let typedCalendar = "BS"; // the choice made here, kept while the field shows one calendar only
@@ -422,7 +449,13 @@ function drawConverted() {
   $("converted").replaceChildren(
     ...[...new Set([...Object.keys(left), ...Object.keys(right)])].map((name, i) => {
       const differs = (name === "BS" || name === "AD") && right[name] && right[name] !== left[name];
-      return el("tr", {}, el("th", {}, name), el("td", {}, left[name] ?? "–"), el("td", { className: differs ? "bad" : "" }, right[name] ?? (i ? "–" : error || "–")));
+      return el(
+        "tr",
+        {},
+        el("th", {}, name),
+        el("td", {}, left[name] ?? "–"),
+        el("td", { className: differs ? "bad" : "" }, right[name] ?? (i ? "–" : error || "–")),
+      );
     }),
   );
 }
@@ -460,14 +493,16 @@ function useCalendarData() {
   const text = JSON.stringify(data);
   if (text === calendarText) return;
   calendarText = text;
-  NepaliDatePicker.useCalendar(data).then(
-    () => "",
-    (error) => error.message,
-  ).then((message) => {
-    if (text !== calendarText) return; // changed again meanwhile
-    controls.get("calendarData").wrong.textContent = message;
-    drawAll();
-  });
+  NepaliDatePicker.useCalendar(data)
+    .then(
+      () => "",
+      (error) => error.message,
+    )
+    .then((message) => {
+      if (text !== calendarText) return; // changed again meanwhile
+      controls.get("calendarData").wrong.textContent = message;
+      drawAll();
+    });
 }
 
 function drawAll() {

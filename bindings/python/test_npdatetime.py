@@ -80,7 +80,10 @@ def test_calendar_data():
     assert sum(corrected) == sum(built_in)
     before = NepaliDate(2084, 1, 1).to_gregorian()
     try:
-        for data in ({2083: corrected}, json.dumps([{"year": 2083, "months": corrected}])):
+        for data in (
+            {2083: corrected},
+            json.dumps([{"year": 2083, "months": corrected}]),
+        ):
             npdatetime.reset_calendar()
             assert npdatetime.check_calendar(data) == {2083: corrected}
             assert npdatetime.calendar_changes() == {}
@@ -88,7 +91,12 @@ def test_calendar_data():
             assert npdatetime.calendar_changes() == {2083: corrected}
             assert str(NepaliDate(2083, 10, 1).add_days(-1)) == "2083-09-29"
             assert NepaliDate(2084, 1, 1).to_gregorian() == before
-        for bad in ({2083: corrected[:11]}, {2083: [33] + corrected[1:]}, "<html>", {2083: [30] + corrected[1:]}):
+        for bad in (
+            {2083: corrected[:11]},
+            {2083: [33] + corrected[1:]},
+            "<html>",
+            {2083: [30] + corrected[1:]},
+        ):
             try:
                 npdatetime.set_calendar(bad)
             except ValueError:
@@ -161,6 +169,8 @@ def test_festivals():
     }
     assert not year["Kukur Tihar"]["holiday"]
     assert festivals(5000)[0]["name"] == "New Year"
-    assert {x["ad"] for x in festivals(2083, astronomical=True) if x["name"] == "Chhath"} == {(2026, 11, 15)}
+    assert {
+        x["ad"] for x in festivals(2083, astronomical=True) if x["name"] == "Chhath"
+    } == {(2026, 11, 15)}
     with pytest.raises(ValueError):
         festivals(0)

@@ -12,7 +12,8 @@ const [MINUTE, HOUR, DAY] = [60000, 3600000, 86400000];
 const short = (text) => text.replace(/,.*/, "");
 /** "Poush 18, Jan 2" */
 const bothDates = (day) => `${short(longBS(day))}, ${short(longAD(day))}`;
-const list = (rows) => el("dl", { className: "np-answers" }, ...rows.flatMap(([name, ...value]) => [el("dt", {}, name), el("dd", {}, el("span", {}, ...value))]));
+const list = (rows) =>
+  el("dl", { className: "np-answers" }, ...rows.flatMap(([name, ...value]) => [el("dt", {}, name), el("dd", {}, el("span", {}, ...value))]));
 /* ---- the moment that is shown ---- */
 let moment = Date.now();
 let live = true;
@@ -51,7 +52,11 @@ function drawSun() {
     box.dataset.rows = key;
     box.replaceChildren(
       el("div", { className: "np-luna-face np-sol-face" }, el("div", {}, el("img", { src: photo("sun"), alt: "" })), el("b"), el("span")),
-      el("dl", { className: "np-answers" }, ...Object.keys(rows).flatMap((name) => [el("dt", {}, name), el("dd", {}, el("span"), ...(name === "Direction" ? [arrow(0)] : []))])),
+      el(
+        "dl",
+        { className: "np-answers" },
+        ...Object.keys(rows).flatMap((name) => [el("dt", {}, name), el("dd", {}, el("span"), ...(name === "Direction" ? [arrow(0)] : []))]),
+      ),
     );
   }
   const [face, name, says] = box.firstChild.children;
@@ -90,13 +95,25 @@ const drawDayGraph = chart($("np-day-graph"), (width) => {
   const x = (at) => ((at - from) / (to - from)) * width;
   const svg = shape("svg", { viewBox: `0 0 ${width} ${TALL}`, width, height: TALL, "aria-hidden": "true" });
   const steps = lights(day);
-  steps.slice(0, -1).forEach(([at, stage], i) => svg.append(shape("rect", { x: x(at), y: TOP, width: x(steps[i + 1][0]) - x(at) + 0.5, height: TALL - TOP - 24, class: `light-${stage}` })));
+  steps
+    .slice(0, -1)
+    .forEach(([at, stage], i) =>
+      svg.append(shape("rect", { x: x(at), y: TOP, width: x(steps[i + 1][0]) - x(at) + 0.5, height: TALL - TOP - 24, class: `light-${stage}` })),
+    );
   const half = yOf(0);
   svg.append(shape("rect", { class: "ground", x: 0, y: half, width, height: TALL - 24 - half }));
-  for (const h of [30, 60, -30, -60]) svg.append(shape("path", { class: "grid", d: `M0 ${yOf(h)}H${width}` }), shape("text", { x: 6, y: yOf(h) - 4 }, `${h}°`.replace("-", "−")));
+  for (const h of [30, 60, -30, -60])
+    svg.append(shape("path", { class: "grid", d: `M0 ${yOf(h)}H${width}` }), shape("text", { x: 6, y: yOf(h) - 4 }, `${h}°`.replace("-", "−")));
   svg.append(shape("path", { class: "horizon", d: `M0 ${half}H${width}` }), shape("text", { x: 6, y: half - 5 }, "Horizon"));
   const every = width < 560 ? 6 : width < 900 ? 3 : 2;
-  for (let h = 0; h <= 24; h += every) svg.append(shape("text", { class: "hour", x: Math.min(width - 2, Math.max(2, (h / 24) * width)), y: TALL - 6, "text-anchor": h === 0 ? "start" : h === 24 ? "end" : "middle" }, hourName(h)));
+  for (let h = 0; h <= 24; h += every)
+    svg.append(
+      shape(
+        "text",
+        { class: "hour", x: Math.min(width - 2, Math.max(2, (h / 24) * width)), y: TALL - 6, "text-anchor": h === 0 ? "start" : h === 24 ? "end" : "middle" },
+        hourName(h),
+      ),
+    );
 
   const count = 144;
   const points = Array.from({ length: count + 1 }, (_, i) => sky(from + ((to - from) * i) / count));
@@ -117,7 +134,8 @@ const drawDayGraph = chart($("np-day-graph"), (width) => {
   slider.addEventListener("input", () => show(from + slider.value * MINUTE));
   const says = el("div", { className: "np-graph-says" }, ...["Time", "Light", "Sun", "Moon"].map((name) => el("span", {}, `${name} `, el("b"))));
   const plot = el("div", { className: "np-plot" }, slider, svg);
-  const follow = (e) => show(Math.round((from + (Math.max(0, Math.min(1, (e.clientX - plot.getBoundingClientRect().left) / width)) * (to - from - 1))) / MINUTE) * MINUTE);
+  const follow = (e) =>
+    show(Math.round((from + Math.max(0, Math.min(1, (e.clientX - plot.getBoundingClientRect().left) / width)) * (to - from - 1)) / MINUTE) * MINUTE);
   // The mouse only looks at a time, a click or a finger chooses it.
   let before = null;
   plot.addEventListener("pointermove", (e) => {
@@ -156,18 +174,34 @@ const drawDayGraph = chart($("np-day-graph"), (width) => {
 function drawLight() {
   const steps = lights(day);
   $("np-light").replaceChildren(
-    el("table", { className: "np-stages" }, el("tbody", {}, ...steps.slice(0, -1).map(([at, stage], i) => {
-      const end = steps[i + 1][0];
-      return el("tr", {}, el("th", { scope: "row" }, el("i", { className: `light-${stage}`, ariaHidden: "true" }), STAGES[stage]), el("td", {}, `${clock(at)} to ${clock(end)}`), el("td", {}, length(end - at)));
-    }))),
+    el(
+      "table",
+      { className: "np-stages" },
+      el(
+        "tbody",
+        {},
+        ...steps.slice(0, -1).map(([at, stage], i) => {
+          const end = steps[i + 1][0];
+          return el(
+            "tr",
+            {},
+            el("th", { scope: "row" }, el("i", { className: `light-${stage}`, ariaHidden: "true" }), STAGES[stage]),
+            el("td", {}, `${clock(at)} to ${clock(end)}`),
+            el("td", {}, length(end - at)),
+          );
+        }),
+      ),
+    ),
   );
   const { summer, winter } = solstices(day);
-  $("np-length").replaceChildren(list([
-    ["Sunrise to sunset", length(daylight(day), true)],
-    ["Change", compared(day, day - 1, "the day before")],
-    ["Solstices", compared(day, winter, `on the shortest day, ${longAD(winter)}`)],
-    ["", compared(day, summer, `on the longest day, ${longAD(summer)}`)],
-  ]));
+  $("np-length").replaceChildren(
+    list([
+      ["Sunrise to sunset", length(daylight(day), true)],
+      ["Change", compared(day, day - 1, "the day before")],
+      ["Solstices", compared(day, winter, `on the shortest day, ${longAD(winter)}`)],
+      ["", compared(day, summer, `on the longest day, ${longAD(summer)}`)],
+    ]),
+  );
 }
 
 /* ---- the month ---- */
@@ -184,10 +218,17 @@ function drawMonthTable() {
     const first = BS.serial(y, m, 1);
     const cell = (...x) => el("td", {}, ...x);
     const time = (at) => (at ? clock(at) : "–");
-    const turned = (at, body) => (at ? cell(clock(at), " ", el("small", {}, `${Math.round(sky(at)[body].azimuth)}° ${wind(sky(at)[body].azimuth)}`)) : cell("–"));
+    const turned = (at, body) =>
+      at ? cell(clock(at), " ", el("small", {}, `${Math.round(sky(at)[body].azimuth)}° ${wind(sky(at)[body].azimuth)}`)) : cell("–");
     const rows = Array.from({ length: BS.len(y, m) }, (_, i) => {
       const at = first + i;
-      const open = el("button", { type: "button", ariaLabel: `Open ${bothDates(at)}` }, el("b", { lang: "ne" }, nepali.n(i + 1)), ` ${WEEKDAYS[weekday(at)].slice(0, 3)}`, el("small", {}, short(longAD(at))));
+      const open = el(
+        "button",
+        { type: "button", ariaLabel: `Open ${bothDates(at)}` },
+        el("b", { lang: "ne" }, nepali.n(i + 1)),
+        ` ${WEEKDAYS[weekday(at)].slice(0, 3)}`,
+        el("small", {}, short(longAD(at))),
+      );
       open.addEventListener("click", () => goTo(at));
       const head = el("th", { scope: "row" }, open);
       let cells;
@@ -195,16 +236,36 @@ function drawMonthTable() {
         const x = sunDay(at);
         const change = daylight(at) - daylight(at - 1);
         const noon = sky(x.noon).sun;
-        cells = [turned(x.sunrise, "sun"), turned(x.sunset, "sun"), cell(length(daylight(at), true)), cell(Math.abs(change) < 500 ? "0 s" : `${change < 0 ? "−" : "+"}${length(change, true)}`), cell(`${time(x.astronomicalDawn)} – ${time(x.astronomicalDusk)}`), cell(`${time(x.nauticalDawn)} – ${time(x.nauticalDusk)}`), cell(`${time(x.civilDawn)} – ${time(x.civilDusk)}`), cell(time(x.noon), " ", el("small", {}, `${noon.altitude.toFixed(1)}°`)), cell((noon.distance / 1e6).toFixed(3))];
+        cells = [
+          turned(x.sunrise, "sun"),
+          turned(x.sunset, "sun"),
+          cell(length(daylight(at), true)),
+          cell(Math.abs(change) < 500 ? "0 s" : `${change < 0 ? "−" : "+"}${length(change, true)}`),
+          cell(`${time(x.astronomicalDawn)} – ${time(x.astronomicalDusk)}`),
+          cell(`${time(x.nauticalDawn)} – ${time(x.nauticalDusk)}`),
+          cell(`${time(x.civilDawn)} – ${time(x.civilDusk)}`),
+          cell(time(x.noon), " ", el("small", {}, `${noon.altitude.toFixed(1)}°`)),
+          cell((noon.distance / 1e6).toFixed(3)),
+        ];
       } else {
         const x = panchang(at);
         const top = highest(at);
         const there = moon(top ?? midnight(at) + DAY / 2);
-        cells = [turned(x.moonrise, "moon"), turned(x.moonset, "moon"), cell(time(top), " ", el("small", {}, top ? `${there.altitude.toFixed(1)}°` : "")), cell(Math.round(there.distance).toLocaleString("en")), cell(`${there.lit.toFixed(1)}%`), cell(x.moonPhase.name, " ", el("span", { lang: "ne" }, x.moonPhase.nameNp))];
+        cells = [
+          turned(x.moonrise, "moon"),
+          turned(x.moonset, "moon"),
+          cell(time(top), " ", el("small", {}, top ? `${there.altitude.toFixed(1)}°` : "")),
+          cell(Math.round(there.distance).toLocaleString("en")),
+          cell(`${there.lit.toFixed(1)}%`),
+          cell(x.moonPhase.name, " ", el("span", { lang: "ne" }, x.moonPhase.nameNp)),
+        ];
       }
       return el("tr", { className: [weekday(at) % 6 ? "" : "off", at === today() && "today"].filter(Boolean).join(" ") }, head, ...cells);
     });
-    const heads = table === "sun" ? ["Day", "Sunrise", "Sunset", "Day length", "Change", "Astronomical twilight", "Nautical twilight", "Civil twilight", "Sun highest", "Million km"] : ["Day", "Moonrise", "Moonset", "Moon highest", "Distance, km", "Lit", "Phase"];
+    const heads =
+      table === "sun"
+        ? ["Day", "Sunrise", "Sunset", "Day length", "Change", "Astronomical twilight", "Nautical twilight", "Civil twilight", "Sun highest", "Million km"]
+        : ["Day", "Moonrise", "Moonset", "Moon highest", "Distance, km", "Lit", "Phase"];
     box.replaceChildren(el("table", {}, el("thead", {}, el("tr", {}, ...heads.map((x) => el("th", { scope: "col" }, x)))), el("tbody", {}, ...rows)));
   }
   box.querySelectorAll("tbody tr").forEach((row, i) => row.classList.toggle("now", i + 1 === d));
@@ -228,10 +289,24 @@ const drawYearGraph = chart($("np-year-graph"), (width) => {
   const last = HIGH - 28;
   if (graph === "times") {
     svg.append(shape("rect", { class: "light-0", x: left, y: 8, width: width - left, height: last - 8 }));
-    [["astronomicalDawn", "astronomicalDusk"], ["nauticalDawn", "nauticalDusk"], ["civilDawn", "civilDusk"], ["sunrise", "sunset"]].forEach(([a, b], i) =>
-      svg.append(shape("path", { class: `light-${i + 1}`, d: `M${[...line((at) => hours(sunDay(at)[a], at)), ...line((at) => hours(sunDay(at)[b], at)).reverse()].join("L")}Z` })),
+    [
+      ["astronomicalDawn", "astronomicalDusk"],
+      ["nauticalDawn", "nauticalDusk"],
+      ["civilDawn", "civilDusk"],
+      ["sunrise", "sunset"],
+    ].forEach(([a, b], i) =>
+      svg.append(
+        shape("path", {
+          class: `light-${i + 1}`,
+          d: `M${[...line((at) => hours(sunDay(at)[a], at)), ...line((at) => hours(sunDay(at)[b], at)).reverse()].join("L")}Z`,
+        }),
+      ),
     );
-    for (let h = 0; h <= 24; h += 4) svg.append(shape("path", { class: "grid", d: `M${left} ${yAt(h)}H${width}` }), shape("text", { x: left - 6, y: Math.max(14, yAt(h) + 4), "text-anchor": "end" }, hourName(h)));
+    for (let h = 0; h <= 24; h += 4)
+      svg.append(
+        shape("path", { class: "grid", d: `M${left} ${yAt(h)}H${width}` }),
+        shape("text", { x: left - 6, y: Math.max(14, yAt(h) + 4), "text-anchor": "end" }, hourName(h)),
+      );
     svg.append(shape("path", { class: "sun", d: `M${line((at) => hours(sunDay(at).noon, at)).join("L")}` }));
     const name = (text, at, h) => svg.append(shape("text", { class: "name", x: x(at), y: yAt(h), "text-anchor": "middle" }, text));
     const middle = first + 180;
@@ -243,7 +318,11 @@ const drawYearGraph = chart($("np-year-graph"), (width) => {
   } else {
     svg.append(shape("rect", { class: "light-0", x: left, y: 8, width: width - left, height: last - 8 }));
     svg.append(shape("path", { class: "light-4", d: `M${line((at) => daylight(at) / HOUR).join("L")}L${width} ${last}L${left} ${last}Z` }));
-    for (let h = low; h <= high; h++) svg.append(shape("path", { class: "grid", d: `M${left} ${yAt(h)}H${width}` }), shape("text", { x: left - 6, y: Math.max(14, yAt(h) + 4), "text-anchor": "end" }, `${h} h`));
+    for (let h = low; h <= high; h++)
+      svg.append(
+        shape("path", { class: "grid", d: `M${left} ${yAt(h)}H${width}` }),
+        shape("text", { x: left - 6, y: Math.max(14, yAt(h) + 4), "text-anchor": "end" }, `${h} h`),
+      );
     svg.append(shape("path", { class: "sun", d: `M${line((at) => daylight(at) / HOUR).join("L")}` }));
   }
   MONTHS.forEach(([name], i) => {
@@ -261,7 +340,8 @@ const drawYearGraph = chart($("np-year-graph"), (width) => {
   };
   tell(day);
   const plot = el("div", { className: "np-plot" }, svg);
-  const under = (e) => Math.max(first, Math.min(end, first + Math.round(((e.clientX - plot.getBoundingClientRect().left - left) / (width - left)) * (end - first))));
+  const under = (e) =>
+    Math.max(first, Math.min(end, first + Math.round(((e.clientX - plot.getBoundingClientRect().left - left) / (width - left)) * (end - first))));
   plot.addEventListener("pointermove", (e) => {
     over.setAttribute("visibility", "visible");
     over.setAttribute("transform", `translate(${x(under(e))} 0)`);
@@ -291,12 +371,31 @@ function drawYear() {
   const days = Array.from({ length: end - first + 1 }, (_, i) => first + i);
   const most = (value, sign) => days.reduce((a, b) => (sign * value(b) > sign * value(a) ? b : a));
   const on = (name) => (at) => sunDay(at)[name] - midnight(at);
-  const rows = [["Longest day", most(daylight, 1), daylight], ["Shortest day", most(daylight, -1), daylight], ["Earliest sunrise", most(on("sunrise"), -1), "sunrise"], ["Latest sunrise", most(on("sunrise"), 1), "sunrise"], ["Earliest sunset", most(on("sunset"), -1), "sunset"], ["Latest sunset", most(on("sunset"), 1), "sunset"]];
-  $("np-extremes").replaceChildren(list(rows.map(([name, at, what]) => [name, `${what === daylight ? length(daylight(at)) : clock(sunDay(at)[what])}, ${longAD(at)} `, el("small", {}, short(longBS(at)))])));
+  const rows = [
+    ["Longest day", most(daylight, 1), daylight],
+    ["Shortest day", most(daylight, -1), daylight],
+    ["Earliest sunrise", most(on("sunrise"), -1), "sunrise"],
+    ["Latest sunrise", most(on("sunrise"), 1), "sunrise"],
+    ["Earliest sunset", most(on("sunset"), -1), "sunset"],
+    ["Latest sunset", most(on("sunset"), 1), "sunset"],
+  ];
+  $("np-extremes").replaceChildren(
+    list(
+      rows.map(([name, at, what]) => [
+        name,
+        `${what === daylight ? length(daylight(at)) : clock(sunDay(at)[what])}, ${longAD(at)} `,
+        el("small", {}, short(longBS(at))),
+      ]),
+    ),
+  );
 }
 
 /* ---- choosing ---- */
-const picker = new NepaliDatePicker($("np-date"), { mode: "BS", showFiscalQuarter: false, onChange: () => picker.value !== null && picker.value !== day && choose(picker.value) });
+const picker = new NepaliDatePicker($("np-date"), {
+  mode: "BS",
+  showFiscalQuarter: false,
+  onChange: () => picker.value !== null && picker.value !== day && choose(picker.value),
+});
 
 /** What changes with each moment. */
 function drawMoment() {
@@ -345,7 +444,11 @@ function backToNow() {
 }
 
 /* ---- letting the time run ---- */
-const SPEEDS = [["10 minutes a second", 10 * MINUTE], ["1 hour a second", HOUR], ["10 days a second", DAY]];
+const SPEEDS = [
+  ["10 minutes a second", 10 * MINUTE],
+  ["1 hour a second", HOUR],
+  ["10 days a second", DAY],
+];
 let running = 0; // 1 forward, -1 back
 let frame = 0;
 const speed = el("select", { ariaLabel: "Speed" }, ...SPEEDS.map(([name], i) => el("option", { value: i }, name)));
@@ -402,14 +505,18 @@ function run(way) {
 
 document.querySelectorAll("[data-go]").forEach((x) => x.addEventListener("click", () => choose(day + Number(x.dataset.go))));
 $("np-now").addEventListener("click", backToNow);
-document.querySelectorAll("[data-table]").forEach((x) => x.addEventListener("click", () => {
-  table = x.dataset.table;
-  drawMonthTable();
-}));
-document.querySelectorAll("[data-graph]").forEach((x) => x.addEventListener("click", () => {
-  graph = x.dataset.graph;
-  drawYear();
-}));
+document.querySelectorAll("[data-table]").forEach((x) =>
+  x.addEventListener("click", () => {
+    table = x.dataset.table;
+    drawMonthTable();
+  }),
+);
+document.querySelectorAll("[data-graph]").forEach((x) =>
+  x.addEventListener("click", () => {
+    graph = x.dataset.graph;
+    drawYear();
+  }),
+);
 
 const asked = new URLSearchParams(location.search).get("date");
 const start = (asked ? toSerial(asked, "BS") : null) ?? chosenDay();

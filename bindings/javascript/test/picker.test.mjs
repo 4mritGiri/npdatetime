@@ -30,7 +30,11 @@ test("BS month lengths are those of data/calendar_bs.csv", () => {
 });
 
 test("Asar 2082 has 32 days, so the fiscal year began on 17 July 2025", () => {
-  for (const [bs, ad] of [["2082-03-32", "2025-07-16"], ["2082-04-01", "2025-07-17"], ["2082-05-01", "2025-08-17"]]) {
+  for (const [bs, ad] of [
+    ["2082-03-32", "2025-07-16"],
+    ["2082-04-01", "2025-07-17"],
+    ["2082-05-01", "2025-08-17"],
+  ]) {
     assert.equal(iso(toSerial(`BS:${bs}`, "BS"), "AD"), ad);
   }
 });
@@ -58,10 +62,31 @@ test("dates that do not exist are refused, never rolled forward", () => {
 
 test("typed dates are read in any common form", () => {
   const forms = [
-    "01 jan 2027", "jan 1, 2027", "January 1st 2027", "1-Jan-2027", "2027 jan 1", "Friday, 1 January 2027",
-    "१ जनवरी २०२७", "17 poush 2083", "17 Paush, 2083", "१७ पुस २०८३", "१७ पौष २०८३", "२०८३ साल पुस १७ गते",
-    "वि.सं. २०८३ पुस १७", "2083/09/17", "17/09/2083", "२०८३-०९-१७", "20830917", "2083-09-17 bs", "17 poush", "17",
-    "tomorrow", "भोलि", "+1", "2027-01-01T10:30:00", "2027-01-01",
+    "01 jan 2027",
+    "jan 1, 2027",
+    "January 1st 2027",
+    "1-Jan-2027",
+    "2027 jan 1",
+    "Friday, 1 January 2027",
+    "१ जनवरी २०२७",
+    "17 poush 2083",
+    "17 Paush, 2083",
+    "१७ पुस २०८३",
+    "१७ पौष २०८३",
+    "२०८३ साल पुस १७ गते",
+    "वि.सं. २०८३ पुस १७",
+    "2083/09/17",
+    "17/09/2083",
+    "२०८३-०९-१७",
+    "20830917",
+    "2083-09-17 bs",
+    "17 poush",
+    "17",
+    "tomorrow",
+    "भोलि",
+    "+1",
+    "2027-01-01T10:30:00",
+    "2027-01-01",
   ];
   for (const raw of forms) assert.equal(read(raw, "BS"), "2027-01-01", raw);
   assert.equal(read("2083-09-17", "AD"), "2027-01-01");
@@ -218,7 +243,10 @@ test("the library gives the panchang with moments for Date", async () => {
   const { BsDate, NepaliDate, panchang } = await library();
   const day = new NepaliDate(2083, 9, 18).panchang();
   assert.deepEqual(day, panchang(2027, 1, 2));
-  assert.deepEqual(day.tithi.map((x) => x.name), ["Krishna Dashami", "Krishna Ekadashi"]);
+  assert.deepEqual(
+    day.tithi.map((x) => x.name),
+    ["Krishna Dashami", "Krishna Ekadashi"],
+  );
   assert.equal(new Date(day.sunrise).toISOString().slice(0, 16), "2027-01-02T01:09");
   assert.equal(day.lunarMonth.nameNp, "पौष");
   assert.equal(day.sankranti, null);

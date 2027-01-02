@@ -12,11 +12,18 @@ JS = ROOT / "bindings/javascript"
 WASM = ROOT / "bindings/django/npdt/static/npdt/js/pkg"
 
 # Planning notes: kept at their addresses, but not offered in search.
-NOTES = {"DEVELOPMENT_GUIDE.md", "ROADMAP.md", "IMPLEMENTATION_GUIDE.md", "PROJECT_STRUCTURE.md"}
+NOTES = {
+    "DEVELOPMENT_GUIDE.md",
+    "ROADMAP.md",
+    "IMPLEMENTATION_GUIDE.md",
+    "PROJECT_STRUCTURE.md",
+}
 
 
 def on_config(config, **kwargs):
-    config.extra["release"] = json.loads((JS / "package.json").read_text(encoding="utf-8"))["version"]
+    config.extra["release"] = json.loads(
+        (JS / "package.json").read_text(encoding="utf-8")
+    )["version"]
     return config
 
 
@@ -27,12 +34,39 @@ def on_page_markdown(markdown, page, **kwargs):
 
 
 def on_page_content(html, page, **kwargs):
-    html = re.sub(r'<div class="(?:language-([\w+-]+) )?highlight">(<pre>.*?</pre>)</div>', window, html, flags=re.S)
+    html = re.sub(
+        r'<div class="(?:language-([\w+-]+) )?highlight">(<pre>.*?</pre>)</div>',
+        window,
+        html,
+        flags=re.S,
+    )
     return timeline(html) if page.file.src_path == "changelog.md" else html
 
 
-LANGUAGES = {"bash": "Terminal", "c": "C", "csharp": "C#", "css": "CSS", "dart": "Dart", "django": "Django template", "go": "Go", "html": "HTML", "java": "Java", "javascript": "JavaScript", "json": "JSON", "jsx": "JSX", "kotlin": "Kotlin",
-             "markdown": "Markdown", "php": "PHP", "python": "Python", "rust": "Rust", "toml": "TOML", "typescript": "TypeScript", "vue": "Vue", "xml": "XML", "yaml": "YAML"}
+LANGUAGES = {
+    "bash": "Terminal",
+    "c": "C",
+    "csharp": "C#",
+    "css": "CSS",
+    "dart": "Dart",
+    "django": "Django template",
+    "go": "Go",
+    "html": "HTML",
+    "java": "Java",
+    "javascript": "JavaScript",
+    "json": "JSON",
+    "jsx": "JSX",
+    "kotlin": "Kotlin",
+    "markdown": "Markdown",
+    "php": "PHP",
+    "python": "Python",
+    "rust": "Rust",
+    "toml": "TOML",
+    "typescript": "TypeScript",
+    "vue": "Vue",
+    "xml": "XML",
+    "yaml": "YAML",
+}
 FILE = re.compile(r'<span class="c1">(?:#|//) ([\w/.-]+\.\w{2,5})</span>\n')
 
 
@@ -66,14 +100,21 @@ def timeline(html):
         body = kinds[0]
         for part in kinds[1:]:
             heading, rest = part.split("</h3>", 1)
-            kind = re.search(r">\s*(?:\W+\s*)?(Added|Changed|Fixed|Removed|Security|Deprecated)\b:?\s*", heading)
+            kind = re.search(
+                r">\s*(?:\W+\s*)?(Added|Changed|Fixed|Removed|Security|Deprecated)\b:?\s*",
+                heading,
+            )
             if kind:
                 name = kind[1]
-                heading = heading.replace(kind[0], f'><span class="np-badge">{name}</span> ', 1)
+                heading = heading.replace(
+                    kind[0], f'><span class="np-badge">{name}</span> ', 1
+                )
                 body += f'<div class="np-change" data-kind="{name}">{heading}</h3>{rest}</div>'
             else:
                 body += f'<div class="np-change" data-kind="Other">{part}</div>'
-        out.append(f'<section class="np-release"><header>{when}{title}</h2></header><div class="np-changes">{body}</div></section>')
+        out.append(
+            f'<section class="np-release"><header>{when}{title}</h2></header><div class="np-changes">{body}</div></section>'
+        )
     return "".join([*out, "</div>"])
 
 

@@ -1,22 +1,22 @@
 // npdatetime bindings for JavaScript
-// 
+//
 //  This file is part of npdatetime(Rust).
-// 
+//
 //  npdatetime(Rust) is free software: you can redistribute it and/or modify
 //  it under the terms of the MIT License.
-// 
+//
 //  npdatetime(Rust) is distributed in the hope that it will be useful,
 //  but WITHOUT ANY WARRANTY; without even the implied warranty of
 //  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 //  MIT License for more details.
-// 
+//
 //  You should have received a copy of the MIT License
 //  along with npdatetime(Rust).  If not, see <https://opensource.org/licenses/MIT>.
-// 
+//
 use npdatetime::astronomical::fields::{Fields, Value};
 use npdatetime::core::date::gregorian_to_days;
-use wasm_bindgen::prelude::*;
 use serde::{Deserialize, Serialize};
+use wasm_bindgen::prelude::*;
 
 #[wasm_bindgen]
 extern "C" {
@@ -35,12 +35,12 @@ pub struct NepaliDate {
 #[wasm_bindgen]
 impl NepaliDate {
     /// Create a new Nepali date
-    /// 
+    ///
     /// @param {number} year - Bikram Sambat year
     /// @param {number} month - Month (1-12)
     /// @param {number} day - Day of month
     /// @returns {NepaliDate} New NepaliDate instance
-    /// 
+    ///
     /// @example
     /// const date = new NepaliDate(2077, 5, 19);
     /// console.log(date.toString()); // "2077-05-19"
@@ -52,27 +52,28 @@ impl NepaliDate {
     }
 
     /// Convert to Gregorian (AD) date
-    /// 
+    ///
     /// @returns {Array<number>} [year, month, day]
-    /// 
+    ///
     /// @example
     /// const date = new NepaliDate(2077, 5, 19);
     /// const [year, month, day] = date.toGregorian();
     /// console.log(`${year}-${month}-${day}`); // "2020-9-4"
     #[wasm_bindgen(js_name = toGregorian)]
     pub fn to_gregorian(&self) -> Result<Vec<i32>, JsValue> {
-        self.inner.to_gregorian()
+        self.inner
+            .to_gregorian()
             .map(|(y, m, d)| vec![y, m as i32, d as i32])
             .map_err(|e| JsValue::from_str(&e.to_string()))
     }
 
     /// Create NepaliDate from Gregorian (AD) date
-    /// 
+    ///
     /// @param {number} year - Gregorian year
     /// @param {number} month - Month (1-12)
     /// @param {number} day - Day of month
     /// @returns {NepaliDate} Converted Nepali date
-    /// 
+    ///
     /// @example
     /// const date = NepaliDate.fromGregorian(2020, 9, 4);
     /// console.log(date.toString()); // "2077-05-19"
@@ -84,7 +85,7 @@ impl NepaliDate {
     }
 
     /// Get today's Nepali date
-    /// 
+    ///
     /// @returns {NepaliDate} Today's date in BS
     #[wasm_bindgen(js_name = today)]
     pub fn today() -> Result<NepaliDate, JsValue> {
@@ -92,17 +93,17 @@ impl NepaliDate {
         let year = now.get_full_year() as i32;
         let month = (now.get_month() + 1) as u8;
         let day = now.get_date() as u8;
-        
+
         npdatetime::NepaliDate::from_gregorian(year, month, day)
             .map(|inner| NepaliDate { inner })
             .map_err(|e| JsValue::from_str(&e.to_string()))
     }
 
     /// Format the date as a string
-    /// 
+    ///
     /// @param {string} format - Format string (strftime-style)
     /// @returns {string} Formatted date string
-    /// 
+    ///
     /// @example
     /// const date = new NepaliDate(2077, 5, 19);
     /// console.log(date.format("%d %B %Y")); // "19 Bhadra 2077"
@@ -111,12 +112,13 @@ impl NepaliDate {
     }
 
     /// Add days to the date
-    /// 
+    ///
     /// @param {number} days - Number of days to add (can be negative)
     /// @returns {NepaliDate} New date after adding days
     #[wasm_bindgen(js_name = addDays)]
     pub fn add_days(&self, days: i32) -> Result<NepaliDate, JsValue> {
-        self.inner.add_days(days)
+        self.inner
+            .add_days(days)
             .map(|inner| NepaliDate { inner })
             .map_err(|e| JsValue::from_str(&e.to_string()))
     }
@@ -190,34 +192,40 @@ impl NepaliDate {
     }
 
     /// Get the tithi of the day: the one at sunrise in Kathmandu, as in a printed calendar
-    /// 
+    ///
     /// @returns {string} Tithi name (e.g., "Shukla Pratipada")
     #[wasm_bindgen]
     pub fn tithi(&self) -> Result<String, JsValue> {
-        let (y, m, d) = self.inner.to_gregorian().map_err(|e| JsValue::from_str(&e.to_string()))?;
-        
+        let (y, m, d) = self
+            .inner
+            .to_gregorian()
+            .map_err(|e| JsValue::from_str(&e.to_string()))?;
+
         use npdatetime::astronomical::TithiCalculator;
-        
+
         let tithi = TithiCalculator::of_day(y, m, d);
-        
+
         Ok(format!("{} {}", tithi.paksha, tithi.name()))
     }
 
     /// Get the tithi at sunrise in Kathmandu with its paksha and index, start and end times in NPT
     #[wasm_bindgen(js_name = tithiDetails)]
     pub fn tithi_details(&self) -> Result<JsValue, JsValue> {
-        let (y, m, d) = self.inner.to_gregorian().map_err(|e| JsValue::from_str(&e.to_string()))?;
-        
+        let (y, m, d) = self
+            .inner
+            .to_gregorian()
+            .map_err(|e| JsValue::from_str(&e.to_string()))?;
+
         use npdatetime::astronomical::core::time::npt_text;
         use npdatetime::astronomical::solar::sunrise::kathmandu_sunrise;
         use npdatetime::astronomical::TithiCalculator;
-        
+
         let sunrise = kathmandu_sunrise(y, m, d);
         let tithi = TithiCalculator::get_tithi(sunrise);
-        
+
         let start_jd = TithiCalculator::find_tithi_end(tithi.index - 1, sunrise).unwrap_or(sunrise);
         let end_jd = TithiCalculator::find_tithi_end(tithi.index, sunrise).unwrap_or(sunrise);
-        
+
         #[derive(Serialize)]
         struct TithiInfo {
             name: String,
@@ -226,7 +234,7 @@ impl NepaliDate {
             start_time: String,
             end_time: String,
         }
-        
+
         let info = TithiInfo {
             name: format!("{} {}", tithi.paksha, tithi.name()),
             paksha: format!("{}", tithi.paksha),
@@ -234,7 +242,7 @@ impl NepaliDate {
             start_time: npt_text(start_jd),
             end_time: npt_text(end_jd),
         };
-        
+
         serde_wasm_bindgen::to_value(&info).map_err(|e| JsValue::from_str(&e.to_string()))
     }
 
@@ -250,7 +258,10 @@ impl NepaliDate {
     /// new Date(day.sunrise);
     #[wasm_bindgen]
     pub fn panchang(&self) -> Result<JsValue, JsValue> {
-        let (y, m, d) = self.inner.to_gregorian().map_err(|e| JsValue::from_str(&e.to_string()))?;
+        let (y, m, d) = self
+            .inner
+            .to_gregorian()
+            .map_err(|e| JsValue::from_str(&e.to_string()))?;
         panchang(y, m, d)
     }
 }
@@ -275,7 +286,8 @@ impl BsDate {
 
     #[wasm_bindgen(js_name = toGregorian)]
     pub fn to_gregorian(&self) -> Result<Vec<i32>, JsValue> {
-        self.inner.to_gregorian()
+        self.inner
+            .to_gregorian()
             .map(|(y, m, d)| vec![y, m as i32, d as i32])
             .map_err(|e| JsValue::from_str(&e.to_string()))
     }
@@ -288,11 +300,17 @@ impl BsDate {
     }
 
     #[wasm_bindgen(getter)]
-    pub fn year(&self) -> i32 { self.inner.year }
+    pub fn year(&self) -> i32 {
+        self.inner.year
+    }
     #[wasm_bindgen(getter)]
-    pub fn month(&self) -> u8 { self.inner.month }
+    pub fn month(&self) -> u8 {
+        self.inner.month
+    }
     #[wasm_bindgen(getter)]
-    pub fn day(&self) -> u8 { self.inner.day }
+    pub fn day(&self) -> u8 {
+        self.inner.day
+    }
 
     #[wasm_bindgen(js_name = toString)]
     pub fn to_string(&self) -> String {
@@ -321,19 +339,25 @@ impl BsDate {
     /// new Date(day.sunrise);
     #[wasm_bindgen]
     pub fn panchang(&self) -> Result<JsValue, JsValue> {
-        let (y, m, d) = self.inner.to_gregorian().map_err(|e| JsValue::from_str(&e.to_string()))?;
+        let (y, m, d) = self
+            .inner
+            .to_gregorian()
+            .map_err(|e| JsValue::from_str(&e.to_string()))?;
         panchang(y, m, d)
     }
 
     /// Get the tithi of the day: the one at sunrise in Kathmandu, as in a printed calendar
     #[wasm_bindgen]
     pub fn tithi(&self) -> Result<String, JsValue> {
-        let (y, m, d) = self.inner.to_gregorian().map_err(|e| JsValue::from_str(&e.to_string()))?;
-        
+        let (y, m, d) = self
+            .inner
+            .to_gregorian()
+            .map_err(|e| JsValue::from_str(&e.to_string()))?;
+
         use npdatetime::astronomical::TithiCalculator;
-        
+
         let tithi = TithiCalculator::of_day(y, m, d);
-        
+
         Ok(format!("{} {}", tithi.paksha, tithi.name()))
     }
 }
@@ -366,16 +390,19 @@ pub fn moon(moment: f64) -> Result<JsValue, JsValue> {
         ("highest", Value::Time(moon.highest)),
         ("set", Value::Time(moon.set)),
     ]);
-    with_numbers(result, &[
-        ("azimuth", moon.azimuth),
-        ("altitude", moon.altitude),
-        ("distance", moon.distance),
-        ("lit", moon.lit),
-        ("elongation", moon.elongation),
-        ("litEdge", moon.lit_edge),
-        ("north", moon.north),
-        ("highestAltitude", moon.highest_altitude),
-    ])
+    with_numbers(
+        result,
+        &[
+            ("azimuth", moon.azimuth),
+            ("altitude", moon.altitude),
+            ("distance", moon.distance),
+            ("lit", moon.lit),
+            ("elongation", moon.elongation),
+            ("litEdge", moon.lit_edge),
+            ("north", moon.north),
+            ("highestAltitude", moon.highest_altitude),
+        ],
+    )
 }
 
 /// A moment of JavaScript, in the years that the panchang has
@@ -383,7 +410,9 @@ fn julian_day(moment: f64) -> Result<npdatetime::astronomical::core::JulianDay, 
     if !(-64_000_000_000_000.0..=254_000_000_000_000.0).contains(&moment) {
         return Err(JsValue::from_str("The sky is for the years -56 to 9999 AD"));
     }
-    Ok(npdatetime::astronomical::core::JulianDay(moment / 86_400_000.0 + 2440587.5))
+    Ok(npdatetime::astronomical::core::JulianDay(
+        moment / 86_400_000.0 + 2440587.5,
+    ))
 }
 
 fn with_numbers(object: JsValue, numbers: &[(&str, f64)]) -> Result<JsValue, JsValue> {
@@ -404,24 +433,44 @@ fn with_numbers(object: JsValue, numbers: &[(&str, f64)]) -> Result<JsValue, JsV
 /// sky(Date.now()).sun.altitude; // below 0 it is night
 #[wasm_bindgen]
 pub fn sky(moment: f64) -> Result<JsValue, JsValue> {
-    use npdatetime::astronomical::{Sun, moon::moon_place, planets, sky::star_turn};
+    use npdatetime::astronomical::{moon::moon_place, planets, sky::star_turn, Sun};
     let jd = julian_day(moment)?;
     let place = |object, azimuth, altitude, distance| {
-        with_numbers(object, &[("azimuth", azimuth), ("altitude", altitude), ("distance", distance)])
+        with_numbers(
+            object,
+            &[
+                ("azimuth", azimuth),
+                ("altitude", altitude),
+                ("distance", distance),
+            ],
+        )
     };
     let sun = Sun::at(jd);
     let (azimuth, altitude, distance) = moon_place(jd);
     let result = js_sys::Object::new();
     let set = |name: &str, value: &JsValue| js_sys::Reflect::set(&result, &name.into(), value);
-    set("sun", &place(object(vec![]), sun.azimuth, sun.altitude, sun.distance)?)?;
+    set(
+        "sun",
+        &place(object(vec![]), sun.azimuth, sun.altitude, sun.distance)?,
+    )?;
     set("moon", &place(object(vec![]), azimuth, altitude, distance)?)?;
     let list = js_sys::Array::new();
     for x in planets(jd) {
-        let names = object(vec![("name", Value::Text(x.name.en)), ("name_np", Value::Text(x.name.np))]);
-        list.push(&with_numbers(place(names, x.azimuth, x.altitude, x.distance)?, &[("magnitude", x.magnitude)])?);
+        let names = object(vec![
+            ("name", Value::Text(x.name.en)),
+            ("name_np", Value::Text(x.name.np)),
+        ]);
+        list.push(&with_numbers(
+            place(names, x.azimuth, x.altitude, x.distance)?,
+            &[("magnitude", x.magnitude)],
+        )?);
     }
     set("planets", &list)?;
-    let stars: js_sys::Array = star_turn(jd).into_iter().flatten().map(JsValue::from).collect();
+    let stars: js_sys::Array = star_turn(jd)
+        .into_iter()
+        .flatten()
+        .map(JsValue::from)
+        .collect();
     set("stars", &stars)?;
     Ok(result.into())
 }
@@ -432,7 +481,8 @@ pub fn sky(moment: f64) -> Result<JsValue, JsValue> {
 ///   horizon), sunrise, noon (the sun is highest), sunset, civilDusk, nauticalDusk and astronomicalDusk
 #[wasm_bindgen(js_name = sunDay)]
 pub fn sun_day(year: i32, month: u8, day: u8) -> Result<JsValue, JsValue> {
-    let day = npdatetime::astronomical::SunDay::of_day(year, month, day).map_err(|e| JsValue::from_str(&e.to_string()))?;
+    let day = npdatetime::astronomical::SunDay::of_day(year, month, day)
+        .map_err(|e| JsValue::from_str(&e.to_string()))?;
     Ok(object(vec![
         ("astronomical_dawn", Value::Time(day.astronomical_dawn)),
         ("nautical_dawn", Value::Time(day.nautical_dawn)),
@@ -452,11 +502,19 @@ pub fn sun_day(year: i32, month: u8, day: u8) -> Result<JsValue, JsValue> {
 #[wasm_bindgen]
 pub fn seasons(year: i32) -> Result<js_sys::Array, JsValue> {
     if !(-55..=9998).contains(&year) {
-        return Err(JsValue::from_str("The seasons are for the years -55 to 9998 AD"));
+        return Err(JsValue::from_str(
+            "The seasons are for the years -55 to 9998 AD",
+        ));
     }
     Ok(npdatetime::astronomical::seasons(year)
         .iter()
-        .map(|x| object(vec![("name", Value::Text(x.name.en)), ("name_np", Value::Text(x.name.np)), ("at", Value::Time(x.at))]))
+        .map(|x| {
+            object(vec![
+                ("name", Value::Text(x.name.en)),
+                ("name_np", Value::Text(x.name.np)),
+                ("at", Value::Time(x.at)),
+            ])
+        })
         .collect())
 }
 
@@ -487,7 +545,11 @@ pub fn moon_phase(elongation: f64) -> JsValue {
 #[wasm_bindgen]
 pub fn festivals(bs_year: i32, astronomical: Option<bool>) -> Result<js_sys::Array, JsValue> {
     use npdatetime::astronomical::BsYear;
-    let calendar = if astronomical.unwrap_or(false) { BsYear::Astronomical } else { BsYear::Official };
+    let calendar = if astronomical.unwrap_or(false) {
+        BsYear::Astronomical
+    } else {
+        BsYear::Official
+    };
     npdatetime::astronomical::festivals(bs_year, calendar)
         .map(|all| all.iter().map(|x| object(x.fields())).collect())
         .map_err(|e| JsValue::from_str(&e.to_string()))
@@ -515,9 +577,17 @@ fn js_value(value: Value) -> JsValue {
         Value::Number(x) => (x as f64).into(),
         Value::Text(x) => x.into(),
         Value::Time(x) => ((x.0 - 2440587.5) * 86_400_000.0).round().into(),
-        Value::Date(y, m, d) => [y, m.into(), d.into()].into_iter().map(JsValue::from).collect::<js_sys::Array>().into(),
+        Value::Date(y, m, d) => [y, m.into(), d.into()]
+            .into_iter()
+            .map(JsValue::from)
+            .collect::<js_sys::Array>()
+            .into(),
         Value::Map(x) => object(x),
-        Value::List(x) => x.into_iter().map(js_value).collect::<js_sys::Array>().into(),
+        Value::List(x) => x
+            .into_iter()
+            .map(js_value)
+            .collect::<js_sys::Array>()
+            .into(),
     }
 }
 
@@ -530,7 +600,8 @@ fn js_value(value: Value) -> JsValue {
 /// @throws {string} when the data cannot be right; the calendar stays as it was
 #[wasm_bindgen(js_name = setCalendar)]
 pub fn set_calendar(json: &str) -> Result<String, JsValue> {
-    let calendar = npdatetime::Calendar::from_json(json).map_err(|e| JsValue::from_str(&e.to_string()))?;
+    let calendar =
+        npdatetime::Calendar::from_json(json).map_err(|e| JsValue::from_str(&e.to_string()))?;
     let years: Vec<String> = calendar
         .changes()
         .iter()

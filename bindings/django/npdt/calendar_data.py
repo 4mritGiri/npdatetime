@@ -36,7 +36,9 @@ def _is_url(source):
 
 
 def _download(url):
-    request = Request(url, headers={"Accept": "application/json", "User-Agent": "django-npdt"})
+    request = Request(
+        url, headers={"Accept": "application/json", "User-Agent": "django-npdt"}
+    )
     with urlopen(request, timeout=URL_TIMEOUT) as response:
         body = response.read(MAX_BYTES + 1)
     if len(body) > MAX_BYTES:
@@ -53,7 +55,9 @@ def _from_url(url):
     max_age = getattr(settings, "NPDT_CALENDAR_TTL", 86400)
     if copy and 0 <= time.time() - copy["at"] < max_age:
         return copy["data"]
-    if not cache.add(f"{key}-wait", True, RETRY_AFTER):  # it failed, or another process is asking
+    if not cache.add(
+        f"{key}-wait", True, RETRY_AFTER
+    ):  # it failed, or another process is asking
         return copy["data"] if copy else None
     try:
         data = _download(url)
@@ -69,7 +73,12 @@ def _is_function(source):
     if not isinstance(source, str):
         return callable(source)
     text = source.strip()
-    return bool(text) and not _is_url(text) and text[0] not in "{[" and not text.endswith(".json")
+    return (
+        bool(text)
+        and not _is_url(text)
+        and text[0] not in "{["
+        and not text.endswith(".json")
+    )
 
 
 def load(source):
@@ -112,7 +121,9 @@ def sync(**kwargs):
     source = getattr(settings, "NPDT_CALENDAR", None)
     if source is None and _used is None:
         return
-    if not _is_function(source):  # a function is asked every time: it knows when its answer changed
+    if not _is_function(
+        source
+    ):  # a function is asked every time: it knows when its answer changed
         if time.monotonic() < _next_check:
             return
         _next_check = time.monotonic() + CHECK_EVERY
@@ -124,8 +135,13 @@ def sync(**kwargs):
             npdatetime.reset_calendar()
         else:
             changed = npdatetime.set_calendar(data)
-            logger.info("BS calendar corrected for: %s", ", ".join(map(str, changed)) or "no year")
+            logger.info(
+                "BS calendar corrected for: %s",
+                ", ".join(map(str, changed)) or "no year",
+            )
         _used = data
         _holidays.cache_clear()
     except Exception:
-        logger.exception("NPDT_CALENDAR could not be used; the calendar stays as it was")
+        logger.exception(
+            "NPDT_CALENDAR could not be used; the calendar stays as it was"
+        )

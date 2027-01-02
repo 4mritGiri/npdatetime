@@ -7,17 +7,60 @@ import { clock, dayOf, moon, sky, sunDay } from "./panchang.js";
 const RAD = Math.PI / 180;
 // Stars with a name in the panchang or in old stories, and the signs of the zodiac
 const NEPALI = {
-  Sun: "सूर्य", Moon: "चन्द्र", Aldebaran: "रोहिणी", Spica: "चित्रा", Arcturus: "स्वाती", Regulus: "मघा", Antares: "ज्येष्ठा", Altair: "श्रवण", Betelgeuse: "आर्द्रा",
-  Pollux: "पुनर्वसु", Alcyone: "कृत्तिका", Shaula: "मूल", Vega: "अभिजित", Sirius: "लुब्धक", Canopus: "अगस्त्य", Polaris: "ध्रुवतारा", "Big Dipper": "सप्तर्षि",
-  Aries: "मेष", Taurus: "वृष", Gemini: "मिथुन", Cancer: "कर्कट", Leo: "सिंह", Virgo: "कन्या", Libra: "तुला", Scorpius: "वृश्चिक", Sagittarius: "धनु", Capricornus: "मकर", Aquarius: "कुम्भ", Pisces: "मीन",
+  Sun: "सूर्य",
+  Moon: "चन्द्र",
+  Aldebaran: "रोहिणी",
+  Spica: "चित्रा",
+  Arcturus: "स्वाती",
+  Regulus: "मघा",
+  Antares: "ज्येष्ठा",
+  Altair: "श्रवण",
+  Betelgeuse: "आर्द्रा",
+  Pollux: "पुनर्वसु",
+  Alcyone: "कृत्तिका",
+  Shaula: "मूल",
+  Vega: "अभिजित",
+  Sirius: "लुब्धक",
+  Canopus: "अगस्त्य",
+  Polaris: "ध्रुवतारा",
+  "Big Dipper": "सप्तर्षि",
+  Aries: "मेष",
+  Taurus: "वृष",
+  Gemini: "मिथुन",
+  Cancer: "कर्कट",
+  Leo: "सिंह",
+  Virgo: "कन्या",
+  Libra: "तुला",
+  Scorpius: "वृश्चिक",
+  Sagittarius: "धनु",
+  Capricornus: "मकर",
+  Aquarius: "कुम्भ",
+  Pisces: "मीन",
 };
 const PLANET = { Mercury: "#d8cfc4", Venus: "#fff6dc", Mars: "#ff9a6b", Jupiter: "#ffe2b8", Saturn: "#f3dc9a" };
 // From blue to red stars, by their colour index in tenths
-const TINTS = [[-1, "#b4c8ff"], [2, "#d6e1ff"], [5, "#f8f7ff"], [8, "#fff3dc"], [12, "#ffdcae"], [99, "#ffc18a"]];
+const TINTS = [
+  [-1, "#b4c8ff"],
+  [2, "#d6e1ff"],
+  [5, "#f8f7ff"],
+  [8, "#fff3dc"],
+  [12, "#ffdcae"],
+  [99, "#ffc18a"],
+];
 // The sky over us and at the horizon, by the height of the sun
-const SKIES = [[-18, [4, 8, 18], [14, 22, 42]], [-12, [7, 14, 34], [28, 38, 68]], [-6, [14, 30, 66], [92, 78, 92]], [0, [26, 58, 104], [170, 124, 98]], [8, [34, 82, 138], [104, 148, 184]]];
+const SKIES = [
+  [-18, [4, 8, 18], [14, 22, 42]],
+  [-12, [7, 14, 34], [28, 38, 68]],
+  [-6, [14, 30, 66], [92, 78, 92]],
+  [0, [26, 58, 104], [170, 124, 98]],
+  [8, [34, 82, 138], [104, 148, 184]],
+];
 
-const vector = (ascension, declination) => [Math.cos(declination * RAD) * Math.cos(ascension * RAD), Math.cos(declination * RAD) * Math.sin(ascension * RAD), Math.sin(declination * RAD)];
+const vector = (ascension, declination) => [
+  Math.cos(declination * RAD) * Math.cos(ascension * RAD),
+  Math.cos(declination * RAD) * Math.sin(ascension * RAD),
+  Math.sin(declination * RAD),
+];
 /** A direction as [east, north, up]. */
 const towards = (azimuth, altitude) => vector(90 - azimuth, altitude);
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
@@ -32,9 +75,20 @@ async function load() {
   const at = (a, d) => vector(a / 100, d / 100);
   const lines = (list) => list.map((x) => Array.from({ length: x.length / 2 }, (_, i) => at(x[2 * i], x[2 * i + 1])));
   return {
-    stars: data.stars.map(([a, d, magnitude, colour, name]) => ({ kind: "Star", name, magnitude: magnitude / 10, tint: TINTS.find(([most]) => colour <= most)[1], star: at(a, d) })),
+    stars: data.stars.map(([a, d, magnitude, colour, name]) => ({
+      kind: "Star",
+      name,
+      magnitude: magnitude / 10,
+      tint: TINTS.find(([most]) => colour <= most)[1],
+      star: at(a, d),
+    })),
     constellations: data.constellations.map(([name, , a, d, drawn]) => ({ kind: "Constellation", name, star: at(a, d), lines: lines(drawn) })),
-    patterns: data.patterns.map(([name, drawn]) => ({ kind: "Star pattern", name: name === "Belt" ? "Orion's Belt" : name, star: at(...middle(drawn)), lines: lines(drawn) })),
+    patterns: data.patterns.map(([name, drawn]) => ({
+      kind: "Star pattern",
+      name: name === "Belt" ? "Orion's Belt" : name,
+      star: at(...middle(drawn)),
+      lines: lines(drawn),
+    })),
     milkyWay: data.milkyWay.map(([a, d, level]) => [vector(a / 10, d / 10), level]),
   };
 }
@@ -84,7 +138,20 @@ export function skyMap(box, go) {
   };
   const [lined, linesLabel] = toggle("Lines");
   const [named, namesLabel] = toggle("Names");
-  const view = el("div", { className: "np-map-view" }, canvas, card, el("div", { className: "np-map-tools" }, full, button("np-map-north", "Look north", needle, () => look(0, altitude)), button("", "Closer", "+", () => zoom(0.75)), button("", "Wider", "−", () => zoom(1 / 0.75))));
+  const view = el(
+    "div",
+    { className: "np-map-view" },
+    canvas,
+    card,
+    el(
+      "div",
+      { className: "np-map-tools" },
+      full,
+      button("np-map-north", "Look north", needle, () => look(0, altitude)),
+      button("", "Closer", "+", () => zoom(0.75)),
+      button("", "Wider", "−", () => zoom(1 / 0.75)),
+    ),
+  );
   box.replaceChildren(el("div", { className: "np-map-find" }, search, names, quick, el("div", { className: "np-map-show" }, linesLabel, namesLabel)), view);
 
   /* ---- looking around ---- */
@@ -114,7 +181,7 @@ export function skyMap(box, go) {
       const apart = (x, y) => Math.hypot(x - other[0], y - other[1]) || 1;
       return zoom(apart(...before) / apart(e.clientX, e.clientY));
     }
-    const degrees = (canvas.width / canvas.clientWidth / scale()) / RAD;
+    const degrees = canvas.width / canvas.clientWidth / scale() / RAD;
     look(azimuth - (dx * degrees) / Math.max(0.25, Math.cos(altitude * RAD)), altitude + dy * degrees);
   });
   const up = (e) => {
@@ -123,14 +190,26 @@ export function skyMap(box, go) {
   canvas.addEventListener("pointerup", up);
   canvas.addEventListener("pointercancel", up);
   // The wheel belongs to the page, until someone has clicked the map.
-  canvas.addEventListener("wheel", (e) => {
-    if (!e.ctrlKey && document.activeElement !== canvas && !document.fullscreenElement) return;
-    e.preventDefault();
-    zoom(Math.exp(Math.max(-60, Math.min(60, e.deltaY)) / 400));
-  }, { passive: false });
+  canvas.addEventListener(
+    "wheel",
+    (e) => {
+      if (!e.ctrlKey && document.activeElement !== canvas && !document.fullscreenElement) return;
+      e.preventDefault();
+      zoom(Math.exp(Math.max(-60, Math.min(60, e.deltaY)) / 400));
+    },
+    { passive: false },
+  );
   canvas.addEventListener("keydown", (e) => {
     const step = field / 12;
-    const act = { ArrowLeft: () => look(azimuth - step, altitude), ArrowRight: () => look(azimuth + step, altitude), ArrowUp: () => look(azimuth, altitude + step), ArrowDown: () => look(azimuth, altitude - step), "+": () => zoom(0.8), "=": () => zoom(0.8), "-": () => zoom(1.25) }[e.key];
+    const act = {
+      ArrowLeft: () => look(azimuth - step, altitude),
+      ArrowRight: () => look(azimuth + step, altitude),
+      ArrowUp: () => look(azimuth, altitude + step),
+      ArrowDown: () => look(azimuth, altitude - step),
+      "+": () => zoom(0.8),
+      "=": () => zoom(0.8),
+      "-": () => zoom(1.25),
+    }[e.key];
     if (!act || e.ctrlKey || e.metaKey) return;
     e.preventDefault();
     act();
@@ -159,7 +238,10 @@ export function skyMap(box, go) {
   }
   function pick(x, y) {
     const ratio = canvas.width / canvas.clientWidth;
-    const near = shown.map((s) => [Math.hypot(s.x / ratio - x, s.y / ratio - y) - (s.size || 0) / ratio, s.thing]).filter(([away]) => away < 16).sort((a, b) => a[0] - b[0]);
+    const near = shown
+      .map((s) => [Math.hypot(s.x / ratio - x, s.y / ratio - y) - (s.size || 0) / ratio, s.thing])
+      .filter(([away]) => away < 16)
+      .sort((a, b) => a[0] - b[0]);
     choose(near[0]?.[1] ?? null);
   }
   search.addEventListener("input", () => {
@@ -185,7 +267,12 @@ export function skyMap(box, go) {
     }
     if (x.name === "Sun") {
       const day = dayOf(moment);
-      const [at, rises] = [day, day + 1].flatMap((d) => [[sunDay(d).sunrise, true], [sunDay(d).sunset, false]]).find(([t]) => t > moment);
+      const [at, rises] = [day, day + 1]
+        .flatMap((d) => [
+          [sunDay(d).sunrise, true],
+          [sunDay(d).sunset, false],
+        ])
+        .find(([t]) => t > moment);
       return (turn = { from: moment, at, rises });
     }
     const edge = x.star ? -0.57 : 0; // stars are drawn without the bending of light
@@ -209,19 +296,27 @@ export function skyMap(box, go) {
     const key = `${say(x)} ${x.altitude.toFixed(1)} ${x.azimuth.toFixed(1)} ${next.at}`;
     if (card.dataset.key === key && card.firstChild) return;
     card.dataset.key = key;
-    const rows = [["Height", `${Math.abs(x.altitude).toFixed(1)}° ${x.altitude < 0 ? "below the horizon" : "above the horizon"}`], ["Direction", `${x.azimuth.toFixed(1)}° ${WINDS[Math.round(x.azimuth / 45) % 8]}`]];
+    const rows = [
+      ["Height", `${Math.abs(x.altitude).toFixed(1)}° ${x.altitude < 0 ? "below the horizon" : "above the horizon"}`],
+      ["Direction", `${x.azimuth.toFixed(1)}° ${WINDS[Math.round(x.azimuth / 45) % 8]}`],
+    ];
     if (x.magnitude !== undefined) rows.push(["Magnitude", x.magnitude.toFixed(1)]);
-    if (x.distance) rows.push(["Distance", x.distance > 1e7 ? `${(x.distance / 1e6).toFixed(0)} million km` : `${Math.round(x.distance).toLocaleString("en")} km`]);
+    if (x.distance)
+      rows.push(["Distance", x.distance > 1e7 ? `${(x.distance / 1e6).toFixed(0)} million km` : `${Math.round(x.distance).toLocaleString("en")} km`]);
     const time = next.at && `${clock(next.at)}${dayOf(next.at) === dayOf(moment) ? "" : `, ${longAD(dayOf(next.at)).replace(/,.*/, "")}`}`;
     rows.push(next.at ? [next.rises ? "Rises" : "Sets", time] : ["", next.rises ? "Never sets" : "Never rises here"]);
     card.replaceChildren(
       el("b", {}, x.name || "Star without a name", ...(nepali(x) ? [" ", el("span", { lang: "ne" }, nepali(x))] : [])),
       el("small", {}, x.kind),
       el("dl", {}, ...rows.flatMap(([a, b]) => [el("dt", {}, a), el("dd", {}, b)])),
-      ...(next.rises && next.at ? [button("np-map-go", "See the sky at that time", "See it rise", () => {
-        go(next.at + 2400000);
-        choose(chosen, true);
-      })] : []),
+      ...(next.rises && next.at
+        ? [
+            button("np-map-go", "See the sky at that time", "See it rise", () => {
+              go(next.at + 2400000);
+              choose(chosen, true);
+            }),
+          ]
+        : []),
       button("np-map-close", "Close", "×", () => choose(null)),
     );
   }
@@ -239,7 +334,11 @@ export function skyMap(box, go) {
     const c = context;
     const s = scale();
     const [sa, ca, sh, ch] = [Math.sin(azimuth * RAD), Math.cos(azimuth * RAD), Math.sin(altitude * RAD), Math.cos(altitude * RAD)];
-    const eye = [[ca, -sa, 0], [-sa * sh, -ca * sh, ch], [sa * ch, ca * ch, sh]]; // right, up and forward
+    const eye = [
+      [ca, -sa, 0],
+      [-sa * sh, -ca * sh, ch],
+      [sa * ch, ca * ch, sh],
+    ]; // right, up and forward
     const project = (axes, v) => {
       const k = (2 * s) / (1 + Math.max(-0.999, dot(axes[2], v)));
       return [w / 2 + dot(axes[0], v) * k, h / 2 - dot(axes[1], v) * k, dot(axes[2], v)];
@@ -249,7 +348,10 @@ export function skyMap(box, go) {
 
     // the sky
     const light = now.sun.altitude;
-    const i = Math.max(1, SKIES.findIndex(([height]) => height >= light));
+    const i = Math.max(
+      1,
+      SKIES.findIndex(([height]) => height >= light),
+    );
     const [from, to] = light > 8 ? [SKIES[4], SKIES[4]] : [SKIES[i - 1], SKIES[i]];
     const part = Math.max(0, Math.min(1, (light - from[0]) / (to[0] - from[0] || 1)));
     const mix = (k) => `rgb(${from[k].map((x, n) => Math.round(x + (to[k][n] - x) * part)).join()})`;
@@ -445,7 +547,8 @@ export function skyMap(box, go) {
 
   /** Begin where something bright is to be seen: the sun by day, then the moon or a planet. */
   function begin() {
-    const bright = now.sun.altitude > 0 ? now.sun : [now.moon, ...now.planets].filter((x) => x.altitude > 5).sort((a, b) => (a.magnitude ?? -12) - (b.magnitude ?? -12))[0];
+    const bright =
+      now.sun.altitude > 0 ? now.sun : [now.moon, ...now.planets].filter((x) => x.altitude > 5).sort((a, b) => (a.magnitude ?? -12) - (b.magnitude ?? -12))[0];
     look(bright?.azimuth ?? 180, Math.max(altitude, (bright?.altitude ?? 0) - 22));
   }
   new ResizeObserver(ask).observe(canvas);
@@ -457,12 +560,14 @@ export function skyMap(box, go) {
       list();
       const fast = ["Moon", "Sun", "Venus", "Mars", "Jupiter", "Saturn", "Mercury", "Polaris", "Orion", "Big Dipper"];
       const all = things();
-      quick.replaceChildren(...fast.map((name) => {
-        const x = all.find((t) => t.name === name);
-        const node = el("button", { type: "button" }, name, ...(nepali(x) ? [" ", el("span", { lang: "ne" }, nepali(x))] : []));
-        node.addEventListener("click", () => choose(x, true));
-        return node;
-      }));
+      quick.replaceChildren(
+        ...fast.map((name) => {
+          const x = all.find((t) => t.name === name);
+          const node = el("button", { type: "button" }, name, ...(nepali(x) ? [" ", el("span", { lang: "ne" }, nepali(x))] : []));
+          node.addEventListener("click", () => choose(x, true));
+          return node;
+        }),
+      );
       ask();
     })
     .catch((error) => {

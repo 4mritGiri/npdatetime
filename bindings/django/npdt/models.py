@@ -127,7 +127,10 @@ class NepaliDateField(models.CharField):
         kwargs.pop("max_length", None)
         if self.mode != "BS":
             kwargs["mode"] = self.mode
-        if self.language not in (None, "en"):  # "en" has never been written to migrations
+        if self.language not in (
+            None,
+            "en",
+        ):  # "en" has never been written to migrations
             kwargs["language"] = self.language
         if self.widget_kwargs:
             kwargs["widget_kwargs"] = self.widget_kwargs
@@ -171,7 +174,9 @@ class NepaliDateField(models.CharField):
         # If a widget was explicitly passed in kwargs, inspect it
         if "widget" in kwargs:
             widget = kwargs["widget"]
-            if isinstance(widget, type) and not issubclass(widget, NepaliDatePickerWidget):
+            if isinstance(widget, type) and not issubclass(
+                widget, NepaliDatePickerWidget
+            ):
                 kwargs["widget"] = NepaliDatePickerWidget(**widget_kw)
             elif not isinstance(widget, NepaliDatePickerWidget):
                 kwargs["widget"] = NepaliDatePickerWidget(**widget_kw)
@@ -207,7 +212,15 @@ class NepaliDateTimeField(models.DateTimeField):
 
     description = "Nepali DateTime (Bikram Sambat) field"
 
-    def __init__(self, *args, mode="BS", language=None, timezone_name=None, widget_kwargs=None, **kwargs):
+    def __init__(
+        self,
+        *args,
+        mode="BS",
+        language=None,
+        timezone_name=None,
+        widget_kwargs=None,
+        **kwargs,
+    ):
         self.mode = mode.upper()
         if self.mode not in {"AD", "BS"}:
             raise ValueError("mode must be either 'AD' or 'BS'")
@@ -232,7 +245,10 @@ class NepaliDateTimeField(models.DateTimeField):
         name, path, args, kwargs = super().deconstruct()
         if self.mode != "BS":
             kwargs["mode"] = self.mode
-        if self.language not in (None, "en"):  # "en" has never been written to migrations
+        if self.language not in (
+            None,
+            "en",
+        ):  # "en" has never been written to migrations
             kwargs["language"] = self.language
         if self.timezone_name:
             kwargs["timezone_name"] = self.timezone_name
@@ -254,7 +270,9 @@ class NepaliDateTimeField(models.DateTimeField):
 
         if "widget" in kwargs:
             widget = kwargs["widget"]
-            if isinstance(widget, type) and not issubclass(widget, NepaliDatePickerWidget):
+            if isinstance(widget, type) and not issubclass(
+                widget, NepaliDatePickerWidget
+            ):
                 kwargs["widget"] = NepaliDatePickerWidget(**widget_kw)
             elif not isinstance(widget, NepaliDatePickerWidget):
                 kwargs["widget"] = NepaliDatePickerWidget(**widget_kw)

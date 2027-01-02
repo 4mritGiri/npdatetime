@@ -2,7 +2,20 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 
-import { GROUPS, SETTINGS, SNIPPETS, TYPES, changed, docParts, guide, literal, optionTables, pickerOptions, snippet, types } from "../../../docs/assets/playground-code.js";
+import {
+  GROUPS,
+  SETTINGS,
+  SNIPPETS,
+  TYPES,
+  changed,
+  docParts,
+  guide,
+  literal,
+  optionTables,
+  pickerOptions,
+  snippet,
+  types,
+} from "../../../docs/assets/playground-code.js";
 
 const source = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
 
@@ -15,7 +28,10 @@ const OTHER = {
   maxDate: "AD:2027-04-13",
   disabledDays: [0],
   disabledDates: ["2083-09-20"],
-  closedPeriods: [{ to: "2083-08-29", message: 'Books are "closed"' }, { from: "2084-01-01", to: "2084-01-05" }],
+  closedPeriods: [
+    { to: "2083-08-29", message: 'Books are "closed"' },
+    { from: "2084-01-01", to: "2084-01-05" },
+  ],
   tenorDays: [30, 90],
   baseField: "value_date",
   "themeOptions.brandColor": "#8a1f3c",
@@ -27,7 +43,14 @@ const OTHER = {
 const everything = Object.fromEntries(
   SETTINGS.map(({ key, type, default: usual, choices }) => [
     key,
-    type === "check" ? !usual : type === "select" ? choices.map(([x]) => x).filter((x) => x !== usual).at(-1) : OTHER[key],
+    type === "check"
+      ? !usual
+      : type === "select"
+        ? choices
+            .map(([x]) => x)
+            .filter((x) => x !== usual)
+            .at(-1)
+        : OTHER[key],
   ]),
 );
 

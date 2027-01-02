@@ -51,7 +51,9 @@ class NepaliDateField(forms.CharField):
     def __init__(self, *args, mode=None, language=None, widget_kwargs=None, **kwargs):
         kwargs.setdefault(
             "widget",
-            NepaliDatePickerWidget(**{"mode": mode, "language": language, **(widget_kwargs or {})}),
+            NepaliDatePickerWidget(
+                **{"mode": mode, "language": language, **(widget_kwargs or {})}
+            ),
         )
         # The value is read in the calendar the widget submits.
         self.mode = mode or getattr(kwargs["widget"], "mode", "AD")
@@ -69,7 +71,9 @@ class NepaliDateField(forms.CharField):
             return value
 
         if not re.match(r"^\d{4}-\d{2}-\d{2}$", value):
-            raise ValidationError("Enter a valid date in YYYY-MM-DD format.", code="invalid_format")
+            raise ValidationError(
+                "Enter a valid date in YYYY-MM-DD format.", code="invalid_format"
+            )
 
         if NPDATETIME_AVAILABLE:
             try:
@@ -79,7 +83,9 @@ class NepaliDateField(forms.CharField):
                 else:
                     NepaliDate.from_gregorian(year, month, day)
             except Exception as e:
-                raise ValidationError(f"Invalid {self.mode} date: {e}", code="invalid_date")
+                raise ValidationError(
+                    f"Invalid {self.mode} date: {e}", code="invalid_date"
+                )
 
         # Server-side validation for disabled date constraints
         widget = self.widget
@@ -116,7 +122,15 @@ class NepaliDateTimeField(forms.Field):
 
     input_formats = ("%Y-%m-%d %H:%M", "%Y-%m-%d %H:%M:%S")
 
-    def __init__(self, *args, mode="BS", language=None, timezone_name=None, widget_kwargs=None, **kwargs):
+    def __init__(
+        self,
+        *args,
+        mode="BS",
+        language=None,
+        timezone_name=None,
+        widget_kwargs=None,
+        **kwargs,
+    ):
         self.mode = mode.upper()
         if self.mode not in {"AD", "BS"}:
             raise ValueError("mode must be either 'AD' or 'BS'")
@@ -140,7 +154,9 @@ class NepaliDateTimeField(forms.Field):
 
     def _parse_local(self, value):
         if not isinstance(value, str):
-            raise ValidationError("Enter a valid date and time.", code="invalid_datetime")
+            raise ValidationError(
+                "Enter a valid date and time.", code="invalid_datetime"
+            )
         for input_format in self.input_formats:
             try:
                 parsed = datetime.strptime(value, input_format)
@@ -158,13 +174,18 @@ class NepaliDateTimeField(forms.Field):
 
         if self.mode == "BS":
             if not NPDATETIME_AVAILABLE:
-                raise ValidationError("npdatetime is required for BS dates.", code="npdatetime_unavailable")
+                raise ValidationError(
+                    "npdatetime is required for BS dates.",
+                    code="npdatetime_unavailable",
+                )
             try:
                 nepali_date = NepaliDate(parsed.year, parsed.month, parsed.day)
                 year, month, day = nepali_date.to_gregorian()
                 parsed = parsed.replace(year=year, month=month, day=day)
             except Exception as exc:
-                raise ValidationError(f"Invalid BS datetime: {exc}", code="invalid_datetime") from exc
+                raise ValidationError(
+                    f"Invalid BS datetime: {exc}", code="invalid_datetime"
+                ) from exc
 
         # ZoneInfo does not reject daylight-saving gaps or folds itself.  A
         # round-trip check means a bank cannot silently book an ambiguous time.
@@ -172,13 +193,22 @@ class NepaliDateTimeField(forms.Field):
         for fold in (0, 1):
             candidate = parsed.replace(tzinfo=self.display_timezone, fold=fold)
             utc_value = candidate.astimezone(UTC)
-            if utc_value.astimezone(self.display_timezone).replace(tzinfo=None) == parsed:
+            if (
+                utc_value.astimezone(self.display_timezone).replace(tzinfo=None)
+                == parsed
+            ):
                 candidates.append(utc_value)
         candidates = list(dict.fromkeys(candidates))
         if not candidates:
-            raise ValidationError("This local time does not exist in the selected timezone.", code="nonexistent_time")
+            raise ValidationError(
+                "This local time does not exist in the selected timezone.",
+                code="nonexistent_time",
+            )
         if len(candidates) > 1:
-            raise ValidationError("This local time is ambiguous in the selected timezone.", code="ambiguous_time")
+            raise ValidationError(
+                "This local time is ambiguous in the selected timezone.",
+                code="ambiguous_time",
+            )
         return candidates[0]
 
     def clean(self, value):
@@ -199,8 +229,12 @@ class NepaliDateTimeField(forms.Field):
             value = timezone.make_aware(value, UTC)
         local_value = value.astimezone(self.display_timezone)
         if self.mode == "BS" and NPDATETIME_AVAILABLE:
-            nepali_date = NepaliDate.from_gregorian(local_value.year, local_value.month, local_value.day)
-            date_value = f"{nepali_date.year:04d}-{nepali_date.month:02d}-{nepali_date.day:02d}"
+            nepali_date = NepaliDate.from_gregorian(
+                local_value.year, local_value.month, local_value.day
+            )
+            date_value = (
+                f"{nepali_date.year:04d}-{nepali_date.month:02d}-{nepali_date.day:02d}"
+            )
         else:
             date_value = local_value.strftime("%Y-%m-%d")
         return f"{date_value} {local_value:%H:%M:%S}"
@@ -226,7 +260,9 @@ class NepaliDateRangeField(forms.CharField):
         self.language = language or "en"
         kwargs.setdefault(
             "widget",
-            NepaliDateRangeWidget(**{"mode": mode, "language": language, **(widget_kwargs or {})}),
+            NepaliDateRangeWidget(
+                **{"mode": mode, "language": language, **(widget_kwargs or {})}
+            ),
         )
         super().__init__(*args, **kwargs)
 
@@ -257,7 +293,9 @@ class NepaliDateRangeField(forms.CharField):
                     widget.validate_date(date_str)
 
         if start_date > end_date:
-            raise ValidationError("Start date must be before or equal to end date.", code="invalid_range")
+            raise ValidationError(
+                "Start date must be before or equal to end date.", code="invalid_range"
+            )
 
         return value
 

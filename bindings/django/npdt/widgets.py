@@ -74,7 +74,9 @@ class ModuleScript(str):
     if django.VERSION >= (4, 1):
 
         def __html__(self):
-            return format_html('<script type="module" src="{}"></script>', static(str(self)))
+            return format_html(
+                '<script type="module" src="{}"></script>', static(str(self))
+            )
 
     else:
         # Older Django always writes <script src="{path}"></script>, so the path brings the attribute.
@@ -148,7 +150,9 @@ def _project_defaults():
     defaults = getattr(settings, "NPDT_DEFAULTS", {})
     unknown = set(defaults) - set(PICKER_OPTIONS) - set(SHARED_DEFAULTS)
     if unknown:
-        raise ImproperlyConfigured(f"Unknown NPDT_DEFAULTS option: {', '.join(sorted(unknown))}")
+        raise ImproperlyConfigured(
+            f"Unknown NPDT_DEFAULTS option: {', '.join(sorted(unknown))}"
+        )
     return defaults
 
 
@@ -156,7 +160,9 @@ def _project_theme():
     theme = getattr(settings, "NPDT_THEME", {})
     unknown = set(theme) - set(THEME_OPTIONS)
     if unknown:
-        raise ImproperlyConfigured(f"Unknown NPDT_THEME option: {', '.join(sorted(unknown))}")
+        raise ImproperlyConfigured(
+            f"Unknown NPDT_THEME option: {', '.join(sorted(unknown))}"
+        )
     return {THEME_OPTIONS[key]: value for key, value in theme.items()}
 
 
@@ -177,7 +183,9 @@ def _exact(year, month, day, calendar):
         from npdatetime import NepaliDate
 
         return dt.date(*NepaliDate(year, month, day).to_gregorian())
-    except Exception:  # the Rust library raises its own types for dates that do not exist
+    except (
+        Exception
+    ):  # the Rust library raises its own types for dates that do not exist
         return None
 
 
@@ -187,7 +195,9 @@ def _to_date(value, first):
     The other calendar is used only when the date does not exist in the first
     one (2083 is never AD). "BS:2083-01-01" names the calendar outright.
     """
-    match = re.match(r"(?:(BS|AD):)?(\d{4})-(\d{1,2})-(\d{1,2})", str(_date_text(value) or ""))
+    match = re.match(
+        r"(?:(BS|AD):)?(\d{4})-(\d{1,2})-(\d{1,2})", str(_date_text(value) or "")
+    )
     if not match:
         return None
     parts = [int(part) for part in match.groups()[1:]]
@@ -349,14 +359,20 @@ class NepaliDatePickerWidget(Input):
         for name, (_, default) in PICKER_OPTIONS.items():
             value = resolve(name, kwargs.pop(name, None), default)
             if name in PICKER_CHOICES and value not in PICKER_CHOICES[name]:
-                raise ValueError(f"{name} must be one of {PICKER_CHOICES[name]}, not {value!r}")
+                raise ValueError(
+                    f"{name} must be one of {PICKER_CHOICES[name]}, not {value!r}"
+                )
             setattr(self, name, value)
 
         self.mode = (mode or "AD").upper()
         self.display_calendar = self.display_calendar or (self.mode if mode else "BS")
         self.language = resolve("language", language, SHARED_DEFAULTS["language"])
         self.format = resolve("format", format, SHARED_DEFAULTS["format"])
-        self.theme = "admin" if admin_theme else resolve("theme", theme, SHARED_DEFAULTS["theme"])
+        self.theme = (
+            "admin"
+            if admin_theme
+            else resolve("theme", theme, SHARED_DEFAULTS["theme"])
+        )
         self.show_today_button = resolve("show_today_button", show_today_button, True)
         self.show_clear_button = resolve("show_clear_button", show_clear_button, True)
         self.show_holidays = resolve("show_holidays", show_holidays, True)
@@ -402,7 +418,11 @@ class NepaliDatePickerWidget(Input):
 
     def _get_holiday_names(self):
         """Resolve holiday names for tooltip display."""
-        if not self.holiday_provider and not self.disable_holidays and not self.show_holidays:
+        if (
+            not self.holiday_provider
+            and not self.disable_holidays
+            and not self.show_holidays
+        ):
             return {}
 
         provider = self.holiday_provider
@@ -463,7 +483,11 @@ class NepaliDatePickerWidget(Input):
             value = getattr(self, option)
             if option == "closed_periods":
                 value = [
-                    {"from": _date_text(start), "to": _date_text(end), "message": str(message)}
+                    {
+                        "from": _date_text(start),
+                        "to": _date_text(end),
+                        "message": str(message),
+                    }
                     for start, end, message in value
                 ]
             if value != default:
@@ -490,7 +514,9 @@ class NepaliDatePickerWidget(Input):
 
         # Dynamic disabling options
         if self.disabled_dates:
-            picker_options["disabledDates"] = [_date_text(date) for date in self.disabled_dates]
+            picker_options["disabledDates"] = [
+                _date_text(date) for date in self.disabled_dates
+            ]
 
         if self.disabled_days:
             picker_options["disabledDays"] = self.disabled_days
@@ -539,7 +565,9 @@ class NepaliDatePickerWidget(Input):
             try:
                 from npdatetime import NepaliDate
 
-                date = NepaliDate.from_gregorian(local_value.year, local_value.month, local_value.day)
+                date = NepaliDate.from_gregorian(
+                    local_value.year, local_value.month, local_value.day
+                )
                 date_value = f"{date.year:04d}-{date.month:02d}-{date.day:02d}"
             except Exception:
                 return super().format_value(value)
@@ -578,7 +606,9 @@ class NepaliDatePickerWidget(Input):
             return
 
         if not re.fullmatch(r"\d{4}-\d{1,2}-\d{1,2}", value):
-            raise ValidationError("Invalid date format. Use YYYY-MM-DD.", code="invalid_format")
+            raise ValidationError(
+                "Invalid date format. Use YYYY-MM-DD.", code="invalid_format"
+            )
         date = _to_date(value, self.mode)
         if date is None:
             raise ValidationError(f"Invalid {self.mode} date.", code="invalid_date")
@@ -609,9 +639,13 @@ class NepaliDatePickerWidget(Input):
                 params={"day_name": DAY_NAMES[weekday]},
             )
         if self.disable_past_dates and date < today:
-            raise ValidationError("Past dates are not available for selection.", code="past_date")
+            raise ValidationError(
+                "Past dates are not available for selection.", code="past_date"
+            )
         if self.disable_future_dates and date > today:
-            raise ValidationError("Future dates are not available for selection.", code="future_date")
+            raise ValidationError(
+                "Future dates are not available for selection.", code="future_date"
+            )
         for start, end, message in self.closed_periods:
             first = _to_date(start, self.mode) or dt.date.min
             last = _to_date(end, self.mode) or dt.date.max
@@ -643,7 +677,15 @@ class NepaliDatePickerWidget(Input):
         return date
 
 
-DAY_NAMES = ("Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday")
+DAY_NAMES = (
+    "Sunday",
+    "Monday",
+    "Tuesday",
+    "Wednesday",
+    "Thursday",
+    "Friday",
+    "Saturday",
+)
 
 
 class NepaliDateRangeWidget(forms.MultiWidget):
@@ -664,7 +706,9 @@ class NepaliDateRangeWidget(forms.MultiWidget):
         if kind not in ("range", "period"):
             raise ValueError(f"kind must be 'range' or 'period', not {kind!r}")
         kwargs.update(mode=mode, kind=kind)
-        super().__init__([NepaliDatePickerWidget(attrs=attrs, **kwargs) for _ in range(2)], attrs)
+        super().__init__(
+            [NepaliDatePickerWidget(attrs=attrs, **kwargs) for _ in range(2)], attrs
+        )
 
     def get_context(self, name, value, attrs):
         context = super().get_context(name, value, attrs)

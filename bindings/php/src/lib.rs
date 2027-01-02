@@ -152,7 +152,11 @@ fn php_value(value: Value) -> PhpResult<Zval> {
         Value::Time(x) => zval(npt_text(x)),
         Value::Date(y, m, d) => zval(vec![i64::from(y), i64::from(m), i64::from(d)]),
         Value::Map(x) => array(x),
-        Value::List(x) => zval(x.into_iter().map(php_value).collect::<PhpResult<Vec<_>>>()?),
+        Value::List(x) => zval(
+            x.into_iter()
+                .map(php_value)
+                .collect::<PhpResult<Vec<_>>>()?,
+        ),
     }
 }
 
