@@ -15,4 +15,8 @@ Build it with Rust, Maven and a JDK:
 mvn install
 ```
 
+> **Future BS dates can change.** Nepal finalizes the calendar of each year only shortly before the year begins. Update
+> npdatetime every year, or load your own calendar data with `NepaliDate.setCalendar(json)`. For contracts, store the AD date too.
+> [More about future years](https://4mritgiri.github.io/npdatetime/accuracy/#future-years)
+
 [Documentation](https://4mritgiri.github.io/npdatetime/java/)

@@ -8,6 +8,8 @@ description: Bikram Sambat model and form fields, a date picker widget, public h
 `django-npdt` has model and form fields, a date picker that also works in the admin, Nepal's public holidays and
 template tags. It is tested with Django 3.2 to 6.1.
 
+--8<-- "docs/includes/future.md"
+
 ## Install
 
 ```bash

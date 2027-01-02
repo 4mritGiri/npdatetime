@@ -6,6 +6,10 @@ A modern, production-ready date picker for Nepali (Bikram Sambat) and Gregorian 
 [![Version](https://img.shields.io/badge/version-0.3.0-green.svg)]()
 [![](https://data.jsdelivr.com/v1/package/npm/@4mritgiri/npdatetime/badge)](https://www.jsdelivr.com/package/npm/@4mritgiri/npdatetime)
 
+> **Future BS dates can change.** Nepal finalizes the calendar of each year only shortly before the year begins. Update
+> npdatetime every year, or [use your own calendar data](#your-own-calendar-data). For contracts, store the AD date too.
+> [More about future years](https://4mritgiri.github.io/npdatetime/accuracy/#future-years)
+
 ## ✨ Features
 
 - ⌨️ **Type or click** - Reads dates the way people write them, in English or Nepali: `17 poush 2083`, `१७ पुस २०८३`, `Jan 1 2027`, `2083/09/17`, `+90`, `today`. A date that does not exist is refused with the reason, never moved to another day

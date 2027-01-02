@@ -2,6 +2,10 @@
 
 Symfony bundle for Nepali (Bikram Sambat) date handling, wrapping the `npdatetime` PHP extension.
 
+> **Future BS dates can change.** Nepal finalizes the calendar of each year only shortly before the year begins. Update
+> the extension every year; it cannot load your own calendar data yet. For contracts, store the AD date too.
+> [More about future years](https://4mritgiri.github.io/npdatetime/accuracy/#future-years)
+
 ## Requirements
 
 - PHP 8.0 or higher

@@ -12,12 +12,16 @@ NPDateTime is a modern, fast, and accurate library for working with the Bikram S
 
 **This version achieves 100% feature parity with the original Python [npdatetime.old](https://github.com/4mritGiri/npdatetime.old) library, while adding an advanced high-precision astronomical engine.**
 
+> **Future BS dates can change.** Nepal finalizes the calendar of each year only shortly before the year begins. Update
+> npdatetime every year, or [use your own calendar data](#your-own-calendar-data). For contracts, store the AD date too.
+> [More about future years](https://4mritgiri.github.io/npdatetime/accuracy/#future-years)
+
 ## 🌟 Key Design Decisions
 
-- **Hybrid Engine**: Use `lookup-tables` for historical accuracy (1975-2100 BS) or `astronomical` for high-precision calculations based on VSOP87 and ELP-2000 theories.
+- **Hybrid Engine**: Use `lookup-tables` for the civil calendar (1975-2100 BS) or `astronomical` for high-precision calculations based on VSOP87 and ELP-2000 theories.
 - **Zero Overhead**: Minimal dependencies and `no_std` compatibility for embedded systems.
 - **Feature Flags**: Take only what you need. Small binary size by default.
-- **Reliability**: Verified against official government calendars and astronomical ephemeris.
+- **Reliability**: Every day from BS 1975 to 2100 is converted to AD and back in the tests, and the panchang is compared with the Swiss Ephemeris.
 
 ## 🚀 Quick Start
 

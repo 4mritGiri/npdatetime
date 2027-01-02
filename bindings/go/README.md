@@ -15,4 +15,8 @@ export LD_LIBRARY_PATH="/path/to/npdatetime/bindings/c/target/release"   # DYLD_
 go test ./...
 ```
 
+> **Future BS dates can change.** Nepal finalizes the calendar of each year only shortly before the year begins. Update
+> npdatetime every year, or load your own calendar data with `npdatetime.SetCalendar(json)`. For contracts, store the AD date too.
+> [More about future years](https://4mritgiri.github.io/npdatetime/accuracy/#future-years)
+
 [Documentation](https://4mritgiri.github.io/npdatetime/languages/#go)

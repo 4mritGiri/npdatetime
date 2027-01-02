@@ -19,6 +19,6 @@ hide:
 
 **Which tithi is shown?** The one at sunrise in Kathmandu, as on a printed calendar. It is calculated from the sun and the moon. When a tithi changes close to sunrise, a published patro can give the one beside it.
 
-**Can I rely on dates in the future?** Month lengths of future years can still differ from the calendar that is published later. See [accuracy](accuracy.md).
+**Can I rely on dates in the future?** Not fully. Nepal finalizes the calendar of each year only shortly before the year begins, so a date in a later year can still move by a day. Dates of past years do not change. See [future years](accuracy.md#future-years).
 
 Do you need this in your own software? [Add npdatetime to your project](guide.md).

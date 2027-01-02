@@ -16,6 +16,8 @@ npdatetime/bindings/c/build.sh
 It is then in `npdatetime/bindings/c/target/release`. Every language refuses a date that does not exist or is before BS 1975.
 Moments are text in Nepal time, such as `2027-01-02T14:40:04+05:45`.
 
+--8<-- "docs/includes/future.md"
+
 ## C#
 
 For .NET 8 and later. `build.sh` puts the library where the project finds it.

@@ -26,6 +26,8 @@ fn main() -> Result<()> {
 
 The full API is on [docs.rs](https://docs.rs/npdatetime).
 
+--8<-- "docs/includes/future.md"
+
 ## Format codes
 
 --8<-- "docs/includes/format.md"

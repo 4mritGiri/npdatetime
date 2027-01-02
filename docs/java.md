@@ -25,6 +25,8 @@ mvn -f npdatetime/bindings/java install         # into your own ~/.m2
 
 In Gradle: `implementation("io.github.4mritgiri:npdatetime:0.3.0")`, with `mavenLocal()` in the repositories.
 
+--8<-- "docs/includes/future.md"
+
 ## Convert and format
 
 === "Java"

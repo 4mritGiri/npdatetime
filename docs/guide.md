@@ -7,6 +7,8 @@ description: Add a Nepali date picker to a web page, or convert BS and AD dates 
 
 Choose what you work with. Each example is complete.
 
+--8<-- "docs/includes/future.md"
+
 === "HTML"
 
     ```html

@@ -28,6 +28,8 @@ bs.fiscalQuarter;                          // 2
 bs.tithi();                                // Krishna Ashtami, the lunar day at sunrise in Kathmandu
 ```
 
+--8<-- "docs/includes/future.md"
+
 Call `free()` on dates you make in large numbers. They live outside JavaScript's own memory.
 
 --8<-- "docs/includes/format.md"

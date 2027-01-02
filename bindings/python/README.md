@@ -2,6 +2,10 @@
 
 Fast Nepali (Bikram Sambat) datetime library for Python, powered by Rust.
 
+> **Future BS dates can change.** Nepal finalizes the calendar of each year only shortly before the year begins. Update
+> npdatetime every year, or [use your own calendar data](#your-own-calendar-data). For contracts, store the AD date too.
+> [More about future years](https://4mritgiri.github.io/npdatetime/accuracy/#future-years)
+
 ## Installation
 
 ```bash
@@ -58,7 +62,7 @@ cannot be right. The calendar belongs to the process: set it when the program st
 ## Features
 
 - ⚡ **Blazing Fast**: 100x faster than pure Python implementations
-- 🎯 **Accurate**: Verified against official BS calendar data (1975-2100)
+- 🎯 **Tested**: Every day from BS 1975 to 2100 converts to AD and back
 - 🔧 **Simple API**: Pythonic interface with full type hints
 - 🌍 **Battle-tested**: Rust core ensures reliability
 

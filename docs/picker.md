@@ -10,6 +10,8 @@ JavaScript with no dependencies, and has TypeScript types.
 
 [Try the settings in the playground](/npdatetime/playground/){ .md-button }
 
+--8<-- "docs/includes/future.md"
+
 ## HTML
 
 ```html

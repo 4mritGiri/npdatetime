@@ -5,6 +5,11 @@ description: Use the npdatetime date picker in PHP, and build the PHP extension 
 
 # PHP and Symfony
 
+--8<-- "docs/includes/future.md"
+
+The PHP extension cannot load your own calendar yet, so update it every year. The picker can: see
+`NepaliDatePicker.useCalendar`.
+
 ## Date picker
 
 The picker needs nothing on the server. This works in plain PHP and any framework. For Laravel there is

@@ -21,9 +21,26 @@ BS months have 29 to 32 days and no fixed rule gives the lengths, so the library
 These checks show that the arithmetic is right. They cannot show that the table agrees with a calendar that is not
 published yet.
 
-!!! warning "Future years"
-    The month lengths of a coming year are final only when Nepal's calendar for it is published. If a contract depends on a
-    BS date years ahead, store the AD date too, and compare the table with the published calendar every year.
+## Future years
+
+No library can know the BS calendar years ahead. Nepal finalizes the calendar of each year only shortly before the year
+begins. Until then the month lengths here are the expected ones, and a month can still become a day longer or shorter.
+Every BS date after such a month then falls on another AD date, until a later month makes up for it. This is how the Nepali
+calendar works, and it is the same in every library and app.
+
+What to do:
+
+- **Every year**, when the new calendar is out, compare it with the table, in the [converter](converter.md) for example.
+- **If it differs**, update npdatetime, or do not wait for a new version and [use your own calendar](#use-your-own-calendar).
+- **For loans, deposits and contracts**, store the AD date next to the BS date. The AD date of a day never changes.
+
+| For | Update with |
+|---|---|
+| Web | `npm install @4mritgiri/npdatetime@latest`, or the new version in the address of the CDN |
+| Django | `pip install -U django-npdt npdatetime` |
+| Python | `pip install -U npdatetime` |
+| Rust | `cargo update -p npdatetime`, after raising the version in `Cargo.toml` if needed |
+| Java, C#, Go, Dart, C, PHP | Take the [latest release](https://github.com/4mritGiri/npdatetime/releases/latest), or pull the repository and build again |
 
 ## Use your own calendar
 
@@ -65,6 +82,39 @@ Years you leave out stay as they are.
     ```rust
     set_calendar(Calendar::from_json(text)?);
     ```
+
+=== "Java, Kotlin"
+
+    ```java
+    NepaliDate.setCalendar(json);
+    ```
+
+=== "C#"
+
+    ```csharp
+    NepaliDate.SetCalendar(json);
+    ```
+
+=== "Go"
+
+    ```go
+    err := npdatetime.SetCalendar(json)
+    ```
+
+=== "Dart"
+
+    ```dart
+    NepaliDate.setCalendar(json);
+    ```
+
+=== "C"
+
+    ```c
+    char *reason = npdt_set_calendar(json); /* NULL when it is used */
+    ```
+
+The calendar counts for the whole program, so set it when the program starts. The PHP extension cannot load one yet: update
+it instead.
 
 The data is refused as a whole when a month does not have 29 to 32 days, or when a year became longer or shorter and the
 years after it do not make up for it. Otherwise every later date would silently move by a day.

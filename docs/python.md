@@ -12,6 +12,8 @@ pip install npdatetime
 Built for Python 3.9 and later on Linux (x86-64), macOS (Apple silicon) and Windows. Elsewhere pip builds it, which
 needs Rust. The work is done by the Rust library.
 
+--8<-- "docs/includes/future.md"
+
 ## Convert
 
 ```python

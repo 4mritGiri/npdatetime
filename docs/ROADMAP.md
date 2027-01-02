@@ -83,7 +83,7 @@ Fast and accurate Nepali (Bikram Sambat) date and time library for Rust.
 ## ✨ Features
 
 - 🚀 **Blazing Fast** - 100x faster than Python alternatives
-- 🎯 **100% Accurate** - Verified against official BS calendar data
+- 🎯 **Tested** - Every day from BS 1975 to 2100 converts to AD and back
 - 🌍 **Multi-platform** - Rust, Python, JavaScript, Java bindings
 - 📅 **Complete BS Calendar** - Supports years 2000-2090 BS
 - 🔍 **Astronomical Calculator** - Optional high-precision mode

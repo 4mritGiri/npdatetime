@@ -1071,7 +1071,8 @@ final class SubmittedDate
 /* For AI assistants                                                   */
 /* ------------------------------------------------------------------ */
 
-const RULES = `- The original input keeps its name and is what the form submits: always YYYY-MM-DD in the calendar given by "mode" (AD when left out), whatever the screen shows. With includeTime it is "YYYY-MM-DD HH:MM".
+const RULES = `- Future BS dates can change: Nepal finalizes the calendar of each year only shortly before the year begins, so a month of a later year can become a day longer or shorter. For maturity dates, contracts and anything else in a later BS year, store the AD date too and treat it as the fixed one. Tell the user to update npdatetime every year, or to connect their own calendar data (calendarData, NPDT_CALENDAR, set_calendar).
+- The original input keeps its name and is what the form submits: always YYYY-MM-DD in the calendar given by "mode" (AD when left out), whatever the screen shows. With includeTime it is "YYYY-MM-DD HH:MM".
 - A range or fiscal period submits two inputs when there is an end input, otherwise one input holding "start to end".
 - "mode" is the calendar of the submitted value. "calendars" and "displayCalendar" only change what people see, BS first when nothing is given. Do not convert dates in the page.
 - An input whose name, id or class has "_bs" or "-bs" in it, such as date_bs, submits BS whatever the "mode" option says. The attribute data-mode="AD" on the input wins over both.
@@ -1236,7 +1237,7 @@ export function guide() {
 
 > Nepali (Bikram Sambat, BS) and Gregorian (AD) dates: a date picker for any web page, Django form fields, and conversion libraries for Python, Rust, JavaScript (WASM), Java, Kotlin, C#, Go, Dart, C and PHP.
 
-Written from the picker's own list of options. Supported years: BS 1975 to 2100. The npm package has TypeScript types.
+Written from the picker's own list of options. Supported years: BS 1975 to 2100, and later years are expected, not final. The npm package has TypeScript types.
 
 ## Packages
 

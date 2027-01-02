@@ -1,7 +1,7 @@
 ---
 template: patro.html
 title: Nepali patro - calendar with panchang, festivals and holidays
-description: The Nepali calendar with the whole panchang of every day - tithi, nakshatra, yoga, karana, sunrise, moonrise and Rahu kaal - and festivals. Official from BS 1975 to 2100, astronomical for any year.
+description: The Nepali calendar with the whole panchang of every day - tithi, nakshatra, yoga, karana, sunrise, moonrise and Rahu kaal - and festivals. From a table of months for BS 1975 to 2100, astronomical for any year.
 hide:
   - navigation
   - toc
@@ -11,7 +11,7 @@ hide:
 
 **Where do the dates come from?** There is no list of dates behind this page, except the month lengths of the official calendar and a few published festival days. The panchang and the festivals are calculated from the positions of the sun and the moon as seen from Kathmandu. A day has the tithi that is there at sunrise, as in a printed patro.
 
-**What is the astronomical calendar?** A Nepali month begins when the sun enters a new sign, its sankranti. The official calendar follows that with its own rules and is published up to 2100 here. The astronomical one begins each month on the day of the sankranti itself, so it works for any year from BS 1 to 9999. Between 1975 and 2100 it agrees with the official calendar for 74% of months, and the others differ by one day. Use the official one for papers and payments.
+**What is the astronomical calendar?** A Nepali month begins when the sun enters a new sign, its sankranti. The official calendar follows that with its own rules. Its table here goes up to 2100, but Nepal finalizes each year only shortly before it begins, so [later years can change](accuracy.md#future-years). The astronomical one begins each month on the day of the sankranti itself, so it works for any year from BS 1 to 9999. Between 1975 and 2100 it agrees with the official calendar for 74% of months, and the others differ by one day. Use the official one for papers and payments.
 
 **How exact are the times?** From 1975 to 2100 they are within about two minutes of the Swiss Ephemeris, a standard used by astronomers and astrologers. Other patros can differ by more, as some use older methods. In far years the times can be off by many minutes, because nobody knows exactly how fast the Earth turned or will turn. Then a tithi or a month can also fall on the neighbouring day. AD dates before 1582 are in today's calendar, not in the Julian one of that time.
 
