@@ -487,10 +487,10 @@ class PickerDefaultsTest(SimpleTestCase):
 
 
 class HeaderOrderTest(SimpleTestCase):
-    def test_year_first_reaches_the_picker(self):
-        widget = NepaliDatePickerWidget(header_order="year-month")
+    def test_month_first_reaches_the_picker(self):
+        widget = NepaliDatePickerWidget(header_order="month-year")
         options = json.loads(widget.get_context("date", None, {})["widget"]["picker_options"])
-        self.assertEqual(options["headerOrder"], "year-month")
+        self.assertEqual(options["headerOrder"], "month-year")
 
     def test_other_orders_are_refused(self):
         with self.assertRaises(ValueError):

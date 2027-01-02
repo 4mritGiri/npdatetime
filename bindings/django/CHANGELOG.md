@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+- The heading of the calendar shows the year, then the month. For the month first, as before: `header_order="month-year"`.
+
 ## 0.3.0
 
 ### Fixed

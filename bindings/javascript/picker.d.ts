@@ -62,8 +62,8 @@ export interface NepaliDatePickerOptions {
   dayBoxShows?: "one" | "both";
   /** BS/AD switch. Default: false */
   showCalendarSwitch?: boolean;
-  /** Calendar heading. Default: "month-year" */
-  headerOrder?: "month-year" | "year-month";
+  /** Calendar heading. Default: "year-month" */
+  headerOrder?: "year-month" | "month-year";
   /** Week starts. Default: 0 */
   weekStart?: 0 | 1 | 6;
   /** Weekly off. Default: [0,6] */

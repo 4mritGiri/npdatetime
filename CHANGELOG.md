@@ -12,6 +12,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   first page and the patro show today. There are pages for this and the next BS year.
 - The Java, .NET and C packages of a release also work on a Mac with an Intel processor.
 
+### Changed
+- The heading of the calendar shows the year, then the month. For the month first, as before: `headerOrder: "month-year"`, in
+  Django `header_order="month-year"`.
+
 ### Fixed
 - The PHP extensions are in the files of a release, as it said. They need an older Linux than before (glibc 2.35).
 

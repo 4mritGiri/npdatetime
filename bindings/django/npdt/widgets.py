@@ -96,7 +96,7 @@ PICKER_OPTIONS = {
     "input_shows": ("inputShows", "one"),
     "day_box_shows": ("dayBoxShows", "one"),
     "show_calendar_switch": ("showCalendarSwitch", False),
-    "header_order": ("headerOrder", "month-year"),
+    "header_order": ("headerOrder", "year-month"),
     "digits": ("digits", "auto"),
     "show_fiscal_quarter": ("showFiscalQuarter", True),
     "show_hint": ("showHint", True),
@@ -121,7 +121,7 @@ PICKER_CHOICES = {
     "input_shows": ("one", "both"),
     "day_box_shows": ("one", "both"),
     "digits": ("auto", "latin"),
-    "header_order": ("month-year", "year-month"),
+    "header_order": ("year-month", "month-year"),
     "week_start": tuple(range(7)),
     "density": ("comfortable", "compact"),
 }
@@ -239,8 +239,8 @@ class NepaliDatePickerWidget(Input):
             always YYYY-MM-DD.
         input_shows, day_box_shows (str): 'one' calendar or 'both'.
         show_calendar_switch (bool): BS/AD switch in the picker. Default: False
-        header_order (str): 'month-year' or 'year-month', the heading of the
-            calendar. Default: 'month-year'
+        header_order (str): 'year-month' or 'month-year', the heading of the
+            calendar. Default: 'year-month'
         show_fiscal_quarter (bool): Weekday and fiscal quarter under the field.
         show_placeholder (bool): An example date in an empty field that has no
             placeholder of its own. Default: True

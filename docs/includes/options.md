@@ -27,7 +27,7 @@
 |---|---|---|---|---|
 | `dayBoxShows` | `day_box_shows` | `"one"` One date<br>`"both"` Both dates | `"one"` | Day box shows |
 | `showCalendarSwitch` | `show_calendar_switch` | true or false | `false` | BS/AD switch |
-| `headerOrder` | `header_order` | `"month-year"` Month, then year<br>`"year-month"` Year, then month | `"month-year"` | Calendar heading |
+| `headerOrder` | `header_order` | `"year-month"` Year, then month<br>`"month-year"` Month, then year | `"year-month"` | Calendar heading |
 | `weekStart` | `week_start` | `0` Sunday<br>`1` Monday<br>`6` Saturday | `0` | Week starts |
 | `weeklyOff` | `weekly_off` | list of weekdays, [0, 6] | `[0,6]` | Weekly off |
 | `showNeighbourDays` | `show_neighbour_days` | true or false | `true` | Days of the months before and after |

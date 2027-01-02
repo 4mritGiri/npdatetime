@@ -99,7 +99,7 @@ export const GROUPS = [
     settings: [
       select("dayBoxShows", "Day box shows", "one", [["one", "One date"], ["both", "Both dates"]]),
       check("showCalendarSwitch", "BS/AD switch", false),
-      select("headerOrder", "Calendar heading", "month-year", [["month-year", "Month, then year"], ["year-month", "Year, then month"]]),
+      select("headerOrder", "Calendar heading", "year-month", [["year-month", "Year, then month"], ["month-year", "Month, then year"]]),
       select("weekStart", "Week starts", 0, [[0, "Sunday"], [1, "Monday"], [6, "Saturday"]]),
       s("weeklyOff", "Weekly off", "days", [0, 6]),
       check("showNeighbourDays", "Days of the months before and after", true),

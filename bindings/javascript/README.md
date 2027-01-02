@@ -154,7 +154,7 @@ as `start to end` for a range). People read and type in a second input beside it
 | `format` | `'long'` | How the field shows a date. `'long'` is Poush 16, 2083 and Dec 31, 2026; or a pattern such as `'%Y-%m-%d'`, `'%d/%m/%Y'`, `'%d %B %Y'` |
 | `inputShows`, `dayBoxShows` | `'one'` | `'both'` adds the other calendar's date |
 | `showCalendarSwitch` | `false` | BS/AD switch in the picker |
-| `headerOrder` | `'month-year'` | Heading of the calendar. `'year-month'` puts the year before the month |
+| `headerOrder` | `'year-month'` | Heading of the calendar. `'month-year'` puts the month before the year |
 | `showFiscalQuarter` | `true` | Weekday and fiscal quarter under the field. When it is off, no empty line is kept there; messages still appear |
 | `showPlaceholder` | `true` | An example date in an empty field that has no placeholder of its own |
 | `showInputToday` | `true` | "Today" in an empty field, beside the calendar icon. Hidden when today cannot be chosen |
