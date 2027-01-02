@@ -330,6 +330,7 @@ the screen shows.
 | `format` | `None` | How the field shows a date. Default: Poush 16, 2083 and Dec 31, 2026; or a pattern such as `'%Y-%m-%d'` |
 | `input_shows`, `day_box_shows` | `'one'` | `'both'` adds the other calendar's date |
 | `show_calendar_switch` | `False` | BS/AD switch in the picker |
+| `header_order` | `'month-year'` | Heading of the calendar. `'year-month'` puts the year before the month |
 | `show_fiscal_quarter` | `True` | Weekday and fiscal quarter under the field |
 | `show_placeholder` | `True` | An example date in an empty field that has no placeholder of its own |
 | `show_input_today` | `True` | "Today" in an empty field, beside the calendar icon. Hidden when today cannot be chosen |

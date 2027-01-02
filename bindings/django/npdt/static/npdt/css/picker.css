@@ -334,6 +334,11 @@
   font-size: 13px;
   color: var(--npd-muted);
 }
+/* not display: none, or screen readers would miss the next message */
+.npd.npd-quiet .npd-echo:empty {
+  min-height: 0;
+  margin-top: 0;
+}
 .npd .npd-echo.err {
   color: var(--npd-error);
 }

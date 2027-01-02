@@ -1,0 +1,319 @@
+# npdatetime
+
+> Nepali (Bikram Sambat, BS) and Gregorian (AD) dates: a date picker for any web page, Django form fields, and conversion libraries for Python, Rust, JavaScript (WASM) and PHP.
+
+Written from the picker's own list of options. Supported years: BS 1975 to 2100.
+
+## Packages
+
+- Any web page, React, Vue: `npm install @4mritgiri/npdatetime`, or https://cdn.jsdelivr.net/npm/@4mritgiri/npdatetime/picker.js and picker.css
+- Django: `pip install django-npdt`, app name `npdt`
+- Conversion only: `pip install npdatetime`, `cargo add npdatetime`, `composer require 4mritgiri/npdatetime-bundle` (Symfony, needs the PHP extension)
+
+## Rules
+
+- The original input keeps its name and is what the form submits: always YYYY-MM-DD in the calendar given by "mode" (AD when left out), whatever the screen shows. With includeTime it is "YYYY-MM-DD HH:MM".
+- A range or fiscal period submits two inputs when there is an end input, otherwise one input holding "start to end".
+- "mode" is the calendar of the submitted value. "calendars" and "displayCalendar" only change what people see, BS first when nothing is given. Do not convert dates in the page.
+- An input whose name, id or class has "_bs" or "-bs" in it, such as date_bs, submits BS whatever the "mode" option says. The attribute data-mode="AD" on the input wins over both.
+- Dates in options may be in either calendar. Write "BS:2083-01-01" or "AD:2026-04-14" to be exact.
+- Weekdays are numbers, 0 = Sunday to 6 = Saturday.
+- Text that is refused is submitted with "? " before it, so check the value again on the server. NepaliDateField in Django does this; elsewhere write the check.
+- Do not add Intl, moment or hand-written BS month tables: convert with npdatetime on the server.
+- Load picker.js as a module. It finds inputs with data-npdate by itself, also ones added later. An input made with new NepaliDatePicker() must not have data-npdate too.
+- The picker wraps the input in a new element. In React and Vue give the input a parent element of its own, and call destroy() when the component unmounts.
+- Set an option only when it differs from its default.
+
+## Options
+
+In Django, mode and language are arguments of the field and the others go in widget_kwargs. Names with settings. are for the whole project. closed_periods is a list of tuples there, (from, to, message), with None for no limit. Options in themeOptions are one object in JavaScript: {themeOptions: {corners: "round"}}.
+
+| JavaScript | Django | Values | Default | Meaning |
+|---|---|---|---|---|
+| kind | kind | "date" (One date), "range" (Date range), "period" (Fiscal period) | "date" | Kind of field |
+| mode | mode | "BS" (BS), "AD" (AD) | null | Calendar of the submitted value |
+| calendars | calendars | "both" (BS and AD), "bs" (BS only), "ad" (AD only) | "both" | Calendars |
+| displayCalendar | display_calendar | "BS" (BS), "AD" (AD) | null | Calendar shown first |
+| includeTime | include_time | true or false | false | Hours and minutes |
+| language | language | "en" (English), "np" (नेपाली) | "en" | Language |
+| digits | digits | "auto" (Follow language), "latin" (Always 0-9) | "auto" | Digits |
+| format | format | text | "long" | Date format |
+| inputShows | input_shows | "one" (One date), "both" (Both dates) | "one" | Input shows |
+| showFiscalQuarter | show_fiscal_quarter | true or false | true | Weekday and fiscal quarter under the field |
+| showPlaceholder | show_placeholder | true or false | true | Example date as placeholder |
+| showHint | show_hint | true or false | true | Example date under an empty field |
+| showInputToday | show_input_today | true or false | true | Today inside an empty field |
+| dayBoxShows | day_box_shows | "one" (One date), "both" (Both dates) | "one" | Day box shows |
+| showCalendarSwitch | show_calendar_switch | true or false | false | BS/AD switch |
+| headerOrder | header_order | "month-year" (Month, then year), "year-month" (Year, then month) | "month-year" | Calendar heading |
+| weekStart | week_start | 0 (Sunday), 1 (Monday), 6 (Saturday) | 0 | Week starts |
+| weeklyOff | weekly_off | list of weekdays, [0, 6] | [0,6] | Weekly off |
+| showNeighbourDays | show_neighbour_days | true or false | true | Days of the months before and after |
+| showHolidays | show_holidays | true or false | true | Mark holidays |
+| holidayNames | holidayNames | {"2083-09-27": "Maghe Sankranti"} | {} | Holidays |
+| showTithi | show_tithi | true or false | false | Tithi beside a date |
+| showTodayButton | show_today_button | true or false | true | Today button |
+| showClearButton | show_clear_button | true or false | true | Clear button |
+| closeOnSelect | close_on_select | true or false | true | Close after a day is chosen |
+| position | position | "auto" (Where there is room), "top" (Above, if it fits) | "auto" | Calendar opens |
+| minDate | min_date | date, "BS:2083-01-01" | null | First date |
+| maxDate | max_date | date, "BS:2083-01-01" | null | Last date |
+| disablePastDates | disable_past_dates | true or false | false | No past dates |
+| disableFutureDates | disable_future_dates | true or false | false | No future dates |
+| disableWeekends | disable_weekends | true or false | false | No weekly off days |
+| disabledDays | disabled_days | list of weekdays, [0, 6] | [] | Blocked weekdays |
+| disabledDates | disabled_dates | list of dates, ["2083-09-20"] | [] | Blocked dates |
+| closedPeriods | closed_periods | [{"from": date, "to": date, "message": text}], from or to may be left out | [] | Closed periods |
+| onDateDisabled | on_date_disabled | "prevent" (Is refused), "warn" (Gives a warning) | "prevent" | A date that is not allowed |
+| warnNonWorking | warn_non_working | true or false | false | Warn on a holiday or weekly off |
+| knownDate | known_date | true or false | false | Known date, such as a date of birth |
+| tenorDays | tenor_days | list of numbers, [30, 90] | [] | Tenor buttons, in days |
+| baseField | base_field | text | null | Count from the field named |
+| theme | theme | "auto" (Follow the page), "light" (Light), "dark" (Dark), "system" (Follow the device), "admin" (Django admin) | "auto" | Theme |
+| density | density | "comfortable" (Comfortable), "compact" (Compact) | "comfortable" | Density |
+| themeOptions.brandColor | settings.NPDT_THEME["brand_color"] | colour, "#1f5671" | null | Brand colour |
+| themeOptions.holidayColor | settings.NPDT_THEME["holiday_color"] | colour, "#1f5671" | null | Holiday colour |
+| themeOptions.corners | settings.NPDT_THEME["corners"] | "slight" (Slight), "square" (Square), "round" (Round) | "slight" | Corners |
+| themeOptions.selectedDay | settings.NPDT_THEME["selected_day"] | "box" (Box), "pill" (Pill) | "box" | Selected day |
+| themeOptions.monthYearStyle | settings.NPDT_THEME["month_year_style"] | "boxed" (Boxed), "filled" (Filled), "plain" (Plain) | "boxed" | Month and year |
+| themeOptions.shadow | settings.NPDT_THEME["shadow"] | "soft" (Soft), "strong" (Strong), "none" (None) | "soft" | Shadow |
+| todayAD | set by the server | AD date, "2026-12-31" | null | Pretend today is |
+| timezone | timezone_name | text | null | Time zone |
+| calendarData | settings.NPDT_CALENDAR | {"2083": [12 month lengths]} | null | Corrected BS month lengths |
+
+JavaScript only: endInput (element or selector of the second input of a range), onChange(value, picker), onOpen(picker), onClose(picker).
+
+Django fields, in npdt.forms: NepaliDateField for one date, NepaliDateTimeField with a time, NepaliDateRangeField for kind "range" or "period". Do not pass include_time to them.
+
+## Methods and events
+
+picker.open(), close(), selectToday(), clear(), setValue("YYYY-MM-DD" in the calendar of mode), destroy(). NepaliDatePicker.instances.get(input) gives the picker of an input. The input sends input and change as usual, npd:ready, and npd:disabled-date with detail.date and detail.reason.
+
+## Examples
+
+### HTML: a BS date in Nepali, no future dates
+
+page.html:
+
+```html
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@4mritgiri/npdatetime/picker.css">
+<script type="module" src="https://cdn.jsdelivr.net/npm/@4mritgiri/npdatetime/picker.js"></script>
+
+<label for="date">Date</label>
+<input id="date" name="date" data-npdate
+  data-npdate-config='{"mode":"BS","language":"np","disableFutureDates":true}'>
+```
+
+### HTML: a date range
+
+page.html:
+
+```html
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@4mritgiri/npdatetime/picker.css">
+<script type="module" src="https://cdn.jsdelivr.net/npm/@4mritgiri/npdatetime/picker.js"></script>
+
+<div data-npdate-range>
+  <input name="start_date" aria-label="Period" data-npdate
+    data-npdate-config='{"kind":"range"}'>
+  <input name="end_date" aria-label="End date" data-npdate-end>
+</div>
+```
+
+### React
+
+DateField.jsx:
+
+```jsx
+import { useEffect, useLayoutEffect, useRef } from "react";
+import NepaliDatePicker from "@4mritgiri/npdatetime";
+import "@4mritgiri/npdatetime/picker.css";
+
+const options = {
+  mode: "BS",
+};
+
+export function DateField({ name, defaultValue = "", onChange }) {
+  const input = useRef(null);
+  const latest = useRef(onChange);
+  useEffect(() => {
+    latest.current = onChange;
+  });
+
+  useLayoutEffect(() => {
+    const element = input.current;
+    const picker = new NepaliDatePicker(element, {
+      ...options,
+      onChange: () => latest.current?.(element.value),
+    });
+    return () => picker.destroy();
+  }, []);
+
+  // The picker wraps the input, so the input needs a parent of its own.
+  return (
+    <div>
+      <input ref={input} name={name} defaultValue={defaultValue} aria-label="Date" />
+    </div>
+  );
+}
+```
+
+### Vue
+
+DateField.vue:
+
+```vue
+<script setup>
+import { onBeforeUnmount, onMounted, ref, watch } from "vue";
+import NepaliDatePicker from "@4mritgiri/npdatetime";
+import "@4mritgiri/npdatetime/picker.css";
+
+const options = {
+  mode: "BS",
+};
+
+defineProps({ name: String });
+const model = defineModel({ type: String, default: "" });
+const input = ref(null);
+let picker;
+
+onMounted(() => {
+  const element = input.value;
+  element.value = model.value;
+  picker = new NepaliDatePicker(element, {
+    ...options,
+    onChange: () => (model.value = element.value),
+  });
+});
+watch(model, (value) => {
+  if (input.value.value !== value) picker.setValue(value);
+});
+onBeforeUnmount(() => picker.destroy());
+</script>
+
+<template>
+  <!-- The picker wraps the input, so the input needs a parent of its own. -->
+  <div><input ref="input" :name="name" aria-label="Date"></div>
+</template>
+```
+
+### Django: a date
+
+settings.py:
+
+```py
+INSTALLED_APPS += ["npdt"]
+```
+
+forms.py:
+
+```py
+from django import forms
+from npdt.forms import NepaliDateField
+
+
+class DateForm(forms.Form):
+    date = NepaliDateField(
+        mode="BS",
+        widget_kwargs={
+            "disable_past_dates": True,
+        },
+    )
+```
+
+template.html:
+
+```html
+{{ form.media }}
+<form method="post">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <button>Save</button>
+</form>
+```
+
+### Django: a fiscal period
+
+settings.py:
+
+```py
+INSTALLED_APPS += ["npdt"]
+```
+
+forms.py:
+
+```py
+from django import forms
+from npdt.forms import NepaliDateRangeField
+
+
+class DateForm(forms.Form):
+    period = NepaliDateRangeField(
+        mode="BS",
+        widget_kwargs={
+            "kind": "period",
+        },
+    )
+```
+
+template.html:
+
+```html
+{{ form.media }}
+<form method="post">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <button>Save</button>
+</form>
+```
+
+### PHP
+
+page.php:
+
+```php
+<?php
+$picker = [
+    'mode' => 'BS',
+];
+?>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@4mritgiri/npdatetime/picker.css">
+<script type="module" src="https://cdn.jsdelivr.net/npm/@4mritgiri/npdatetime/picker.js"></script>
+
+<label for="date">Date</label>
+<input id="date" name="date" data-npdate
+  data-npdate-config="<?= htmlspecialchars(json_encode($picker, JSON_THROW_ON_ERROR)) ?>">
+```
+
+### Python: read a submitted BS value
+
+dates.py:
+
+```py
+from npdatetime import NepaliDate
+
+value = "2083-09-16"  # what the form sent, in BS
+for text in value.split(" to "):
+    year, month, day = map(int, text[:10].split("-"))
+    date = NepaliDate(year, month, day)
+    print("BS", date, "AD", date.to_gregorian())
+    print(date.format("%d %B %Y"), date.fiscal_year, date.fiscal_quarter)
+```
+
+### Rust: read a submitted BS value
+
+src/main.rs:
+
+```rs
+use npdatetime::prelude::*;
+
+fn main() -> Result<()> {
+    let value = "2083-09-16"; // what the form sent, in BS
+    for text in value.split(" to ") {
+        let parts: Vec<i32> = text[..10].split('-').map(|x| x.parse().expect("YYYY-MM-DD")).collect();
+        let date = NepaliDate::new(parts[0], parts[1] as u8, parts[2] as u8)?;
+        println!("BS {} AD {:?}", date, date.to_gregorian()?);
+        println!("{} {} Q{}", date.format("%d %B %Y"), date.fiscal_year(), date.fiscal_quarter());
+    }
+    Ok(())
+}
+```

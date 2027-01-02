@@ -10,12 +10,14 @@
   "files": [
     "picker.js",
     "picker.css",
+    "llms.txt",
     "pkg/",
     "README.md"
   ],
   "scripts": {
     "build": "wasm-pack build --target web --out-name npdatetime_wasm --out-dir pkg --scope 4mritgiri ../../ && rm pkg/.gitignore",
     "prepublishOnly": "npm run build",
+    "llms": "node demo/build-llms.mjs",
     "test": "node --test test/*.test.mjs"
   },
   "repository": {

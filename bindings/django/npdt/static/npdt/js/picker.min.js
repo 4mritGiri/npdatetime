@@ -581,6 +581,7 @@ const DEFAULTS = {
   inputShows: "one",
   dayBoxShows: "one",
   showCalendarSwitch: false,
+  headerOrder: "month-year", // or "year-month"
   digits: "auto",
   format: "long",
   showFiscalQuarter: true,
@@ -1287,6 +1288,8 @@ export class NepaliDatePicker {
     const { L, t, n, long, show, lang, fiscalYearName, quarterName } = this.text;
     const { echo, error, options: o } = this;
     this.box.classList.toggle("bad", !!error);
+    // Nothing is usually said under this field, so it keeps no empty line there.
+    this.root.classList.toggle("npd-quiet", !o.showFiscalQuarter && !o.knownDate);
     this.fields.forEach((field, k) => field.setAttribute("aria-invalid", error?.k === k));
     echo.className = `npd-echo${error ? " err" : ""}`;
     if (error) {
@@ -1558,9 +1561,10 @@ export class NepaliDatePicker {
     const weekStart = Number(o.weekStart) || 0;
     const lead = (weekday(first) - weekStart + 7) % 7;
 
+    const yearFirst = o.headerOrder === "year-month";
     let html = '<div><div class="npd-head">';
     if (slot === 0) {
-      html +=
+      const steppers = [
         this._stepper(
           this._jumpButton("m", names[c][m - 1], L("Choose month", "महिना छान्नुहोस्")),
           'data-nav="-1"',
@@ -1568,16 +1572,20 @@ export class NepaliDatePicker {
           L("Previous month", "अघिल्लो महिना"),
           L("Next month", "अर्को महिना"),
           "mon",
-        ) +
+        ),
         this._stepper(
           this._jumpButton("y", n(y), L("Choose year", "वर्ष छान्नुहोस्")),
           'data-nav="-12"',
           'data-nav="12"',
           L("Previous year", "अघिल्लो वर्ष"),
           L("Next year", "अर्को वर्ष"),
-        ) +
-        this._calendarSwitch();
-    } else html += `<b class="npd-title2">${names[c][m - 1]} ${n(y)}</b>`;
+        ),
+      ];
+      html += (yearFirst ? steppers.reverse() : steppers).join("") + this._calendarSwitch();
+    } else {
+      const title = [names[c][m - 1], n(y)];
+      html += `<b class="npd-title2">${(yearFirst ? title.reverse() : title).join(" ")}</b>`;
+    }
     html += "</div>";
     if (!this._solo) {
       const a = CALENDARS[oc].parts(clamp(first));

@@ -482,6 +482,17 @@ class PickerDefaultsTest(SimpleTestCase):
             NepaliDatePickerWidget().render("due", "")
 
 
+class HeaderOrderTest(SimpleTestCase):
+    def test_year_first_reaches_the_picker(self):
+        widget = NepaliDatePickerWidget(header_order="year-month")
+        options = json.loads(widget.get_context("date", None, {})["widget"]["picker_options"])
+        self.assertEqual(options["headerOrder"], "year-month")
+
+    def test_other_orders_are_refused(self):
+        with self.assertRaises(ValueError):
+            NepaliDatePickerWidget(header_order="day-month")
+
+
 class LimitsInEitherCalendarTest(SimpleTestCase):
     """Limits are days, so they hold whichever calendar they are written in."""
 

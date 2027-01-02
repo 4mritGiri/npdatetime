@@ -1,7 +1,7 @@
 .PHONY: help build test check clean lint publish \
        build-rust test-rust bench-rust \
        build-python test-python \
-       build-js test-js demo-js \
+       build-js test-js demo-js playground \
        build-django test-django run-django \
        build-all test-all
 
@@ -47,6 +47,10 @@ test-js: ## Run JS/WASM tests
 
 demo-js: build-js ## Build WASM + start JS picker demo on :8081
 	@echo "Demo running at http://localhost:8081/demo/index.html"
+	cd bindings/javascript && python3 -m http.server 8081
+
+playground: ## Start the playground on :8081, with the WASM package built last
+	@echo "Playground running at http://localhost:8081/demo/playground.html"
 	cd bindings/javascript && python3 -m http.server 8081
 
 # ── Django Bindings ──────────────────────────────────────────────────

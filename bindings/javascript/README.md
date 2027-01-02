@@ -102,6 +102,20 @@ const picker = new NepaliDatePicker('#my-input', {
 NepaliDatePicker.init();
 ```
 
+### Playground
+
+`make playground` in the repository opens `demo/playground.html` on port 8081: the real
+picker with every setting, and the code for it in HTML, JavaScript, React, Vue, Django,
+Symfony and PHP. It also has code that reads the submitted value in Python, Rust,
+JavaScript, PHP and Symfony, shows how typed text is understood, and compares the picker
+with the Rust library.
+
+### AI assistants
+
+[`llms.txt`](llms.txt) is in the package: what an assistant needs to add a field, with every
+option, its values and its Django name. "AI prompt" in the playground writes a prompt with
+the settings chosen there. `npm run llms` writes the file again after an option changes.
+
 ## 📖 API Reference
 
 ### Constructor
@@ -140,7 +154,8 @@ as `start to end` for a range). People read and type in a second input beside it
 | `format` | `'long'` | How the field shows a date. `'long'` is Poush 16, 2083 and Dec 31, 2026; or a pattern such as `'%Y-%m-%d'`, `'%d/%m/%Y'`, `'%d %B %Y'` |
 | `inputShows`, `dayBoxShows` | `'one'` | `'both'` adds the other calendar's date |
 | `showCalendarSwitch` | `false` | BS/AD switch in the picker |
-| `showFiscalQuarter` | `true` | Weekday and fiscal quarter under the field |
+| `headerOrder` | `'month-year'` | Heading of the calendar. `'year-month'` puts the year before the month |
+| `showFiscalQuarter` | `true` | Weekday and fiscal quarter under the field. When it is off, no empty line is kept there; messages still appear |
 | `showPlaceholder` | `true` | An example date in an empty field that has no placeholder of its own |
 | `showInputToday` | `true` | "Today" in an empty field, beside the calendar icon. Hidden when today cannot be chosen |
 | `showHint` | `true` | An example date under an empty field, when the placeholder does not show one |
@@ -490,7 +505,8 @@ picker.destroy();
 │   ├── npdatetime_bg.wasm
 │   └── ...
 ├── demo/
-│   └── index.html        # Demo page
+│   ├── index.html        # Demo page
+│   └── playground.html   # Every setting, with the code to copy
 └── README.md
 ```
 
@@ -508,8 +524,9 @@ cd bindings/javascript
 wasm-pack build --target web
 
 # Test
+npm test
 python -m http.server 8000
-# Open http://localhost:8000/demo/
+# Open http://localhost:8000/demo/playground.html
 ```
 
 ## 📝 Format Strings
