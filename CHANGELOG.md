@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## Unreleased
 
 ### Added
+- Point at the tab of the website to see today's full BS date, the weekday and the tithi of this minute.
 - A link to a day of the patro, such as `/patro/2083-09-18`, shows that day on a calendar in WhatsApp, Facebook, Slack and others. The
   first page and the patro show today. There are pages for this and the next BS year.
 - The Java, .NET and C packages of a release also work on a Mac with an Intel processor.

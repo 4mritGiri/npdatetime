@@ -20,15 +20,28 @@ glass();
 addEventListener("scroll", glass, { passive: true });
 
 /* ---- today in BS, in the logo and on the tab ---- */
+const [pageName] = document.title.split(" - ");
+// Search engines keep the title of the page, not the date on which they came by.
+const isCrawler = /bot|crawl|spider/i.test(navigator.userAgent);
+
 async function showToday() {
-  const { nepali, today } = await import("./calendar.js");
+  const { SHORT, longBS, nepali, today, weekday } = await import("./calendar.js");
+  const { dayOf, partAt } = await import("./panchang.js");
   const { CALENDARS } = await import("../picker.js");
-  const number = nepali.n(CALENDARS.BS.parts(today()).d);
+  const day = today();
+  const now = Date.now();
+  // From the day before, because the tithi of the early morning began before this sunrise.
+  const [tithi] = partAt("tithi", now, dayOf(now) - 1);
+  const date = `${longBS(day, CALENDARS.BS, 1)} ${SHORT[weekday(day)]}बार, ${tithi.nameNp}`;
+  // The browser shows the title when someone points at the tab. It has little room, so the date is first on the home page.
+  if (!isCrawler) document.title = pageName === "npdatetime" ? `${date} - npdatetime` : `${pageName} - ${date}`;
+
+  const number = nepali.n(CALENDARS.BS.parts(day).d);
   const logo = q(".np-today");
   const text = q("text", logo);
   if (text.textContent === number) return;
   text.textContent = number;
-  logo.parentElement.title = `Today is ${nepali.long(today(), "BS")}`;
+  logo.parentElement.title = `Today is ${nepali.long(day, "BS")}`;
   q(".md-nav__title .md-logo")?.replaceChildren(logo.cloneNode(true)); // the menu on a phone
 
   // The tab icon is too small for the circle. It is drawn, because an SVG icon cannot use the fonts of the page.
@@ -53,7 +66,8 @@ async function showToday() {
 }
 
 showToday();
-document.addEventListener("visibilitychange", () => document.hidden || showToday()); // a tab left open past midnight
+setInterval(showToday, 60000); // also in a tab behind others: a new tithi, and a new day after midnight
+document.addEventListener("visibilitychange", () => document.hidden || showToday()); // timers can sleep in a hidden tab
 
 /* ---- design ---- */
 const menu = q(".np-design");
