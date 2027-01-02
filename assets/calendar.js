@@ -1,10 +1,10 @@
-/** Shared by the home page and the converter: a month drawn like a Nepali wall calendar. */
+/** Shared by the home page, the converter and the patro: a month drawn like a Nepali wall calendar. */
 import { CALENDARS, FIRST, LAST, createText } from "../picker.js";
 import { tithi } from "./tithi.js";
 
 export const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 export const weekday = (day) => (((day + 4) % 7) + 7) % 7;
-const SHORT = ["आइत", "सोम", "मंगल", "बुध", "बिही", "शुक्र", "शनि"];
+export const SHORT = ["आइत", "सोम", "मंगल", "बुध", "बिही", "शुक्र", "शनि"];
 
 export const english = createText({ language: "en", today: FIRST });
 export const nepali = createText({ language: "np", today: FIRST });
@@ -106,8 +106,11 @@ function turnSheet(pad, old, leaf, forward) {
   }
 }
 
-/** Draw the BS month of `day` into `box`. `pick(day)` is called for another day. */
-export function drawMonth(box, day, today, pick) {
+/**
+ * Draw the BS month of `day` into `box`. `pick(day)` is called for another day.
+ * `events(day)` gives what the patro prints on a day: [{ en, ne, holiday }].
+ */
+export function drawMonth(box, day, today, pick, events = () => []) {
   const BS = CALENDARS.BS;
   const { y, m, d } = BS.parts(day);
   const length = BS.len(y, m);
@@ -138,15 +141,18 @@ export function drawMonth(box, day, today, pick) {
         continue;
       }
       const ad = CALENDARS.AD.parts(at);
+      const moon = tithi(ad.y, ad.m, ad.d);
+      const printed = events(at);
       const button = el(
         "button",
-        { type: "button", tabIndex: at === day ? 0 : -1, ariaLabel: `${english.long(at, "BS")}, ${english.long(at, "AD")}` },
+        { type: "button", tabIndex: at === day ? 0 : -1, ariaLabel: [english.long(at, "BS"), english.long(at, "AD"), ...printed.map((x) => x.en)].join(", ") },
         el("b", { lang: "ne" }, nepali.n(k + 1)),
-        el("i", { lang: "ne" }, tithi(ad.y, ad.m, ad.d).ne),
+        ...printed.map((x) => el("em", { lang: "ne", className: x.holiday ? "holiday" : "" }, x.ne)),
+        el("i", { lang: "ne", className: { Purnima: "full", Aunsi: "new" }[moon.en] || "" }, moon.ne),
         el("small", {}, ad.d === 1 ? english.shortMonth("AD", ad.m) : String(ad.d)),
       );
       button.dataset.day = at;
-      button.className = [at === day && "chosen", at === today && "today", [0, 6].includes(weekday(at)) && "off"].filter(Boolean).join(" ");
+      button.className = [at === day && "chosen", at === today && "today", ([0, 6].includes(weekday(at)) || printed.some((x) => x.holiday)) && "off"].filter(Boolean).join(" ");
       if (at === day) {
         button.setAttribute("aria-current", "date");
         button.append(ring(Number(box.dataset.day) !== day));

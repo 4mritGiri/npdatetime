@@ -57,6 +57,24 @@ export function sun(year, month, day) {
   return sunTimes(daysTo(year, month, day)).map((t) => CLOCK.format(Date.UTC(2000, 0, 1, 12) + t * 86400000 + 30000));
 }
 
+const DATE = new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Kathmandu", day: "numeric" });
+
+/** The moon at sunrise of an AD date: degrees from the sun, and when the tithi ends. */
+export function moon(year, month, day) {
+  const [sunrise] = sunTimes(daysTo(year, month, day));
+  const angle = elongation(sunrise);
+  // A tithi lasts 19 to 27 hours. Halve the time in which it ends until that is a few seconds.
+  const left = 12 - (angle % 12);
+  let [a, b] = [0, 1.2];
+  while (b - a > 1e-4) {
+    const half = (a + b) / 2;
+    if ((elongation(sunrise + half) - angle + 360) % 360 < left) a = half;
+    else b = half;
+  }
+  const end = Date.UTC(2000, 0, 1, 12) + (sunrise + b) * 86400000 + 30000;
+  return { angle, until: CLOCK.format(end), nextDay: Number(DATE.format(end)) !== day };
+}
+
 /** { en: "Krishna Navami", ne: "नवमी" } for an AD date. */
 export function tithi(year, month, day) {
   const [sunrise] = sunTimes(daysTo(year, month, day));
