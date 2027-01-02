@@ -122,7 +122,15 @@ echo NepaliDate::from_gregorian(${x.ad});   // ${x.iso}`,
 };
 // %B in the libraries. The picker says Asoj for the sixth month, and the Django filter Mangshir for the eighth.
 const MONTHS = "Baisakh Jestha Ashadh Shrawan Bhadra Ashwin Kartik Mangsir Poush Magh Falgun Chaitra".split(" ");
-const FILES = { Python: "example.py", JavaScript: "example.js", Rust: "main.rs", "Django template": "template.html", Java: "Example.java", "C#": "Example.cs", PHP: "example.php" };
+const FILES = {
+  Python: "example.py",
+  JavaScript: "example.js",
+  Rust: "main.rs",
+  "Django template": "template.html",
+  Java: "Example.java",
+  "C#": "Example.cs",
+  PHP: "example.php",
+};
 let language = "Python";
 
 function drawLanguage() {
@@ -155,24 +163,52 @@ function choices(box, names, chosen, pick) {
   });
   box.append(...buttons);
 }
-choices($("np-languages"), Object.keys(LANGUAGES).map((x) => [x, x]), language, (x) => {
-  language = x;
-  drawLanguage();
-});
+choices(
+  $("np-languages"),
+  Object.keys(LANGUAGES).map((x) => [x, x]),
+  language,
+  (x) => {
+    language = x;
+    drawLanguage();
+  },
+);
 
 /* ---- fields ---- */
 const { y, m } = CALENDARS.BS.parts(picker.today);
 const lastMonthEnd = iso(CALENDARS.BS.serial(y, m, 1) - 1, "BS");
 const CASES = [
-  ["Value date", "The books are closed up to last month, and the future is not open yet. Type a date in a closed month and the field says why it is refused.", {
-    closedPeriods: [{ to: `BS:${lastMonthEnd}`, message: "Books are closed for this period" }], disableFutureDates: true,
-  }, "Closed months and no future dates"],
-  ["Maturity date", "Buttons count days from today. If the result is a weekly off, the field says so and offers the next working day. It also says when the calendar of that year is not final yet.", {
-    tenorDays: [30, 90, 180, 365], warnNonWorking: true, warnUnconfirmed: true,
-  }, "30, 90, 180 or 365 days ahead"],
-  ["Date of birth", "Most people type this one. The age under the field makes a wrong decade obvious.", { knownDate: true, disableFutureDates: true }, "Typed, with the age as a check"],
+  [
+    "Value date",
+    "The books are closed up to last month, and the future is not open yet. Type a date in a closed month and the field says why it is refused.",
+    {
+      closedPeriods: [{ to: `BS:${lastMonthEnd}`, message: "Books are closed for this period" }],
+      disableFutureDates: true,
+    },
+    "Closed months and no future dates",
+  ],
+  [
+    "Maturity date",
+    "Buttons count days from today. If the result is a weekly off, the field says so and offers the next working day. It also says when the calendar of that year is not final yet.",
+    {
+      tenorDays: [30, 90, 180, 365],
+      warnNonWorking: true,
+      warnUnconfirmed: true,
+    },
+    "30, 90, 180 or 365 days ahead",
+  ],
+  [
+    "Date of birth",
+    "Most people type this one. The age under the field makes a wrong decade obvious.",
+    { knownDate: true, disableFutureDates: true },
+    "Typed, with the age as a check",
+  ],
   ["Fiscal period", "A month, a quarter or the whole fiscal year from Shrawan to Ashadh, in one click.", { kind: "period" }, "Month, quarter or fiscal year"],
-  ["BS only, in Nepali", "For a municipality or ministry form: Nepali words and digits, and a BS value on the server.", { mode: "BS", calendars: "bs", language: "np" }, "Municipality and ministry forms"],
+  [
+    "BS only, in Nepali",
+    "For a municipality or ministry form: Nepali words and digits, and a BS value on the server.",
+    { mode: "BS", calendars: "bs", language: "np" },
+    "Municipality and ministry forms",
+  ],
 ];
 let current = 0;
 let framework = "html";
@@ -196,13 +232,21 @@ function drawCase() {
   $("np-about").textContent = about;
   drawFramework();
 }
-choices($("np-cases"), CASES.map(([title, , , short], i) => [i, [el("b", {}, title), el("small", {}, short)]]), current, (i) => {
-  current = i;
-  drawCase();
-});
+choices(
+  $("np-cases"),
+  CASES.map(([title, , , short], i) => [i, [el("b", {}, title), el("small", {}, short)]]),
+  current,
+  (i) => {
+    current = i;
+    drawCase();
+  },
+);
 choices(
   $("np-frameworks"),
-  ["html", "react", "vue", "angular", "svelte", "django", "laravel", "spring", "aspnet", "php"].map((id) => [id, SNIPPETS.find((x) => x.id === id).label.replace(" form", "")]),
+  ["html", "react", "vue", "angular", "svelte", "django", "laravel", "spring", "aspnet", "php"].map((id) => [
+    id,
+    SNIPPETS.find((x) => x.id === id).label.replace(" form", ""),
+  ]),
   framework,
   (id) => {
     framework = id;

@@ -30,7 +30,18 @@ export const STAGES = ["Night", "Astronomical twilight", "Nautical twilight", "C
 /** When each light of a day begins: [[moment, stage], …], from one midnight to the next. */
 export function lights(day) {
   const x = sunDay(day);
-  return [[midnight(day), 0], [x.astronomicalDawn, 1], [x.nauticalDawn, 2], [x.civilDawn, 3], [x.sunrise, 4], [x.sunset, 3], [x.civilDusk, 2], [x.nauticalDusk, 1], [x.astronomicalDusk, 0], [midnight(day + 1), 0]];
+  return [
+    [midnight(day), 0],
+    [x.astronomicalDawn, 1],
+    [x.nauticalDawn, 2],
+    [x.civilDawn, 3],
+    [x.sunrise, 4],
+    [x.sunset, 3],
+    [x.civilDusk, 2],
+    [x.nauticalDusk, 1],
+    [x.astronomicalDusk, 0],
+    [midnight(day + 1), 0],
+  ];
 }
 export const lightAt = (moment) => lights(dayOf(moment)).findLast(([from]) => from <= moment)?.[1] ?? 0;
 export const daylight = (day) => sunDay(day).sunset - sunDay(day).sunrise;
@@ -45,7 +56,11 @@ export function highest(at) {
 /** The last solstices before a day: { summer, winter }. At the ends of the calendar there can be none. */
 export function solstices(day) {
   const year = new Date(day * 86400000).getUTCFullYear();
-  const last = (k) => [year - 1, year].filter((y) => y >= -55 && y <= 9998).map((y) => dayOf(seasons(y)[k].at)).findLast((at) => at <= day);
+  const last = (k) =>
+    [year - 1, year]
+      .filter((y) => y >= -55 && y <= 9998)
+      .map((y) => dayOf(seasons(y)[k].at))
+      .findLast((at) => at <= day);
   return { summer: last(1), winter: last(3) };
 }
 /** "25 s longer than yesterday" */

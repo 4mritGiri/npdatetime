@@ -17,10 +17,16 @@ const short = (text) => text.replace(/,.*/, "");
 /** The time on that day, or with the date when it is on another one. */
 const time = (t, day) => `${clock(t)}${dayOf(t) === day ? "" : `, ${short(longAD(dayOf(t)))}`}`;
 const both = (x) => [x.name, " ", el("span", { lang: "ne" }, x.nameNp)];
-const list = (rows) => el("dl", { className: "np-answers" }, ...rows.flatMap(([name, ...value]) => [el("dt", {}, name), el("dd", {}, el("span", {}, ...value.flat()))]));
+const list = (rows) =>
+  el("dl", { className: "np-answers" }, ...rows.flatMap(([name, ...value]) => [el("dt", {}, name), el("dd", {}, el("span", {}, ...value.flat()))]));
 
 /* ---- one day ---- */
-const PARTS = [["Tithi", "tithi"], ["Nakshatra", "nakshatra"], ["Yoga", "yoga"], ["Karana", "karana"]];
+const PARTS = [
+  ["Tithi", "tithi"],
+  ["Nakshatra", "nakshatra"],
+  ["Yoga", "yoga"],
+  ["Karana", "karana"],
+];
 /** What is there at a moment after the sunrise of `from`, and what comes after it. */
 function at(part, moment, from) {
   const runs = [];
@@ -56,12 +62,20 @@ function drawDay(sky) {
   const away = day - today();
   const [now] = sky.tithi;
   $("np-day").replaceChildren(
-    el("div", { className: "np-day-head" }, el("div", {}, el("p", { className: "np-big", lang: "ne" }, short(longBS(day, BS, 1))), el("p", { lang: "ne" }, `${nepali.n(y)}, ${now.nameNp}`)), el("div", { className: "np-moon" }, face(88, sky.elongation))),
+    el(
+      "div",
+      { className: "np-day-head" },
+      el("div", {}, el("p", { className: "np-big", lang: "ne" }, short(longBS(day, BS, 1))), el("p", { lang: "ne" }, `${nepali.n(y)}, ${now.nameNp}`)),
+      el("div", { className: "np-moon" }, face(88, sky.elongation)),
+    ),
     ...events(day).map((x) => el("p", { className: `np-feast${x.holiday ? " holiday" : ""}` }, el("b", { lang: "ne" }, x.nameNp), ` ${x.name}`)),
     list([
       ["AD", longAD(day)],
       ...(BS === SKY && isOfficial(day) ? [["Official BS", longBS(day)]] : []),
-      ["Day", `${WEEKDAYS[weekday(day)]}${away ? `, ${Math.abs(away).toLocaleString("en")} ${Math.abs(away) === 1 ? "day" : "days"} ${away > 0 ? "from now" : "ago"}` : ", today"}`],
+      [
+        "Day",
+        `${WEEKDAYS[weekday(day)]}${away ? `, ${Math.abs(away).toLocaleString("en")} ${Math.abs(away) === 1 ? "day" : "days"} ${away > 0 ? "from now" : "ago"}` : ", today"}`,
+      ],
       ["Moon", el("span", { className: "np-run" }, ...both(sky.moonPhase)), el("small", {}, `${sky.moonLit}% lit`)],
       ["Sun", `Rises ${clock(sky.sunrise)}, sets ${clock(sky.sunset)}`],
       ...(fy ? [["Fiscal year", `${fy}/${two((fy + 1) % 100)}, quarter ${fiscalQuarter(day)}`]] : []),
@@ -112,21 +126,28 @@ function drawClock() {
 }
 
 function drawPanchang(sky) {
-  const runs = (parts, more = "") => parts.map((x, i) => el("span", { className: "np-run" }, ...both(x), i ? " " : `${more} `, el("small", {}, `until ${time(x.end, day)}`)));
+  const runs = (parts, more = "") =>
+    parts.map((x, i) => el("span", { className: "np-run" }, ...both(x), i ? " " : `${more} `, el("small", {}, `until ${time(x.end, day)}`)));
   const period = ({ start, end }) => `${clock(start)} to ${clock(end)}`;
   const minutes = Math.round((sky.sunset - sky.sunrise) / 60000);
   const group = (title, rows, ...more) => el("div", {}, el("h3", {}, title), list(rows), ...more);
   const eight = (id, title, titleNp) => el("div", {}, el("h3", {}, title, " ", el("span", { lang: "ne" }, titleNp)), el("div", { id, className: "np-eight" }));
   $("np-panchang-title").textContent = `Panchang of ${longBS(day, BS)}`;
   $("np-panchang").replaceChildren(
-    el("div", {},
-      group("The five parts", [
-        ["Tithi", runs(sky.tithi)],
-        ["Nakshatra", runs(sky.nakshatra, `, quarter ${sky.nakshatraQuarter}`)],
-        ["Yoga", runs(sky.yoga)],
-        ["Karana", runs(sky.karana)],
-        ["Bar", `${WEEKDAYS[weekday(day)]} `, el("span", { lang: "ne" }, `${SHORT[weekday(day)]}बार`)],
-      ], ways[0].figure),
+    el(
+      "div",
+      {},
+      group(
+        "The five parts",
+        [
+          ["Tithi", runs(sky.tithi)],
+          ["Nakshatra", runs(sky.nakshatra, `, quarter ${sky.nakshatraQuarter}`)],
+          ["Yoga", runs(sky.yoga)],
+          ["Karana", runs(sky.karana)],
+          ["Bar", `${WEEKDAYS[weekday(day)]} `, el("span", { lang: "ne" }, `${SHORT[weekday(day)]}बार`)],
+        ],
+        ways[0].figure,
+      ),
       group("Times of the day", [
         ["Brahma muhurta", period(sky.brahmaMuhurta)],
         ["Abhijit muhurta", period(sky.abhijitMuhurta)],
@@ -135,17 +156,23 @@ function drawPanchang(sky) {
         ["Gulika kaal", period(sky.gulikaKaal)],
       ]),
     ),
-    el("div", {},
-      group("Sun and moon", [
-        ["Sunrise", clock(sky.sunrise)],
-        ["Sunset", clock(sky.sunset)],
-        ["Day length", `${Math.floor(minutes / 60)} h ${minutes % 60} min`],
-        ["Moonrise", sky.moonrise ? time(sky.moonrise, day) : "None on this day"],
-        ["Moonset", sky.moonset ? time(sky.moonset, day) : "None on this day"],
-        ["Moon phase", both(sky.moonPhase), ` ${sky.moonLit}% lit`],
-        ["Sun in", both(sky.sunRashi)],
-        ["Moon in", runs(sky.moonRashi)],
-      ], ways[1].figure),
+    el(
+      "div",
+      {},
+      group(
+        "Sun and moon",
+        [
+          ["Sunrise", clock(sky.sunrise)],
+          ["Sunset", clock(sky.sunset)],
+          ["Day length", `${Math.floor(minutes / 60)} h ${minutes % 60} min`],
+          ["Moonrise", sky.moonrise ? time(sky.moonrise, day) : "None on this day"],
+          ["Moonset", sky.moonset ? time(sky.moonset, day) : "None on this day"],
+          ["Moon phase", both(sky.moonPhase), ` ${sky.moonLit}% lit`],
+          ["Sun in", both(sky.sunRashi)],
+          ["Moon in", runs(sky.moonRashi)],
+        ],
+        ways[1].figure,
+      ),
       group("Month and year", [
         ["Lunar month", sky.leapMonth ? "Leap month (adhik) of " : "", both(sky.lunarMonth)],
         ["Paksha", both(sky.paksha), sky.paksha.name === "Shukla" ? ", the moon grows" : ", the moon shrinks"],
@@ -177,7 +204,13 @@ function drawTable() {
     // what ends before the next sunrise, or the one that is there all day
     const ends = (parts) => {
       const some = parts.slice(0, -1);
-      return el("td", {}, ...(some.length ? some : parts).map((x) => el("span", { className: "np-run" }, el("span", { lang: "ne" }, x.nameNp), " ", el("small", {}, time(x.end, at)))));
+      return el(
+        "td",
+        {},
+        ...(some.length ? some : parts).map((x) =>
+          el("span", { className: "np-run" }, el("span", { lang: "ne" }, x.nameNp), " ", el("small", {}, time(x.end, at))),
+        ),
+      );
     };
     const plain = (t) => el("td", {}, t ? time(t, at) : "–");
     return el(
@@ -199,23 +232,55 @@ function mini(y, m) {
   const rows = [];
   for (let i = -weekday(first); i < length; i += 7) {
     rows.push(
-      el("tr", {}, ...Array.from({ length: 7 }, (_, k) => {
-        if (i + k < 0 || i + k >= length) return el("td");
-        const at = first + i + k;
-        const printed = events(at).filter((x) => x.holiday);
-        const cell = el("td", { className: [(k % 6 === 0 || printed.length) && "off", printed.length && "feast", at === today() && "today"].filter(Boolean).join(" ") }, nepali.n(i + k + 1));
-        if (printed.length) cell.title = printed.map((x) => x.name).join(", ");
-        return cell;
-      })),
+      el(
+        "tr",
+        {},
+        ...Array.from({ length: 7 }, (_, k) => {
+          if (i + k < 0 || i + k >= length) return el("td");
+          const at = first + i + k;
+          const printed = events(at).filter((x) => x.holiday);
+          const cell = el(
+            "td",
+            { className: [(k % 6 === 0 || printed.length) && "off", printed.length && "feast", at === today() && "today"].filter(Boolean).join(" ") },
+            nepali.n(i + k + 1),
+          );
+          if (printed.length) cell.title = printed.map((x) => x.name).join(", ");
+          return cell;
+        }),
+      ),
     );
   }
-  const open = el("button", { type: "button", ariaLabel: `Open ${MONTHS[m - 1][0]} ${y}` }, el("b", { lang: "ne" }, MONTHS[m - 1][1]), el("small", {}, `${MONTHS[m - 1][0]}, from ${short(longAD(first))}`));
+  const open = el(
+    "button",
+    { type: "button", ariaLabel: `Open ${MONTHS[m - 1][0]} ${y}` },
+    el("b", { lang: "ne" }, MONTHS[m - 1][1]),
+    el("small", {}, `${MONTHS[m - 1][0]}, from ${short(longAD(first))}`),
+  );
   open.addEventListener("click", () => goTo(first));
   return el(
     "div",
     { className: "np-mini" },
     open,
-    el("table", { lang: "ne" }, el("thead", {}, el("tr", {}, ...SHORT.map((x, i) => el("th", { scope: "col", abbr: WEEKDAYS[i], className: i % 6 ? "" : "off" }, x[0] === "आ" ? "आ" : [...new Intl.Segmenter("ne").segment(x)][0].segment)))), el("tbody", {}, ...rows)),
+    el(
+      "table",
+      { lang: "ne" },
+      el(
+        "thead",
+        {},
+        el(
+          "tr",
+          {},
+          ...SHORT.map((x, i) =>
+            el(
+              "th",
+              { scope: "col", abbr: WEEKDAYS[i], className: i % 6 ? "" : "off" },
+              x[0] === "आ" ? "आ" : [...new Intl.Segmenter("ne").segment(x)][0].segment,
+            ),
+          ),
+        ),
+      ),
+      el("tbody", {}, ...rows),
+    ),
   );
 }
 
@@ -227,11 +292,18 @@ function drawYear(y) {
   $("np-year-title").textContent = `The whole of ${y}`;
   $("np-minis").replaceChildren(...MONTHS.map((_, i) => mini(y, i + 1)));
   $("np-feasts-title").textContent = `Holidays and festivals of ${y}`;
-  $("np-feasts-note").textContent = `Holidays are red. ${y >= 2075 && y <= 2083 ? "They were compared with published calendars." : "Calculated from the sun and the moon. The announced day can be a day earlier or later."}`;
+  $("np-feasts-note").textContent =
+    `Holidays are red. ${y >= 2075 && y <= 2083 ? "They were compared with published calendars." : "Calculated from the sun and the moon. The announced day can be a day earlier or later."}`;
   const rows = [];
   for (let at = BS.serial(y, 1, 1), end = BS.serial(y, 12, BS.len(y, 12)); at <= end; at++) {
     for (const x of events(at)) {
-      const open = el("button", { type: "button", className: x.holiday ? "holiday" : "" }, el("span", {}, short(longBS(at, BS))), el("b", {}, x.name), el("small", {}, `${WEEKDAYS[weekday(at)]}, ${longAD(at)}`));
+      const open = el(
+        "button",
+        { type: "button", className: x.holiday ? "holiday" : "" },
+        el("span", {}, short(longBS(at, BS))),
+        el("b", {}, x.name),
+        el("small", {}, `${WEEKDAYS[weekday(at)]}, ${longAD(at)}`),
+      );
       open.addEventListener("click", () => goTo(at));
       rows.push(el("li", {}, open));
     }
@@ -320,7 +392,11 @@ function fileName(withDay) {
 const BACK = ".np-page.np-patro { background: var(--np-paper) var(--np-fibre, none); } .np-day { padding-top: 46px; }";
 const PICTURES = {
   month: () => picture($("np-month"), { width: 1080, css: `${BACK} .np-page.np-patro { padding: 14px 40px 56px; }` }),
-  day: () => picture(document.querySelector(".np-patro-month"), { width: 1500, css: `${BACK} .np-page.np-patro { padding: 14px 44px 56px; } .np-patro-month { grid-template-columns: minmax(0, 1fr) 370px; }` }),
+  day: () =>
+    picture(document.querySelector(".np-patro-month"), {
+      width: 1500,
+      css: `${BACK} .np-page.np-patro { padding: 14px 44px 56px; } .np-patro-month { grid-template-columns: minmax(0, 1fr) 370px; }`,
+    }),
   /** As large as the screen. It stays for a month, so no day is marked. */
   wallpaper() {
     const ratio = screen.width / screen.height;
@@ -359,7 +435,8 @@ function addTools() {
     });
     return button;
   };
-  const copyOf = (kind) => async () => ((await copy(PICTURES[kind], fileName(kind === "day"))) === "copied" ? ["Copied. Paste it anywhere."] : ["Saved as a picture.", 5000]);
+  const copyOf = (kind) => async () =>
+    (await copy(PICTURES[kind], fileName(kind === "day"))) === "copied" ? ["Copied. Paste it anywhere."] : ["Saved as a picture.", 5000];
   const wallpaper = async () => {
     const blob = await PICTURES.wallpaper();
     const file = new File([blob], fileName(), { type: "image/png" });
@@ -423,10 +500,13 @@ function tick() {
   } else if (day === date) drawClock();
 }
 (function wait() {
-  setTimeout(() => {
-    tick();
-    wait();
-  }, 60000 - (Date.now() % 60000) + 50);
+  setTimeout(
+    () => {
+      tick();
+      wait();
+    },
+    60000 - (Date.now() % 60000) + 50,
+  );
 })();
 // The sun and the moon move each second, while someone can see them.
 const inView = new Set();

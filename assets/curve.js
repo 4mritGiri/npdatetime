@@ -36,10 +36,18 @@ export function wayOf(body, box) {
   function turns() {
     if (body === "sun") {
       const { sunrise, noon, sunset } = sunDay(day);
-      return [["Rise", sunrise], ["Highest", noon], ["Set", sunset]];
+      return [
+        ["Rise", sunrise],
+        ["Highest", noon],
+        ["Set", sunset],
+      ];
     }
     const { moonrise, moonset } = panchang(day);
-    return [["Rise", moonrise], ["Highest", highest(day)], ["Set", moonset]].filter(([, at]) => at);
+    return [
+      ["Rise", moonrise],
+      ["Highest", highest(day)],
+      ["Set", moonset],
+    ].filter(([, at]) => at);
   }
   const top = () => turns().find(([name]) => name === "Highest")?.[1] ?? midnight(day) + 12 * HOUR;
 
@@ -50,28 +58,103 @@ export function wayOf(body, box) {
     const svg = shape("svg", { viewBox: `0 0 ${width} ${HIGH}`, width, height: HIGH, "aria-hidden": "true" });
     // the colours of the sky come and go with the light of the day
     const sun = sunDay(day);
-    const dawn = [[sun.astronomicalDawn, 0], [sun.nauticalDawn, 1], [sun.civilDawn, 2], [(sun.civilDawn + sun.sunrise) / 2, 3], [sun.sunrise, 4], [sun.sunrise + 0.7 * HOUR, 5], [sun.sunrise + 2.5 * HOUR, 6]];
-    const dusk = [[sun.sunset - 2.5 * HOUR, 6], [sun.sunset - 0.7 * HOUR, 5], [sun.sunset, 4], [(sun.sunset + sun.civilDusk) / 2, 3], [sun.civilDusk, 2], [sun.nauticalDusk, 1], [sun.astronomicalDusk, 0]];
+    const dawn = [
+      [sun.astronomicalDawn, 0],
+      [sun.nauticalDawn, 1],
+      [sun.civilDawn, 2],
+      [(sun.civilDawn + sun.sunrise) / 2, 3],
+      [sun.sunrise, 4],
+      [sun.sunrise + 0.7 * HOUR, 5],
+      [sun.sunrise + 2.5 * HOUR, 6],
+    ];
+    const dusk = [
+      [sun.sunset - 2.5 * HOUR, 6],
+      [sun.sunset - 0.7 * HOUR, 5],
+      [sun.sunset, 4],
+      [(sun.sunset + sun.civilDusk) / 2, 3],
+      [sun.civilDusk, 2],
+      [sun.nauticalDusk, 1],
+      [sun.astronomicalDusk, 0],
+    ];
     const stops = [...dawn, ...dusk];
-    const gradient = (name, attributes, list) => shape("linearGradient", { id: id(name), ...attributes }, ...list.map(([offset, colour, opacity = 1]) => shape("stop", { offset, "stop-color": colour, "stop-opacity": opacity })));
-    const points = Array.from({ length: 145 }, (_, i) => `${((i / 144) * width).toFixed(1)} ${yOf(sky(from + ((to - from) * i) / 144)[body].altitude).toFixed(1)}`).join("L");
+    const gradient = (name, attributes, list) =>
+      shape(
+        "linearGradient",
+        { id: id(name), ...attributes },
+        ...list.map(([offset, colour, opacity = 1]) => shape("stop", { offset, "stop-color": colour, "stop-opacity": opacity })),
+      );
+    const points = Array.from(
+      { length: 145 },
+      (_, i) => `${((i / 144) * width).toFixed(1)} ${yOf(sky(from + ((to - from) * i) / 144)[body].altitude).toFixed(1)}`,
+    ).join("L");
     const clip = (name, y, height) => shape("clipPath", { id: id(name) }, shape("rect", { x: 0, y, width, height }));
     const past = shape("rect", { x: 0, y: 0, width: 0, height: HIGH });
     svg.append(
-      shape("defs", {}, gradient("sky", {}, stops.map(([at, i]) => [(at - from) / (to - from), SKY[i]])), gradient("deep", { x2: 0, y2: 1 }, [[0, "#04081a", 0.5], [1, "#04081a", 0]]), shape("radialGradient", { id: id("glow") }, ...[[0, "#ffd08a", 0.95], [0.25, "#f79a55", 0.7], [0.6, "#c9616a", 0.28], [1, "#8a5a8c", 0]].map(([offset, colour, opacity]) => shape("stop", { offset, "stop-color": colour, "stop-opacity": opacity }))), shape("radialGradient", { id: id("halo") }, ...[[0.35, 0.75], [1, 0]].map(([offset, opacity]) => shape("stop", { offset, "stop-color": body === "sun" ? "#ffd98a" : "#e9eef5", "stop-opacity": body === "sun" ? opacity : opacity / 2 }))), clip("up", 0, GROUND), clip("down", GROUND, HIGH), shape("clipPath", { id: id("past") }, past)),
+      shape(
+        "defs",
+        {},
+        gradient(
+          "sky",
+          {},
+          stops.map(([at, i]) => [(at - from) / (to - from), SKY[i]]),
+        ),
+        gradient("deep", { x2: 0, y2: 1 }, [
+          [0, "#04081a", 0.5],
+          [1, "#04081a", 0],
+        ]),
+        shape(
+          "radialGradient",
+          { id: id("glow") },
+          ...[
+            [0, "#ffd08a", 0.95],
+            [0.25, "#f79a55", 0.7],
+            [0.6, "#c9616a", 0.28],
+            [1, "#8a5a8c", 0],
+          ].map(([offset, colour, opacity]) => shape("stop", { offset, "stop-color": colour, "stop-opacity": opacity })),
+        ),
+        shape(
+          "radialGradient",
+          { id: id("halo") },
+          ...[
+            [0.35, 0.75],
+            [1, 0],
+          ].map(([offset, opacity]) =>
+            shape("stop", { offset, "stop-color": body === "sun" ? "#ffd98a" : "#e9eef5", "stop-opacity": body === "sun" ? opacity : opacity / 2 }),
+          ),
+        ),
+        clip("up", 0, GROUND),
+        clip("down", GROUND, HIGH),
+        shape("clipPath", { id: id("past") }, past),
+      ),
       shape("rect", { width, height: GROUND, fill: `url(#${id("sky")})` }),
       shape("rect", { width, height: GROUND, fill: `url(#${id("deep")})` }),
       // where the sun comes and goes the horizon glows
-      ...[sun.sunrise, sun.sunset].map((at) => shape("ellipse", { cx: x(at), cy: GROUND, rx: (width * 2.1) / 24, ry: GROUND * 0.72, fill: `url(#${id("glow")})`, "clip-path": `url(#${id("up")})` })),
+      ...[sun.sunrise, sun.sunset].map((at) =>
+        shape("ellipse", { cx: x(at), cy: GROUND, rx: (width * 2.1) / 24, ry: GROUND * 0.72, fill: `url(#${id("glow")})`, "clip-path": `url(#${id("up")})` }),
+      ),
       shape("rect", { class: "ground", y: GROUND, width, height: HIGH - GROUND }),
     );
     const area = `M0 ${GROUND}L${points}L${width} ${GROUND}Z`;
     for (const part of ["up", "down"]) {
-      svg.append(shape("g", { "clip-path": `url(#${id(part)})` }, shape("path", { class: part, d: area }), shape("path", { class: `${part} past`, d: area, "clip-path": `url(#${id("past")})` })));
+      svg.append(
+        shape(
+          "g",
+          { "clip-path": `url(#${id(part)})` },
+          shape("path", { class: part, d: area }),
+          shape("path", { class: `${part} past`, d: area, "clip-path": `url(#${id("past")})` }),
+        ),
+      );
     }
     svg.append(shape("path", { class: "way", d: `M${points}` }), shape("path", { class: "horizon", d: `M0 ${GROUND}H${width}` }));
     const every = width < 420 ? 6 : 3;
-    for (let h = 0; h <= 24; h += every) svg.append(shape("text", { class: "hour", x: Math.max(4, Math.min(width - 4, (h / 24) * width)), y: HIGH - 8, "text-anchor": h === 0 ? "start" : h === 24 ? "end" : "middle" }, `${h % 12 || 12} ${h % 24 < 12 ? "AM" : "PM"}`));
+    for (let h = 0; h <= 24; h += every)
+      svg.append(
+        shape(
+          "text",
+          { class: "hour", x: Math.max(4, Math.min(width - 4, (h / 24) * width)), y: HIGH - 8, "text-anchor": h === 0 ? "start" : h === 24 ? "end" : "middle" },
+          `${h % 12 || 12} ${h % 24 < 12 ? "AM" : "PM"}`,
+        ),
+      );
     for (const [name, at] of turns()) {
       const place = sky(at)[body];
       const rows = [name, clock(at), name === "Highest" ? `${Math.round(place.altitude)}° high` : `${Math.round(place.azimuth)}° ${wind(place.azimuth)}`];
@@ -80,7 +163,10 @@ export function wayOf(body, box) {
       if (x(at) < 72) anchor = "start";
       if (x(at) > width - 72) anchor = "end";
       const lower = name === "Highest" && width < 460 ? 50 : 0; // on a phone there is no room beside the others
-      svg.append(shape("path", { class: "tick", d: `M${x(at)} ${GROUND - 5}V${GROUND + 9}` }), ...rows.map((row, i) => shape("text", { class: i === 1 ? "time" : "", x: x(at), y: GROUND + 25 + lower + i * 17, "text-anchor": anchor }, row)));
+      svg.append(
+        shape("path", { class: "tick", d: `M${x(at)} ${GROUND - 5}V${GROUND + 9}` }),
+        ...rows.map((row, i) => shape("text", { class: i === 1 ? "time" : "", x: x(at), y: GROUND + 25 + lower + i * 17, "text-anchor": anchor }, row)),
+      );
     }
     const size = body === "sun" ? 46 : 32;
     const glow = shape("circle", { r: size * 1.1, fill: `url(#${id("halo")})` });
@@ -141,7 +227,11 @@ export function wayOf(body, box) {
   }
   function sunNotes() {
     const { summer, winter } = solstices(day);
-    const notes = [[day - 1, "the day before"], [winter, `on the shortest day, ${winter && longAD(winter)}`], [summer, `on the longest day, ${summer && longAD(summer)}`]];
+    const notes = [
+      [day - 1, "the day before"],
+      [winter, `on the shortest day, ${winter && longAD(winter)}`],
+      [summer, `on the longest day, ${summer && longAD(summer)}`],
+    ];
     return notes.filter(([other]) => other !== undefined).map(([other, name]) => el("p", {}, compared(day, other, name)));
   }
   // A picture of the moon is needed only when its light has changed.

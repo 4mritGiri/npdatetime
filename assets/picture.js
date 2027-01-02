@@ -39,7 +39,10 @@ async function fonts(text, families) {
   const characters = [...new Set(text)].map((x) => x.codePointAt(0));
   const sheets = [...document.querySelectorAll('link[rel=stylesheet][href*="fonts.googleapis.com"]')].map((x) => load(x.href, "text").catch(() => ""));
   const faces = (await Promise.all(sheets)).join("").match(/@font-face\s*{[^}]*}/g) || [];
-  const used = faces.filter((face) => families.includes(/font-family:\s*['"]?([^'";]+)/.exec(face)?.[1]) && covers(/unicode-range:\s*([^;}]+)/.exec(face)?.[1] ?? "U+0-10FFFF", characters));
+  const used = faces.filter(
+    (face) =>
+      families.includes(/font-family:\s*['"]?([^'";]+)/.exec(face)?.[1]) && covers(/unicode-range:\s*([^;}]+)/.exec(face)?.[1] ?? "U+0-10FFFF", characters),
+  );
   return embed([...new Set(used)].join(""), location.href, /url\(["']?(https:[^)"']+)["']?\)/g);
 }
 /** The styles of this site with their images. */
@@ -73,7 +76,10 @@ export async function picture(part, { width, height, scale = 2, css = "" }) {
   document.body.append(frame);
   try {
     const page = frame.contentDocument;
-    for (const [from, to] of [[document.documentElement, page.documentElement], [document.body, page.body]]) {
+    for (const [from, to] of [
+      [document.documentElement, page.documentElement],
+      [document.body, page.body],
+    ]) {
       for (const { name, value } of from.attributes) if (name !== "style") to.setAttribute(name, value);
     }
     const style = page.createElement("style");

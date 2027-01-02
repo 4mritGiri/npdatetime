@@ -12,7 +12,11 @@ const date = (text) => {
   if (!DATE.test(text)) throw new Error(`"${text}" is not a date such as 2083-01-01 or AD:2026-04-14`);
   return text;
 };
-const lines = (text) => text.split("\n").map((line) => line.trim()).filter(Boolean);
+const lines = (text) =>
+  text
+    .split("\n")
+    .map((line) => line.trim())
+    .filter(Boolean);
 const columns = (line) => line.split("|").map((part) => part.trim());
 
 /** How a value is read from, and written to, a text control. */
@@ -21,15 +25,22 @@ export const TYPES = {
   color: { read: (text) => text, write: (value) => value },
   date: { read: date, write: (value) => value },
   dates: {
-    read: (text) => text.split(/[\s,]+/).filter(Boolean).map(date),
+    read: (text) =>
+      text
+        .split(/[\s,]+/)
+        .filter(Boolean)
+        .map(date),
     write: (value) => value.join("\n"),
   },
   numbers: {
     read: (text) =>
-      text.split(/[\s,]+/).filter(Boolean).map((item) => {
-        if (!/^-?\d{1,5}$/.test(item)) throw new Error(`"${item}" is not a number of days`);
-        return Number(item);
-      }),
+      text
+        .split(/[\s,]+/)
+        .filter(Boolean)
+        .map((item) => {
+          if (!/^-?\d{1,5}$/.test(item)) throw new Error(`"${item}" is not a number of days`);
+          return Number(item);
+        }),
     write: (value) => value.join(", "),
   },
   periods: {
@@ -50,7 +61,10 @@ export const TYPES = {
           return [date(day), name];
         }),
       ),
-    write: (value) => Object.entries(value).map((pair) => pair.join(" | ")).join("\n"),
+    write: (value) =>
+      Object.entries(value)
+        .map((pair) => pair.join(" | "))
+        .join("\n"),
   },
   json: {
     read(text) {
@@ -71,23 +85,48 @@ export const GROUPS = [
   {
     title: "Kind of field",
     settings: [
-      select("kind", "Kind of field", "date", [["date", "One date"], ["range", "Date range"], ["period", "Fiscal period"]]),
-      select("mode", "Calendar of the submitted value", null, [[null, "AD, picker shows BS first"], ["BS", "BS"], ["AD", "AD"]]),
-      select("calendars", "Calendars", "both", [["both", "BS and AD"], ["bs", "BS only"], ["ad", "AD only"]]),
-      select("displayCalendar", "Calendar shown first", null, [[null, "Follow the submitted value"], ["BS", "BS"], ["AD", "AD"]]),
+      select("kind", "Kind of field", "date", [
+        ["date", "One date"],
+        ["range", "Date range"],
+        ["period", "Fiscal period"],
+      ]),
+      select("mode", "Calendar of the submitted value", null, [
+        [null, "AD, picker shows BS first"],
+        ["BS", "BS"],
+        ["AD", "AD"],
+      ]),
+      select("calendars", "Calendars", "both", [
+        ["both", "BS and AD"],
+        ["bs", "BS only"],
+        ["ad", "AD only"],
+      ]),
+      select("displayCalendar", "Calendar shown first", null, [
+        [null, "Follow the submitted value"],
+        ["BS", "BS"],
+        ["AD", "AD"],
+      ]),
       check("includeTime", "Hours and minutes", false, { help: "For one date only" }),
     ],
   },
   {
     title: "Input",
     settings: [
-      select("language", "Language", "en", [["en", "English"], ["np", "नेपाली"]]),
-      select("digits", "Digits", "auto", [["auto", "Follow language"], ["latin", "Always 0-9"]]),
+      select("language", "Language", "en", [
+        ["en", "English"],
+        ["np", "नेपाली"],
+      ]),
+      select("digits", "Digits", "auto", [
+        ["auto", "Follow language"],
+        ["latin", "Always 0-9"],
+      ]),
       s("format", "Date format", "text", "long", {
         suggestions: ["long", "%Y-%m-%d", "%Y/%m/%d", "%d/%m/%Y", "%m/%d/%Y", "%d %B %Y", "%A, %-d %B %Y"],
         help: "long, or a pattern of %Y %m %d %B %b %A",
       }),
-      select("inputShows", "Input shows", "one", [["one", "One date"], ["both", "Both dates"]]),
+      select("inputShows", "Input shows", "one", [
+        ["one", "One date"],
+        ["both", "Both dates"],
+      ]),
       check("showFiscalQuarter", "Weekday and fiscal quarter under the field", true),
       check("showPlaceholder", "Example date as placeholder", true),
       check("showHint", "Example date under an empty field", true, { help: "When the placeholder does not show one" }),
@@ -97,10 +136,20 @@ export const GROUPS = [
   {
     title: "Calendar",
     settings: [
-      select("dayBoxShows", "Day box shows", "one", [["one", "One date"], ["both", "Both dates"]]),
+      select("dayBoxShows", "Day box shows", "one", [
+        ["one", "One date"],
+        ["both", "Both dates"],
+      ]),
       check("showCalendarSwitch", "BS/AD switch", false),
-      select("headerOrder", "Calendar heading", "year-month", [["year-month", "Year, then month"], ["month-year", "Month, then year"]]),
-      select("weekStart", "Week starts", 0, [[0, "Sunday"], [1, "Monday"], [6, "Saturday"]]),
+      select("headerOrder", "Calendar heading", "year-month", [
+        ["year-month", "Year, then month"],
+        ["month-year", "Month, then year"],
+      ]),
+      select("weekStart", "Week starts", 0, [
+        [0, "Sunday"],
+        [1, "Monday"],
+        [6, "Saturday"],
+      ]),
       s("weeklyOff", "Weekly off", "days", [0, 6]),
       check("showNeighbourDays", "Days of the months before and after", true),
       check("showHolidays", "Mark holidays", true),
@@ -109,7 +158,10 @@ export const GROUPS = [
       check("showTodayButton", "Today button", true),
       check("showClearButton", "Clear button", true),
       check("closeOnSelect", "Close after a day is chosen", true),
-      select("position", "Calendar opens", "auto", [["auto", "Where there is room"], ["top", "Above, if it fits"]]),
+      select("position", "Calendar opens", "auto", [
+        ["auto", "Where there is room"],
+        ["top", "Above, if it fits"],
+      ]),
     ],
   },
   {
@@ -127,7 +179,10 @@ export const GROUPS = [
         placeholder: "from | to | message",
         help: "Leave from or to empty for no limit",
       }),
-      select("onDateDisabled", "A date that is not allowed", "prevent", [["prevent", "Is refused"], ["warn", "Gives a warning"]]),
+      select("onDateDisabled", "A date that is not allowed", "prevent", [
+        ["prevent", "Is refused"],
+        ["warn", "Gives a warning"],
+      ]),
       check("warnNonWorking", "Warn on a holiday or weekly off", false),
       check("warnUnconfirmed", "Warn when the BS year is not final yet", false, { help: "For maturity dates and contracts" }),
       check("knownDate", "Known date, such as a date of birth", false),
@@ -138,14 +193,38 @@ export const GROUPS = [
   {
     title: "Look",
     settings: [
-      select("theme", "Theme", "auto", [["auto", "Follow the page"], ["light", "Light"], ["dark", "Dark"], ["system", "Follow the device"], ["admin", "Django admin"]]),
-      select("density", "Density", "comfortable", [["comfortable", "Comfortable"], ["compact", "Compact"]]),
+      select("theme", "Theme", "auto", [
+        ["auto", "Follow the page"],
+        ["light", "Light"],
+        ["dark", "Dark"],
+        ["system", "Follow the device"],
+        ["admin", "Django admin"],
+      ]),
+      select("density", "Density", "comfortable", [
+        ["comfortable", "Comfortable"],
+        ["compact", "Compact"],
+      ]),
       s("themeOptions.brandColor", "Brand colour", "color", null, { shown: "#1f5671" }),
       s("themeOptions.holidayColor", "Holiday colour", "color", null, { shown: "#a92b1d" }),
-      select("themeOptions.corners", "Corners", "slight", [["slight", "Slight"], ["square", "Square"], ["round", "Round"]]),
-      select("themeOptions.selectedDay", "Selected day", "box", [["box", "Box"], ["pill", "Pill"]]),
-      select("themeOptions.monthYearStyle", "Month and year", "boxed", [["boxed", "Boxed"], ["filled", "Filled"], ["plain", "Plain"]]),
-      select("themeOptions.shadow", "Shadow", "soft", [["soft", "Soft"], ["strong", "Strong"], ["none", "None"]]),
+      select("themeOptions.corners", "Corners", "slight", [
+        ["slight", "Slight"],
+        ["square", "Square"],
+        ["round", "Round"],
+      ]),
+      select("themeOptions.selectedDay", "Selected day", "box", [
+        ["box", "Box"],
+        ["pill", "Pill"],
+      ]),
+      select("themeOptions.monthYearStyle", "Month and year", "boxed", [
+        ["boxed", "Boxed"],
+        ["filled", "Filled"],
+        ["plain", "Plain"],
+      ]),
+      select("themeOptions.shadow", "Shadow", "soft", [
+        ["soft", "Soft"],
+        ["strong", "Strong"],
+        ["none", "None"],
+      ]),
     ],
   },
   {
@@ -253,8 +332,7 @@ const attribute = (text) => text.replace(/&/g, "&amp;").replace(/'/g, "&#39;");
 const PACKAGE = "@4mritgiri/npdatetime";
 const NPM = { file: "Terminal", code: `npm install ${PACKAGE}` };
 const cdn = (version) => `https://cdn.jsdelivr.net/npm/${PACKAGE}${version ? `@${version}` : ""}`;
-const assets = (version) =>
-  `<link rel="stylesheet" href="${cdn(version)}/picker.css">\n<script type="module" src="${cdn(version)}/picker.js"></script>`;
+const assets = (version) => `<link rel="stylesheet" href="${cdn(version)}/picker.css">\n<script type="module" src="${cdn(version)}/picker.js"></script>`;
 const isRange = (options) => Boolean(options.kind);
 
 /** The field of a page that a server writes. `value` is the template's code for the value to show again. */
@@ -560,8 +638,7 @@ function djangoSettings(options, { everything = true } = {}) {
 const PIP = { file: "Terminal", code: "pip install django-npdt" };
 const APPS = 'INSTALLED_APPS += ["npdt"]';
 
-const djangoField = (options) =>
-  isRange(options) ? "NepaliDateRangeField" : options.includeTime ? "NepaliDateTimeField" : "NepaliDateField";
+const djangoField = (options) => (isRange(options) ? "NepaliDateRangeField" : options.includeTime ? "NepaliDateTimeField" : "NepaliDateField");
 
 function django(options) {
   const range = isRange(options);
@@ -738,7 +815,7 @@ class FormController {
 
     @PostMapping("/form")
     String save(@RequestParam("date") ${plain ? "@DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate" : "String"} date, Model model) {
-${plain ? "" : "        // To check and read it, see Java under \"Read the value\".\n"}        model.addAttribute("date", date);
+${plain ? "" : '        // To check and read it, see Java under "Read the value".\n'}        model.addAttribute("date", date);
         return "form";
     }
 }`,
@@ -936,7 +1013,10 @@ function kotlin(options, { value, version }) {
   const data = options.calendarData;
   return [
     java(options, { value, version })[0],
-    { file: "build.gradle.kts", code: `repositories { mavenLocal() }\ndependencies { implementation("io.github.4mritgiri:npdatetime:${version || "VERSION"}") }` },
+    {
+      file: "build.gradle.kts",
+      code: `repositories { mavenLocal() }\ndependencies { implementation("io.github.4mritgiri:npdatetime:${version || "VERSION"}") }`,
+    },
     {
       file: "Dates.kt",
       code: `${isBs(options) ? "" : "import java.time.LocalDate\n"}import npdatetime.NepaliDate
@@ -1135,7 +1215,13 @@ const KINDS = {
 /** picker.d.ts, the TypeScript types of the npm package. Written by build-llms.mjs. */
 export function types() {
   const KIND = {
-    text: "string", color: "string", date: "string", dates: "string[]", numbers: "number[]", days: "number[]", check: "boolean",
+    text: "string",
+    color: "string",
+    date: "string",
+    dates: "string[]",
+    numbers: "number[]",
+    days: "number[]",
+    check: "boolean",
     periods: "{ from?: string; to?: string; message?: string }[]",
     names: "Record<string, string>",
     json: "Record<string, number[]> | { year: number; months: number[] }[] | string",
@@ -1228,7 +1314,14 @@ export function guide() {
           : DJANGO_RAW.includes(name)
             ? name
             : snake(name);
-    const kinds = choices ? choices.filter(([x]) => x !== null).map(([x, text]) => `${JSON.stringify(x)} (${text})`).join(", ") : key === "todayAD" ? 'AD date, "2026-12-31"' : KINDS[type];
+    const kinds = choices
+      ? choices
+          .filter(([x]) => x !== null)
+          .map(([x, text]) => `${JSON.stringify(x)} (${text})`)
+          .join(", ")
+      : key === "todayAD"
+        ? 'AD date, "2026-12-31"'
+        : KINDS[type];
     return `| ${key} | ${inDjango} | ${kinds} | ${JSON.stringify(usual)} | ${label} |`;
   });
   const example = (title, id, values) =>
@@ -1322,7 +1415,9 @@ export function docParts() {
   return {
     "angular.md": `${files("angular", values)}\n`,
     "svelte.md": `${files("svelte", values)}\n`,
-    "servers.md": `${Object.entries(servers).map(([id, title]) => `### ${title}\n\n${files(id, values)}`).join("\n\n")}\n`,
+    "servers.md": `${Object.entries(servers)
+      .map(([id, title]) => `### ${title}\n\n${files(id, values)}`)
+      .join("\n\n")}\n`,
   };
 }
 
@@ -1334,10 +1429,15 @@ export function optionTables() {
       const name = key.split(".");
       const django = name[1]
         ? `NPDT_THEME["${snake(name[1])}"]`
-        : { calendarData: "NPDT_CALENDAR", todayAD: "" }[key] ?? (DJANGO_RAW.includes(key) ? key : snake(key));
+        : ({ calendarData: "NPDT_CALENDAR", todayAD: "" }[key] ?? (DJANGO_RAW.includes(key) ? key : snake(key)));
       const values = choices
-        ? choices.filter(([x]) => x !== null).map(([x, text]) => `\`${JSON.stringify(x)}\` ${text}`).join("<br>")
-        : key === "todayAD" ? "AD date, \`\"2026-12-31\"\`" : KINDS[type];
+        ? choices
+            .filter(([x]) => x !== null)
+            .map(([x, text]) => `\`${JSON.stringify(x)}\` ${text}`)
+            .join("<br>")
+        : key === "todayAD"
+          ? 'AD date, \`"2026-12-31"\`'
+          : KINDS[type];
       return `| \`${key}\` | ${django && `\`${django}\``} | ${cell(values)} | \`${JSON.stringify(usual)}\` | ${label}${help ? `. ${help}` : ""} |`;
     });
     return `## ${title}\n\n| JavaScript | Django | Values | Default | What it does |\n|---|---|---|---|---|\n${rows.join("\n")}\n`;

@@ -1,4 +1,5 @@
 /** Shared by the home page, the converter and the patro: a month drawn like a Nepali wall calendar. */
+
 import { CALENDARS, FIRST, LAST, createText } from "../picker.js";
 import { tithi } from "./panchang.js";
 
@@ -33,7 +34,11 @@ export const longAD = (day) => english.long(day, "AD").replace(/, (-\d+|0)$/, (_
 
 /** "Dec 2026 – Jan 2027" for a BS month. */
 function months(first, last) {
-  const [a, b] = [first, last].map((day) => longAD(day).match(/^(\S+) \d+, (.+)/).slice(1));
+  const [a, b] = [first, last].map((day) =>
+    longAD(day)
+      .match(/^(\S+) \d+, (.+)/)
+      .slice(1),
+  );
   if (a[0] === b[0]) return b.join(" ");
   return `${a[0]}${a[1] === b[1] ? "" : ` ${a[1]}`} – ${b.join(" ")}`;
 }
@@ -82,10 +87,17 @@ function svg(className, viewBox, ...parts) {
   return node;
 }
 /** A circle drawn by hand, in one stroke that ends past its start. */
-const ring = (draw) => svg(`np-ring${draw ? " draw" : ""}`, "0 0 88 68", ["path", { pathLength: 1, d: "M58 7C34-2 8 10 5 32c-3 24 22 34 46 31 24-3 36-18 32-37C79 8 54 2 30 9" }]);
+const ring = (draw) =>
+  svg(`np-ring${draw ? " draw" : ""}`, "0 0 88 68", ["path", { pathLength: 1, d: "M58 7C34-2 8 10 5 32c-3 24 22 34 46 31 24-3 36-18 32-37C79 8 54 2 30 9" }]);
 
 function wall() {
-  const hang = svg("np-hang", "0 0 180 40", ["path", { d: "M30 40 90 9l60 31", fill: "none", stroke: "var(--np-thread, var(--np-nail))", "stroke-width": 3 }], ["circle", { cx: 90, cy: 9, r: 6.5, fill: "var(--np-nail)" }], ["circle", { cx: 88, cy: 7, r: 2.2, fill: "#fff9" }]);
+  const hang = svg(
+    "np-hang",
+    "0 0 180 40",
+    ["path", { d: "M30 40 90 9l60 31", fill: "none", stroke: "var(--np-thread, var(--np-nail))", "stroke-width": 3 }],
+    ["circle", { cx: 90, cy: 9, r: 6.5, fill: "var(--np-nail)" }],
+    ["circle", { cx: 88, cy: 7, r: 2.2, fill: "#fff9" }],
+  );
   hang.setAttribute("width", 180);
   const wire = el("div", { className: "np-wire", ariaHidden: "true" }, ...Array.from({ length: 21 }, () => el("i")));
   return [hang, el("div", { className: "np-pad" }), wire];
@@ -166,7 +178,9 @@ export function drawMonth(box, day, today, pick, events = () => [], BS = CALENDA
         el("small", {}, ad.d === 1 ? english.shortMonth("AD", ad.m) : String(ad.d)),
       );
       button.dataset.day = at;
-      button.className = [at === day && "chosen", at === today && "today", ([0, 6].includes(weekday(at)) || printed.some((x) => x.holiday)) && "off"].filter(Boolean).join(" ");
+      button.className = [at === day && "chosen", at === today && "today", ([0, 6].includes(weekday(at)) || printed.some((x) => x.holiday)) && "off"]
+        .filter(Boolean)
+        .join(" ");
       if (at === day) {
         button.setAttribute("aria-current", "date");
         button.append(ring(Number(box.dataset.day) !== day));
@@ -175,10 +189,26 @@ export function drawMonth(box, day, today, pick, events = () => [], BS = CALENDA
     }
     rows.push(row);
   }
+
   const table = el(
     "table",
     { ariaLabel: `${MONTHS[m - 1][0]} ${y}` },
-    el("thead", {}, el("tr", {}, ...SHORT.map((name, i) => el("th", { scope: "col", abbr: WEEKDAYS[i], lang: "ne", className: i % 6 ? "" : "off" }, name, el("small", { lang: "en", ariaHidden: "true" }, WEEKDAYS[i].slice(0, 3)))))),
+    el(
+      "thead",
+      {},
+      el(
+        "tr",
+        {},
+        ...SHORT.map((name, i) =>
+          el(
+            "th",
+            { scope: "col", abbr: WEEKDAYS[i], lang: "ne", className: i % 6 ? "" : "off" },
+            name,
+            el("small", { lang: "en", ariaHidden: "true" }, WEEKDAYS[i].slice(0, 3)),
+          ),
+        ),
+      ),
+    ),
     el("tbody", {}, ...rows),
   );
   table.addEventListener("click", (e) => {
@@ -213,12 +243,15 @@ export function drawMonth(box, day, today, pick, events = () => [], BS = CALENDA
     curl,
   );
   if (!box.querySelector(".np-pad")) box.replaceChildren(...wall());
+
   const pad = box.querySelector(".np-pad");
   const month = y * 12 + m;
   const before = Number(box.dataset.month) || month;
   const old = before === month ? null : [...pad.children].find((x) => !x.classList.contains("np-moving"));
   box.dataset.month = month;
-  if (before === month && pad.querySelector(".np-up")) pad.firstChild.replaceWith(leaf); // the old sheet is still turning
+
+  if (before === month && pad.querySelector(".np-up"))
+    pad.firstChild.replaceWith(leaf); // the old sheet is still turning
   else turnSheet(pad, old, leaf, month > before);
   box.dataset.day = day;
   if (hadFocus) leaf.querySelector(".chosen").focus({ preventScroll: true });
