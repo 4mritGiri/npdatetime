@@ -115,10 +115,6 @@ const DATE = new Intl.DateTimeFormat("en-US", { timeZone: "UTC", month: "short",
 const date = (moment) => DATE.format(dayOf(moment) * 86400000);
 /** The time, with its date when it is on another day than `beside`. */
 const when = (moment, beside) => `${clock(moment)}${beside !== undefined && dayOf(moment) === dayOf(beside) ? "" : `, ${date(moment)}`}`;
-const length = (ms) => {
-  const m = Math.max(1, Math.round(ms / 60000));
-  return `${m >= 60 ? `${Math.floor(m / 60)} h ` : ""}${m % 60} min`;
-};
 
 /**
  * Fill `box` with the moon at `moment`. Called each second, it changes only the words that are new.
@@ -161,24 +157,6 @@ export function drawMoon(box, moment, phase, live) {
   box.querySelector(".np-arrow").style.transform = `rotate(${now.azimuth}deg)`;
 }
 
-/**
- * The way of the moon from its rise to its set, for a curve: of `moment`, or the next one when it is down. `live` tells how far
- * it is.
- */
-export function moonWay(moment, live, beside) {
-  const now = moon(moment);
-  const { rise, set, highest } = now;
-  const up = `Moon up for ${length(set - rise)}`;
-  return {
-    from: rise,
-    to: set,
-    gone: live && now.up ? moment : null,
-    says: !live ? up : now.up ? `${up}, ${length(set - moment)} left` : `Moon down now, up in ${length(rise - moment)}`,
-    labels: [["Moonrise", when(rise, beside)], [`Highest, ${Math.round(now.highestAltitude)}°`, when(highest, beside)], ["Moonset", when(set, beside)]],
-    elongation: now.elongation,
-  };
-}
-
 /* ---- through a lunar month ---- */
 const PRESETS = [["New moon", 0], ["Waxing crescent", 45], ["First quarter", 90], ["Waxing gibbous", 135], ["Full moon", 180], ["Waning gibbous", 225], ["Last quarter", 270], ["Waning crescent", 315]];
 const [CX, CY, R] = [196, 150, 96];
@@ -192,17 +170,17 @@ export function moonMonth(box) {
   let frame = 0;
   const on = (a, r = R) => [CX - r * Math.cos((a * Math.PI) / 180), CY + r * Math.sin((a * Math.PI) / 180)];
   const marks = PRESETS.map(([, a]) => on(a)).map(([x, y]) => `<circle class="mark" cx="${x}" cy="${y}" r="3"/>`).join("");
-  const rays = [-34, 0, 34].map((y) => `<path class="ray" d="M14 ${CY + y}H66M60 ${CY + y - 4}l7 4l-7 4"/>`).join("");
+  const rays = [-34, 0, 34].map((y) => `<path class="ray" d="M46 ${CY + y}H84M78 ${CY + y - 4}l7 4l-7 4"/>`).join("");
   const options = (rows) => rows.map(([value, text]) => `<option value="${value}">${text}</option>`).join("");
   const sky = (id, title, facing, left, right) => `<div class="np-sky-view" data-sky="${id}"><b>${title}</b><small>${facing}</small><div><span>${left}</span><div></div><span>${right}</span></div><small class="np-side"></small></div>`;
   box.innerHTML = `<div class="np-orbit-top">
       <svg class="np-orbit" viewBox="0 0 320 300" role="img" aria-label="The moon on its way around the Earth, seen from above the North Pole, with the sun on the left">
         <defs><linearGradient id="np-sunlight"><stop offset="0" stop-color="#ffc83d" stop-opacity=".5"/><stop offset="1" stop-color="#ffc83d" stop-opacity="0"/></linearGradient></defs>
-        <rect width="74" height="300" fill="url(#np-sunlight)"/>${rays}<text class="sunlight" x="12" y="${CY + 66}">Sunlight</text>
+        <rect width="74" height="300" fill="url(#np-sunlight)"/><image href="${new URL("./sun.webp", import.meta.url).href}" x="-98" y="${CY - 78}" width="156" height="156"/>${rays}<text class="sunlight" x="12" y="${CY + 88}">Sunlight</text>
         <circle class="path" cx="${CX}" cy="${CY}" r="${R}"/>${marks}
-        <path class="line"/><circle class="earth" cx="${CX}" cy="${CY}" r="19"/><path class="day" d="M${CX} ${CY - 19}a19 19 0 0 0 0 38z"/><text x="${CX}" y="${CY - 29}" text-anchor="middle">Earth</text>
+        <path class="line"/><image href="${new URL("./earth.webp", import.meta.url).href}" x="${CX - 26}" y="${CY - 26}" width="52" height="52"/><path class="night" d="M${CX} ${CY - 26}a26 26 0 0 1 0 52z"/><text x="${CX}" y="${CY - 35}" text-anchor="middle">Earth</text>
         <circle class="grab" cx="${CX}" cy="${CY}" r="${R}"/>
-        <g class="moon"><circle r="13"/><path d="M0 -13a13 13 0 0 0 0 26z"/><circle class="ring" r="17"/></g>
+        <g class="moon"><image x="-15" y="-15" width="30" height="30"/><circle class="ring" r="18"/></g>
       </svg>
       <div class="np-skies">${sky("north", "From Nepal", "Northern sky, facing south", "East", "West")}${sky("south", "From Australia", "Southern sky, facing north", "West", "East")}</div>
     </div>
@@ -218,6 +196,10 @@ export function moonMonth(box) {
   const slider = q("input");
   const [presets, skies] = box.querySelectorAll("select");
   const play = q(".np-play");
+  // Seen from above, its half towards the sun is lit wherever it is.
+  const half = () => q(".moon image").setAttribute("href", face(48, 90, { edge: 90 }).toDataURL());
+  half();
+  ready.then(half);
 
   function draw() {
     const [x, y] = on(angle);

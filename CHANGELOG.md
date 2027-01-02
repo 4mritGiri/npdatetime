@@ -22,6 +22,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The moon of the patro looks like a photo: its colour and craters are from maps of NASA, lit as the sun lights it at that moment.
 - A page with the sky over Kathmandu: the sun and the moon of this second, a map with stars, constellations and planets that can be
   turned and played through time, the height of both through the day, twilight, tables of each month, and the sun through the year.
+- The curves of the sun and the moon in the patro show the whole day, over and under the horizon, with the colours of the sky, and move
+  with the clock. Point at one to see another time. The sun and the Earth are photos of NASA too.
 - `Sun`, `SunDay`, `planets` and `seasons` in Rust, and `sky()`, `sunDay()` and `seasons()` in the JavaScript package.
 - `Moon::at` in Rust and `moon(Date.now())` in the JavaScript package: the moon as it is seen from Kathmandu at any moment.
 - A date knows whether the calendar of its year is final: `is_confirmed` in Python, and the same in every language. The calendar is

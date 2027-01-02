@@ -1,7 +1,8 @@
 /** The patro: a month on the wall, the panchang of a day and of a month, and the whole year with its festivals. */
 import { CALENDARS, fiscalQuarter, fiscalYear, toSerial } from "../picker.js";
 import { MONTHS, SHORT, WEEKDAYS, drawMonth, el, isOfficial, keepDay, keptDay, longAD, longBS, nepali, today, weekday } from "./calendar.js";
-import { drawMoon, face, moonMonth, moonWay, ready } from "./moon.js";
+import { wayOf } from "./curve.js";
+import { drawMoon, face, moonMonth } from "./moon.js";
 import { copy, picture, save } from "./picture.js";
 import { SKY, clock, dayOf, events as eventsOf, panchang } from "./panchang.js";
 
@@ -71,55 +72,11 @@ function drawDay(sky) {
 }
 
 /* ---- the ways of the sun and the moon, and the eight parts of the day ---- */
-const SVG = "http://www.w3.org/2000/svg";
-const shape = (name, attributes) => {
-  const node = document.createElementNS(SVG, name);
-  for (const [key, value] of Object.entries(attributes)) node.setAttribute(key, value);
-  return node;
-};
-/** A point of the curve, `t` from 0 at the rise to 1 at the set. */
-const onCurve = (t) => [24 + 432 * t, 124 - 96 * Math.sin(Math.PI * t)];
-const curve = (to) => Array.from({ length: 61 }, (_, i) => onCurve((to * i) / 60).map((x) => x.toFixed(1)).join(" ")).join("L");
-
-/** A way over the sky in the figure `id`. `gone` is the moment until which it is done, if any; `mark(x, y)` draws what is there. */
-function drawWay(id, { from, to, gone, says, labels, mark }) {
-  const svg = shape("svg", { viewBox: "0 0 480 146", "aria-hidden": "true" });
-  svg.append(shape("path", { class: "all", d: `M${curve(1)}Z` }));
-  const part = gone === null ? 0 : (gone - from) / (to - from);
-  if (part > 0) svg.append(shape("path", { class: "gone", d: `M${curve(Math.min(1, part))}L${onCurve(Math.min(1, part))[0].toFixed(1)} 124L24 124Z` }));
-  svg.append(shape("path", { class: "ground", d: "M6 124H474" }), shape("path", { class: "way", d: `M${curve(1)}` }));
-  if (part > 0 && part < 1) svg.append(...mark(...onCurve(part)));
-  $(id).replaceChildren(el("figcaption", {}, says), svg, el("div", {}, ...labels.map(([name, text]) => el("span", {}, `${name} `, el("b", {}, text)))));
-}
-
-function drawSun() {
-  const { sunrise, sunset } = panchang(day);
-  const length = (ms) => `${Math.floor(Math.round(ms / 60000) / 60)} h ${Math.round(ms / 60000) % 60} min`;
-  const now = Date.now();
-  const shines = day === today() && now > sunrise && now < sunset;
-  drawWay("np-sun", {
-    from: sunrise,
-    to: sunset,
-    gone: day === today() ? now : null,
-    says: `${length(sunset - sunrise)} of daylight${shines ? `, ${length(sunset - now)} left` : ""}`,
-    labels: [["Sunrise", clock(sunrise)], ["Midday", clock((sunrise + sunset) / 2)], ["Sunset", clock(sunset)]],
-    mark: (cx, cy) => [shape("circle", { class: "glow", cx, cy, r: 17 }), shape("circle", { class: "sun", cx, cy, r: 9 })],
-  });
-}
-
-/** Today: the way the moon is on, or the next one. Another day: the one that begins on that day, or else the next. */
-function drawMoonWay() {
-  const live = day === today();
-  const { moonrise, sunrise } = panchang(day);
-  const way = moonWay(live ? Date.now() : moonrise ? moonrise + 60000 : sunrise, live, sunrise);
-  drawWay("np-moonway", {
-    ...way,
-    mark(x, y) {
-      const disc = shape("image", { x: x - 13, y: y - 13, width: 26, height: 26, href: face(48, way.elongation).toDataURL() });
-      return [shape("circle", { class: "glow", cx: x, cy: y, r: 19 }), disc];
-    },
-  });
-}
+const ways = ["sun", "moon"].map((body) => {
+  const figure = el("figure", { className: `np-way np-way-${body}` });
+  return { figure, draw: wayOf(body, figure) };
+});
+const drawWays = () => ways.forEach((x) => x.draw(day, day === today()));
 
 /** The moon of this second today, and at sunrise on another day. */
 function drawLuna() {
@@ -149,8 +106,7 @@ function drawEight(id, parts) {
 function drawClock() {
   const sky = panchang(day);
   drawNow();
-  drawSun();
-  drawMoonWay();
+  drawWays();
   drawEight("np-eight-day", sky.dayChoghadiya);
   drawEight("np-eight-night", sky.nightChoghadiya);
 }
@@ -170,7 +126,7 @@ function drawPanchang(sky) {
         ["Yoga", runs(sky.yoga)],
         ["Karana", runs(sky.karana)],
         ["Bar", `${WEEKDAYS[weekday(day)]} `, el("span", { lang: "ne" }, `${SHORT[weekday(day)]}बार`)],
-      ], el("figure", { id: "np-sun", className: "np-sun" })),
+      ], ways[0].figure),
       group("Times of the day", [
         ["Brahma muhurta", period(sky.brahmaMuhurta)],
         ["Abhijit muhurta", period(sky.abhijitMuhurta)],
@@ -189,7 +145,7 @@ function drawPanchang(sky) {
         ["Moon phase", both(sky.moonPhase), ` ${sky.moonLit}% lit`],
         ["Sun in", both(sky.sunRashi)],
         ["Moon in", runs(sky.moonRashi)],
-      ], el("figure", { id: "np-moonway", className: "np-sun np-moonway" })),
+      ], ways[1].figure),
       group("Month and year", [
         ["Lunar month", sky.leapMonth ? "Leap month (adhik) of " : "", both(sky.lunarMonth)],
         ["Paksha", both(sky.paksha), sky.paksha.name === "Shukla" ? ", the moon grows" : ", the moon shrinks"],
@@ -472,10 +428,14 @@ function tick() {
     wait();
   }, 60000 - (Date.now() % 60000) + 50);
 })();
-ready.then(drawMoonWay); // the moon on the curve is a copy of a face, so it has to be made again with the photo
-// The moon moves each second, while someone can see it.
-let lunaInView = false;
-new IntersectionObserver(([x]) => (lunaInView = x.isIntersecting)).observe($("np-luna"));
-setInterval(() => lunaInView && !document.hidden && day === today() && day === shownToday && drawLuna(), 1000);
+// The sun and the moon move each second, while someone can see them.
+const inView = new Set();
+const watch = new IntersectionObserver((all) => all.forEach((x) => inView[x.isIntersecting ? "add" : "delete"](x.target)));
+const moving = [[$("np-luna"), drawLuna], ...ways.map((x) => [x.figure, () => x.draw(day, true)])];
+moving.forEach(([node]) => watch.observe(node));
+setInterval(() => {
+  if (document.hidden || day !== today() || day !== shownToday) return;
+  for (const [node, draw] of moving) if (inView.has(node)) draw();
+}, 1000);
 // Timers sleep in a hidden page.
 document.addEventListener("visibilitychange", () => document.hidden || tick());

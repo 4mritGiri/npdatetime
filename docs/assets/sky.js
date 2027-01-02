@@ -1,7 +1,8 @@
 /** The sky page: the sun and the moon at a moment, the map of the stars, and the light of the day, the month and the year. */
 import NepaliDatePicker, { CALENDARS, iso, toSerial } from "../picker.js";
 import { MONTHS, WEEKDAYS, chosenDay, el, isOfficial, keepDay, longAD, longBS, nepali, today, weekday } from "./calendar.js";
-import { SECONDS, WINDS, drawMoon } from "./moon.js";
+import { STAGES, arrow, compared, daylight, highest, length, lightAt, lights, photo, shape, solstices, wind } from "./light.js";
+import { SECONDS, drawMoon, face, ready } from "./moon.js";
 import { clock, dayOf, midnight, moon, moonPhase, panchang, seasons, sky, sunDay } from "./panchang.js";
 import { skyMap } from "./skymap.js";
 
@@ -11,38 +12,7 @@ const [MINUTE, HOUR, DAY] = [60000, 3600000, 86400000];
 const short = (text) => text.replace(/,.*/, "");
 /** "Poush 18, Jan 2" */
 const bothDates = (day) => `${short(longBS(day))}, ${short(longAD(day))}`;
-/** "10 h 25 min", with seconds or without. */
-function length(ms, seconds) {
-  const all = Math.round(Math.abs(ms) / (seconds ? 1000 : MINUTE)) * (seconds ? 1 : 60);
-  const parts = [[Math.floor(all / 3600), "h"], [Math.floor(all / 60) % 60, "min"], ...(seconds ? [[all % 60, "s"]] : [])].filter(([x]) => x);
-  return parts.map(([x, unit]) => `${x} ${unit}`).join(" ") || (seconds ? "0 s" : "0 min");
-}
-const wind = (azimuth) => WINDS[Math.round(azimuth / 45) % 8];
-const arrow = (azimuth) => {
-  const node = el("i", { className: "np-arrow", ariaHidden: "true" }, "↑");
-  node.style.transform = `rotate(${azimuth}deg)`;
-  return node;
-};
 const list = (rows) => el("dl", { className: "np-answers" }, ...rows.flatMap(([name, ...value]) => [el("dt", {}, name), el("dd", {}, el("span", {}, ...value))]));
-const SVG = "http://www.w3.org/2000/svg";
-const shape = (name, attributes, ...children) => {
-  const node = document.createElementNS(SVG, name);
-  for (const [key, value] of Object.entries(attributes)) node.setAttribute(key, value);
-  node.append(...children);
-  return node;
-};
-
-/* ---- the light of a day ---- */
-// From the night to the day. The chart, its words and the list have the same colours, --np-light-0 to 4 in site.css.
-const STAGES = ["Night", "Astronomical twilight", "Nautical twilight", "Civil twilight", "Daylight"];
-/** When each light of a day begins: [[moment, stage], …], from one midnight to the next. */
-function lights(day) {
-  const x = sunDay(day);
-  return [[midnight(day), 0], [x.astronomicalDawn, 1], [x.nauticalDawn, 2], [x.civilDawn, 3], [x.sunrise, 4], [x.sunset, 3], [x.civilDusk, 2], [x.nauticalDusk, 1], [x.astronomicalDusk, 0], [midnight(day + 1), 0]];
-}
-const lightAt = (moment) => lights(dayOf(moment)).findLast(([from]) => from <= moment)?.[1] ?? 0;
-const daylight = (day) => sunDay(day).sunset - sunDay(day).sunrise;
-
 /* ---- the moment that is shown ---- */
 let moment = Date.now();
 let live = true;
@@ -80,7 +50,7 @@ function drawSun() {
   if (box.dataset.rows !== key) {
     box.dataset.rows = key;
     box.replaceChildren(
-      el("div", { className: "np-luna-face np-sol-face" }, el("div", {}, el("i")), el("b"), el("span")),
+      el("div", { className: "np-luna-face np-sol-face" }, el("div", {}, el("img", { src: photo("sun"), alt: "" })), el("b"), el("span")),
       el("dl", { className: "np-answers" }, ...Object.keys(rows).flatMap((name) => [el("dt", {}, name), el("dd", {}, el("span"), ...(name === "Direction" ? [arrow(0)] : []))])),
     );
   }
@@ -113,6 +83,8 @@ const TALL = 300;
 const TOP = 0;
 const yOf = (altitude) => TOP + ((90 - altitude) / 180) * (TALL - TOP - 24);
 let moveDay = () => {};
+let drawDot = () => {};
+ready.then(() => drawDot()); // now with the photo
 const drawDayGraph = chart($("np-day-graph"), (width) => {
   const [from, to] = [midnight(day), midnight(day + 1)];
   const x = (at) => ((at - from) / (to - from)) * width;
@@ -137,7 +109,9 @@ const drawDayGraph = chart($("np-day-graph"), (width) => {
     svg.append(shape("text", { class: "name", x: at, y: top < 26 ? top + 22 : top - 11, "text-anchor": "middle" }, body === "sun" ? "Sun" : "Moon"));
   }
   const line = shape("path", { class: "cursor", d: `M0 ${TOP}V${TALL - 24}` });
-  const dots = { sun: shape("circle", { class: "dot-sun", r: 8 }), moon: shape("circle", { class: "dot-moon", r: 7 }) };
+  const dots = { sun: shape("image", { width: 40, height: 40, href: photo("sun") }), moon: shape("image", { width: 26, height: 26 }) };
+  drawDot = () => dots.moon.setAttribute("href", face(48, moon(moment).elongation).toDataURL());
+  drawDot();
   svg.append(line, dots.moon, dots.sun);
   const slider = el("input", { type: "range", min: 0, max: 1439, step: 5, ariaLabel: "Time of the day" });
   slider.addEventListener("input", () => show(from + slider.value * MINUTE));
@@ -167,8 +141,8 @@ const drawDayGraph = chart($("np-day-graph"), (width) => {
     const now = sky(moment);
     line.setAttribute("transform", `translate(${at} 0)`);
     for (const body of ["sun", "moon"]) {
-      dots[body].setAttribute("cx", at);
-      dots[body].setAttribute("cy", yOf(now[body].altitude));
+      dots[body].setAttribute("x", at - dots[body].getAttribute("width") / 2);
+      dots[body].setAttribute("y", yOf(now[body].altitude) - dots[body].getAttribute("height") / 2);
     }
     if (document.activeElement !== slider) slider.value = Math.round((moment - from) / MINUTE);
     const place = ({ altitude, azimuth }) => `${altitude.toFixed(0).replace("-0", "0").replace("-", "−")}°, ${wind(azimuth)}`;
@@ -187,30 +161,17 @@ function drawLight() {
       return el("tr", {}, el("th", { scope: "row" }, el("i", { className: `light-${stage}`, ariaHidden: "true" }), STAGES[stage]), el("td", {}, `${clock(at)} to ${clock(end)}`), el("td", {}, length(end - at)));
     }))),
   );
-  const now = daylight(day);
-  const than = (other, name) => {
-    const more = now - daylight(other);
-    return Math.abs(more) < 500 ? `As long as ${name}` : `${length(more, true)} ${more > 0 ? "longer" : "shorter"} than ${name}`;
-  };
-  const year = CALENDARS.AD.parts(day).y;
-  const solstice = (k) => [year - 1, year].map((y) => dayOf(seasons(y)[k].at)).findLast((at) => at <= day);
-  const [summer, winter] = [solstice(1), solstice(3)];
+  const { summer, winter } = solstices(day);
   $("np-length").replaceChildren(list([
-    ["Sunrise to sunset", length(now, true)],
-    ["Change", than(day - 1, "the day before")],
-    ["Solstices", than(winter, `on the shortest day, ${longAD(winter)}`)],
-    ["", than(summer, `on the longest day, ${longAD(summer)}`)],
+    ["Sunrise to sunset", length(daylight(day), true)],
+    ["Change", compared(day, day - 1, "the day before")],
+    ["Solstices", compared(day, winter, `on the shortest day, ${longAD(winter)}`)],
+    ["", compared(day, summer, `on the longest day, ${longAD(summer)}`)],
   ]));
 }
 
 /* ---- the month ---- */
 let table = "sun";
-/** When the moon is highest on a day, or null: about once a month it is not. */
-function highest(at) {
-  let way = moon(midnight(at));
-  if (way.highest < midnight(at)) way = moon(way.set + MINUTE);
-  return way.highest < midnight(at + 1) ? way.highest : null;
-}
 let drawnMonth = "";
 function drawMonthTable() {
   const { y, m, d } = BS.parts(day);
